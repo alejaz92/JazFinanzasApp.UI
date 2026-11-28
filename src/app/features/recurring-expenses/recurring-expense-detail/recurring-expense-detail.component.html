@@ -239,56 +239,144 @@
                         <th>Mes</th>
                         <th class="text-end">Monto</th>
                         <th>Detalle</th>
+                        <th class="text-nowrap" style="width: 160px;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let month of history">
-                        <td>
-                            <div class="text-nowrap">{{ monthLabel(month.month) }}</div>
-                            <span class="badge" [class]="'badge ' + stateBadges[month.state]">{{ stateLabels[month.state] }}</span>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            {{ month.amount | currencyFiatFormat: symbol }}
-                            <div>
-                                <span class="badge text-bg-light border" *ngIf="month.isEstimate">estimado</span>
-                                <span class="badge text-bg-light border" *ngIf="month.converted" title="Se pagó en otra moneda y se convirtió">convertido</span>
-                            </div>
-                        </td>
-                        <td>
-                            <!-- Con cobros: cada uno, con lo que se le puede corregir. -->
-                            <div class="mb-1" *ngFor="let payment of month.payments">
-                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <span *ngIf="payment.cardId !== null">Resumen de {{ monthLabel(payment.date) }} · {{ payment.cardName }}</span>
-                                    <span *ngIf="payment.cardId === null">{{ payment.date | date: 'dd/MM/yyyy' }} · {{ payment.accountName }}</span>
-                                    <strong *ngIf="payment.converted || month.payments.length > 1">{{ payment.nativeAmount | currencyFiatFormat: symbolOf(payment.nativeAssetSymbol) }}</strong>
-                                    <span class="badge text-bg-primary" *ngIf="payment.chargedEarly">{{ payment.cardId !== null ? 'adelantado' : 'pagado antes' }}</span>
-                                    <span class="badge text-bg-warning" *ngIf="payment.chargedLate">{{ payment.cardId !== null ? 'atrasado' : 'pagado después' }}</span>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isSaving" (click)="startMove(month, payment)">Mover</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="isSaving" (click)="askUnlink(payment)">Desvincular</button>
-                                </div>
-                                <div class="d-flex flex-wrap align-items-center gap-2 mt-1" *ngIf="movingPaymentId === payment.transactionId">
-                                    <label class="small" [for]="'move' + payment.transactionId">Pasar al mes</label>
-                                    <input type="month" class="form-control form-control-sm" style="max-width: 180px;" [id]="'move' + payment.transactionId" [(ngModel)]="moveMonth">
-                                    <button type="button" class="btn btn-sm btn-primary" [disabled]="isSaving" (click)="confirmMove()">Mover</button>
-                                    <button type="button" class="btn btn-sm btn-link" (click)="movingPaymentId = null">Cancelar</button>
-                                </div>
-                            </div>
+                    <ng-container *ngFor="let month of history">
+                        <!-- Con cobros: una fila por cobro, con lo que se le puede corregir; el mes y su monto abarcan todas. -->
+                        <ng-container *ngIf="month.payments.length > 0">
+                            <tr *ngFor="let payment of month.payments; let first = first">
+                                <ng-container *ngIf="first">
+                                <td [attr.rowspan]="month.payments.length">
+                                    <div class="text-nowrap">{{ monthLabel(month.month) }}</div>
+                                    <span class="badge" [class]="'badge ' + stateBadges[month.state]">{{ stateLabels[month.state] }}</span>
+                                </td>
+                                <td class="text-end text-nowrap" [attr.rowspan]="month.payments.length">
+                                    {{ month.amount | currencyFiatFormat: symbol }}
+                                    <div>
+                                        <span class="badge text-bg-light border" *ngIf="month.isEstimate">estimado</span>
+                                        <span class="badge text-bg-light border" *ngIf="month.converted" title="Se pagó en otra moneda y se convirtió">convertido</span>
+                                    </div>
+                                </td>
+                                </ng-container>
+                                <td>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span *ngIf="payment.cardId !== null">Resumen de {{ monthLabel(payment.date) }} · {{ payment.cardName }}</span>
+                                        <span *ngIf="payment.cardId === null">{{ payment.date | date: 'dd/MM/yyyy' }} · {{ payment.accountName }}</span>
+                                        <strong *ngIf="payment.converted || month.payments.length > 1">{{ payment.nativeAmount | currencyFiatFormat: symbolOf(payment.nativeAssetSymbol) }}</strong>
+                                        <span class="badge text-bg-primary" *ngIf="payment.chargedEarly">{{ payment.cardId !== null ? 'adelantado' : 'pagado antes' }}</span>
+                                        <span class="badge text-bg-warning" *ngIf="payment.chargedLate">{{ payment.cardId !== null ? 'atrasado' : 'pagado después' }}</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-1" *ngIf="movingPaymentId === payment.transactionId">
+                                        <label class="small" [for]="'move' + payment.transactionId">Pasar al mes</label>
+                                        <input type="month" class="form-control form-control-sm" style="max-width: 180px;" [id]="'move' + payment.transactionId" [(ngModel)]="moveMonth">
+                                        <button type="button" class="btn btn-sm btn-primary" [disabled]="isSaving" (click)="confirmMove()">Mover</button>
+                                        <button type="button" class="btn btn-sm btn-link" (click)="movingPaymentId = null">Cancelar</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <!-- Acciones para pantallas grandes -->
+                                    <div class="d-none d-md-flex justify-content-center gap-2">
+                                        <button type="button" title="Mover de mes" aria-label="Mover de mes" class="btn-icon bg-primary" [disabled]="isSaving" (click)="startMove(month, payment)">
+                                            <i class="bi-calendar-event"></i>
+                                        </button>
+                                        <button type="button" title="Desvincular" aria-label="Desvincular" class="btn-icon bg-danger" [disabled]="isSaving" (click)="askUnlink(payment)">
+                                            <i class="bi-x-circle"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Dropdown para pantallas chicas -->
+                                    <div class="d-md-none d-flex justify-content-center align-items-center">
+                                        <div class="dropdown">
+                                            <button class="btn btn-light border rounded-circle d-flex align-items-center justify-content-center" type="button"
+                                                data-bs-toggle="dropdown" aria-expanded="false" title="Acciones" style="width: 40px; height: 40px;">
+                                                <i class="bi-list fs-5"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="startMove(month, payment)">
+                                                        <i class="bi-calendar-event me-2"></i>Mover de mes
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="askUnlink(payment)">
+                                                        <i class="bi-x-circle me-2"></i>Desvincular
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-container>
 
-                            <!-- Sin cobros: por qué, y las marcas. -->
-                            <ng-container *ngIf="month.payments.length === 0">
-                                <div *ngIf="month.exceptionStatus">{{ markLabels[month.exceptionStatus] }}</div>
-                                <div class="small text-muted" *ngIf="month.isEstimate && !month.exceptionStatus">Se espera de {{ month.cardName ?? month.accountName }}</div>
-                                <div class="d-flex flex-wrap gap-2 mt-1">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="month.exceptionStatus !== 'NO_CHARGE'" [disabled]="isSaving" (click)="mark(month, 'NO_CHARGE')">Sin cargo</button>
-                                    <ng-container *ngIf="isCardMonth(month)">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="month.exceptionStatus !== 'DEFERRED'" [disabled]="isSaving" (click)="mark(month, 'DEFERRED')">Atrasado</button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="month.exceptionStatus !== 'PENDING'" [disabled]="isSaving" (click)="mark(month, 'PENDING')">No sé por qué no vino</button>
-                                    </ng-container>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="month.exceptionStatus" [disabled]="isSaving" (click)="mark(month, null)">Quitar marca</button>
-                                </div>
-                            </ng-container>
-                        </td>
-                    </tr>
+                        <!-- Sin cobros: por qué, y las marcas. -->
+                        <tr *ngIf="month.payments.length === 0">
+                                <td>
+                                    <div class="text-nowrap">{{ monthLabel(month.month) }}</div>
+                                    <span class="badge" [class]="'badge ' + stateBadges[month.state]">{{ stateLabels[month.state] }}</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {{ month.amount | currencyFiatFormat: symbol }}
+                                    <div>
+                                        <span class="badge text-bg-light border" *ngIf="month.isEstimate">estimado</span>
+                                        <span class="badge text-bg-light border" *ngIf="month.converted" title="Se pagó en otra moneda y se convirtió">convertido</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div *ngIf="month.exceptionStatus">{{ markLabels[month.exceptionStatus] }}</div>
+                                    <div class="small text-muted" *ngIf="month.isEstimate && !month.exceptionStatus">Se espera de {{ month.cardName ?? month.accountName }}</div>
+                                </td>
+                                <td>
+                                    <!-- Acciones para pantallas grandes -->
+                                    <div class="d-none d-md-flex justify-content-center gap-2">
+                                        <button type="button" title="Sin cargo" aria-label="Sin cargo" class="btn-icon bg-secondary" *ngIf="month.exceptionStatus !== 'NO_CHARGE'" [disabled]="isSaving" (click)="mark(month, 'NO_CHARGE')">
+                                            <i class="bi-slash-circle"></i>
+                                        </button>
+                                        <button type="button" title="Atrasado" aria-label="Atrasado" class="btn-icon bg-primary" *ngIf="isCardMonth(month) && month.exceptionStatus !== 'DEFERRED'" [disabled]="isSaving" (click)="mark(month, 'DEFERRED')">
+                                            <i class="bi-clock-history"></i>
+                                        </button>
+                                        <button type="button" title="No sé por qué no vino" aria-label="No sé por qué no vino" class="btn-icon bg-secondary" *ngIf="isCardMonth(month) && month.exceptionStatus !== 'PENDING'" [disabled]="isSaving" (click)="mark(month, 'PENDING')">
+                                            <i class="bi-question-circle"></i>
+                                        </button>
+                                        <button type="button" title="Quitar marca" aria-label="Quitar marca" class="btn-icon bg-danger" *ngIf="month.exceptionStatus" [disabled]="isSaving" (click)="mark(month, null)">
+                                            <i class="bi-eraser"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Dropdown para pantallas chicas -->
+                                    <div class="d-md-none d-flex justify-content-center align-items-center">
+                                        <div class="dropdown">
+                                            <button class="btn btn-light border rounded-circle d-flex align-items-center justify-content-center" type="button"
+                                                data-bs-toggle="dropdown" aria-expanded="false" title="Acciones" style="width: 40px; height: 40px;">
+                                                <i class="bi-list fs-5"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li *ngIf="month.exceptionStatus !== 'NO_CHARGE'">
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="mark(month, 'NO_CHARGE')">
+                                                        <i class="bi-slash-circle me-2"></i>Sin cargo
+                                                    </button>
+                                                </li>
+                                                <li *ngIf="isCardMonth(month) && month.exceptionStatus !== 'DEFERRED'">
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="mark(month, 'DEFERRED')">
+                                                        <i class="bi-clock-history me-2"></i>Atrasado
+                                                    </button>
+                                                </li>
+                                                <li *ngIf="isCardMonth(month) && month.exceptionStatus !== 'PENDING'">
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="mark(month, 'PENDING')">
+                                                        <i class="bi-question-circle me-2"></i>No sé por qué no vino
+                                                    </button>
+                                                </li>
+                                                <li *ngIf="month.exceptionStatus">
+                                                    <button type="button" class="dropdown-item" [disabled]="isSaving" (click)="mark(month, null)">
+                                                        <i class="bi-eraser me-2"></i>Quitar marca
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                        </tr>
+                    </ng-container>
                 </tbody>
             </table>
         </div>

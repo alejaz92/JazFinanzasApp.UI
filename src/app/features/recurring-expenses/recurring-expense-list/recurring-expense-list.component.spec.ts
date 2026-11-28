@@ -57,6 +57,17 @@ describe('RecurringExpenseListComponent', () => {
     expect(text).toContain('septiembre 2026');
   });
 
+  it('opens the detail and the edition from the actions column, not from the name', () => {
+    load([listItem({ id: 7 })]);
+    const element = fixture.nativeElement as HTMLElement;
+    const cells = element.querySelectorAll('tbody tr td');
+
+    expect(element.querySelector('thead')!.textContent).toContain('Acciones');
+    expect(cells[0].querySelector('a')).toBeNull();
+    expect(element.querySelector('a[title="Ver detalle"]')!.getAttribute('href')).toBe('/recurring-expenses/7');
+    expect(element.querySelector('a[title="Editar"]')!.getAttribute('href')).toBe('/recurring-expenses/7/edit');
+  });
+
   it('explains what to do when there is nothing yet', () => {
     expect(load([])).toContain('Todavía no cargaste ningún fijo ni suscripción');
     expect(component.isEmpty).toBeTrue();

@@ -81,6 +81,10 @@ Para mantener formato consistente, los montos y valores enumerados se formatean 
 
 Al mostrar un monto o un valor enumerado, preferir el pipe existente (o crear uno nuevo en `shared/pipes/` si la necesidad se repite) antes que formatear el valor manualmente en el componente o el template.
 
+### Tablas: columna de acciones
+
+En un listado, al detalle, la edición y el borrado de cada fila se entra desde una columna **"Acciones"**, la última, y no desde un link en el nombre. En pantallas grandes van botones `btn-icon` (`bg-secondary` + `bi-eye` "Ver detalle", `bg-primary` + `bi-pencil-square` "Editar", `bg-danger` + `bi-trash` "Eliminar"); en pantallas chicas, un menú desplegable con las mismas opciones. Referencia: `features/trips/trip-list`.
+
 ### Botón de submit (`shared/components/submit-button/`)
 
 Todos los formularios usan `<app-submit-button>` en lugar de un `<button type="submit">` a mano: deshabilita el botón y muestra un spinner mientras la request está en curso (evita doble submit y da feedback visual). Inputs: `[loading]` (bindear al flag `isSubmitting`/`loading` del componente, seteado a `true` antes del `subscribe` y a `false` en `next`/`error`), `[disabled]` (condición extra, ej. validez del formulario), `label`/`loadingLabel` (textos) y `btnClass` (clases Bootstrap, default `btn btn-primary m-1`). Al crear un formulario nuevo, seguir este patrón en vez de un botón nativo con lógica de disabled/spinner ad-hoc.

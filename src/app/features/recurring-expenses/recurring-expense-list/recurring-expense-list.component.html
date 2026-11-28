@@ -44,12 +44,13 @@
                     <th class="text-end">Último costo</th>
                     <th *ngIf="current">Este mes</th>
                     <th *ngIf="!current">Hasta</th>
+                    <th class="text-nowrap" style="width: 120px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 <tr *ngFor="let item of items">
                     <td>
-                        <a [routerLink]="['/recurring-expenses', item.id]">{{ item.name }}</a>
+                        {{ item.name }}
                         <div class="small text-muted d-sm-none">{{ paidWith(item) }}</div>
                     </td>
                     <td class="d-none d-md-table-cell">{{ item.transactionClass }}</td>
@@ -64,6 +65,38 @@
                         </div>
                     </td>
                     <td *ngIf="!current">{{ monthLabel(item.endMonth) }}</td>
+                    <td>
+                        <!-- Acciones para pantallas grandes -->
+                        <div class="d-none d-md-flex justify-content-center gap-2">
+                            <a title="Ver detalle" class="btn-icon bg-secondary" [routerLink]="['/recurring-expenses', item.id]">
+                                <i class="bi-eye"></i>
+                            </a>
+                            <a title="Editar" class="btn-icon bg-primary" [routerLink]="['/recurring-expenses', item.id, 'edit']">
+                                <i class="bi-pencil-square"></i>
+                            </a>
+                        </div>
+                        <!-- Dropdown para pantallas chicas -->
+                        <div class="d-md-none d-flex justify-content-center align-items-center">
+                            <div class="dropdown">
+                                <button class="btn btn-light border rounded-circle d-flex align-items-center justify-content-center" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false" title="Acciones" style="width: 40px; height: 40px;">
+                                    <i class="bi-list fs-5"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" [routerLink]="['/recurring-expenses', item.id]">
+                                            <i class="bi-eye me-2"></i>Ver detalle
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" [routerLink]="['/recurring-expenses', item.id, 'edit']">
+                                            <i class="bi-pencil-square me-2"></i>Editar
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>
