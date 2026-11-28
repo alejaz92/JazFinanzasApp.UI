@@ -88,6 +88,31 @@ describe('RecurringExpenseDetailComponent', () => {
     expect(text()).toContain('Marcado sin cargo');
   });
 
+  it('puts what can be done with each payment and month in the actions column, one row per payment', () => {
+    setup(detail({
+      months: [
+        month({ month: '2026-09-01T00:00:00', state: 'Paid', amount: 94000, isEstimate: false,
+          payments: [payment(), payment({ transactionId: 501 })] }),
+        month()
+      ]
+    }));
+    const element = fixture.nativeElement as HTMLElement;
+    const rows = Array.from(element.querySelectorAll('tbody tr'));
+    const titles = (row: Element) => Array.from(row.querySelectorAll('button.btn-icon')).map(b => b.getAttribute('title'));
+
+    expect(element.querySelector('thead')!.textContent).toContain('Acciones');
+    // El mes sin cobros (el más nuevo) y las dos filas del mes pagado, que comparten las celdas del mes y del monto.
+    expect(rows.length).toBe(3);
+    expect(titles(rows[0])).toEqual(['Sin cargo', 'Atrasado', 'No sé por qué no vino']);
+    expect(titles(rows[1])).toEqual(['Mover de mes', 'Desvincular']);
+    expect(titles(rows[2])).toEqual(['Mover de mes', 'Desvincular']);
+    expect(rows[1].querySelector('td[rowspan="2"]')).not.toBeNull();
+    expect(rows[2].querySelectorAll('td').length).toBe(2);
+
+    (rows[1].querySelector('button[title="Mover de mes"]') as HTMLButtonElement).click();
+    expect(component.movingPaymentId).toBe(500);
+  });
+
   it('offers what applies to a card subscription with payments', () => {
     setup(detail());
 
