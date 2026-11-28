@@ -133,6 +133,26 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
+    path: 'recurring-expenses',
+    loadComponent: () => import('./features/recurring-expenses/recurring-expense-list/recurring-expense-list.component').then(m => m.RecurringExpenseListComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'recurring-expenses/add',
+    loadComponent: () => import('./features/recurring-expenses/recurring-expense-form/recurring-expense-form.component').then(m => m.RecurringExpenseFormComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'recurring-expenses/:id',
+    loadComponent: () => import('./features/recurring-expenses/recurring-expense-detail/recurring-expense-detail.component').then(m => m.RecurringExpenseDetailComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'recurring-expenses/:id/edit',
+    loadComponent: () => import('./features/recurring-expenses/recurring-expense-form/recurring-expense-form.component').then(m => m.RecurringExpenseFormComponent),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'cardTransactions',
     loadComponent: () => import('./features/cardTransactions/card-transactions-list/card-transactions-list.component').then(m => m.CardTransactionsListComponent),
     canActivate: [AuthGuard]
@@ -150,11 +170,6 @@ export const routes: Routes = [
   {
     path: 'cardTransactions/mismatches',
     loadComponent: () => import('./features/cardTransactions/card-transactions-mismatches/card-transactions-mismatches.component').then(m => m.CardTransactionsMismatchesComponent),
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'cardTransactions/editRecurrent/:id',
-    loadComponent: () => import('./features/cardTransactions/card-transactions-edit-recurrent/card-transactions-edit-recurrent.component').then(m => m.CardTransactionsEditRecurrentComponent),
     canActivate: [AuthGuard]
   },
   {
