@@ -1,6 +1,6 @@
 # JazFinanzasApp.Frontend
 
-SPA Angular de JazFinanzasApp — finanzas personales e inversiones. Permite registrar ingresos y gastos, gestionar tarjetas de crédito, hacer seguimiento de inversiones en acciones y criptomonedas, administrar portfolios, gastos compartidos y consultar reportes y balances.
+SPA Angular de JazFinanzasApp — finanzas personales e inversiones. Permite registrar ingresos y gastos, gestionar tarjetas de crédito y fijos y suscripciones, hacer seguimiento de inversiones en acciones y criptomonedas, administrar portfolios, gastos compartidos y consultar reportes y balances.
 
 ---
 
@@ -8,7 +8,8 @@ SPA Angular de JazFinanzasApp — finanzas personales e inversiones. Permite reg
 
 - **Autenticación** — Login con JWT, cambio de contraseña y recuperación.
 - **Cuentas** — Alta, edición y eliminación de cuentas bancarias/billeteras, con tipos de activos asociados.
-- **Tarjetas** — Gestión de tarjetas de crédito y sus cuotas/pagos recurrentes. Al pagar el resumen, si una cuota se paga por otro monto hay que decir qué fue (descuento, parte de otras personas, total mal cargado; en una suscripción, descuento del mes, cambio de precio o solo por esa vez). La pantalla "Compras que no cierran" (`/cardTransactions/mismatches`, con aviso en Inicio) reúne las diferencias que queden sin explicar.
+- **Tarjetas** — Gestión de tarjetas de crédito y sus cuotas. Al pagar el resumen, si una cuota se paga por otro monto hay que decir qué fue (descuento, parte de otras personas, total mal cargado), y una compra destildada dice si viene en el próximo resumen (si viene, sus cuotas se corren un mes). La pantalla "Compras que no cierran" (`/cardTransactions/mismatches`, con aviso en Inicio) reúne las diferencias que queden sin explicar.
+- **Fijos y suscripciones** — Sección propia (`/recurring-expenses`) con una ficha por cada cosa que se repite cada mes, de tarjeta o de cuenta: lo que cuesta, su historia mes a mes, los meses sin cargo o atrasados, la baja y el registro del pago de un fijo de cuenta. Al pagar el resumen, cada suscripción que no vino pide decir qué pasó ("Vino dos veces" para un cobro doble). En Inicio avisa un fijo de cuenta sin pagar, una suba de precio y un cobro pendiente. El reporte "Fijos y suscripciones" (en Egresos) muestra cuánto del gasto es fijo, la canasta contra hace 12 meses, el inventario y las subas.
 - **Transacciones** — Registro de ingresos y egresos con categorías personalizables, devoluciones y edición.
 - **Inversiones** — Acciones, criptomonedas, bonos y portfolios, con seguimiento de posición y precio promedio. Los bonos tienen cronograma de pagos, registro de cobros de capital e interés (con aviso en Inicio de los pendientes), el cobrado se suma al resultado en Bolsa, Carteras y Aportes vs rendimiento, y hay un reporte de próximos cobros.
 - **Cambio de moneda** — Operaciones de compra/venta de divisas fiat y transferencias entre portfolios.

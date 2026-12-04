@@ -53,6 +53,7 @@ app/
 │   ├── assetType/
 │   ├── people/
 │   ├── shared-expenses/   # gastos compartidos con personas, ver docs/plans/completados/gastos-compartidos.md
+│   ├── recurring-expenses/ # fijos y suscripciones (fichas), ver docs/plans/completados/plan-gastos-recurrentes.md
 │   ├── report/
 │   └── user/
 ├── app.routes.ts     # rutas con loadComponent (lazy)
