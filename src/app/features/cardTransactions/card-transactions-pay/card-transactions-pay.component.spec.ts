@@ -583,6 +583,62 @@ describe('CardTransactionsPayComponent', () => {
 
       expect(errorSpy).toHaveBeenCalledWith('Error al registrar el pago de tarjeta: Internet ya tiene el cobro de noviembre');
     });
+
+    // hotfix/compra-al-proximo-resumen — una compra común que no se paga en este resumen.
+    describe('a purchase left out of the statement', () => {
+      const purchase = (overrides: any = {}) => subscription({
+        cardTransactionId: 40, detail: 'Combustible', installment: '1/1', installmentNumber: 1, recurringExpenseId: null, recurringMonth: null, ...overrides
+      });
+
+      it('does not ask anything while it is paid', () => {
+        load([purchase()]);
+
+        component.onSubmit();
+
+        expect(element().querySelector('[data-testid="purchase-outcome"]')).toBeNull();
+        expect(request().deferredPurchaseIds).toEqual([]);
+      });
+
+      it('asks whether it comes in the next statement, and does not pay until it is answered', () => {
+        load([purchase(), purchase({ cardTransactionId: 41, detail: 'Uber' })]);
+        setPay(0, false);
+
+        component.onSubmit();
+        expect(createSpy).not.toHaveBeenCalled();
+        expect(errorSpy).toHaveBeenCalledWith('Decí si Combustible, que no pagás en este resumen, viene en el próximo.');
+
+        choose(0, 'purchase-outcome', 'NEXT');
+        component.onSubmit();
+
+        expect(request().cardTransactions.map((t: any) => t.cardTransactionId)).toEqual([41]);
+        expect(request().deferredPurchaseIds).toEqual([40]);
+      });
+
+      it('forgets the answer when it is checked again, and sends nothing when it does not come in any statement', () => {
+        load([purchase({ installment: '3/6', installmentNumber: 3 })]);
+        setPay(0, false);
+        expect(tableRows()[0].textContent).toContain('se corren sus cuotas un mes');
+        choose(0, 'purchase-outcome', 'NEXT');
+        setPay(0, true);
+        expect(control().get('purchaseOutcome')!.value).toBe('');
+
+        setPay(0, false);
+        choose(0, 'purchase-outcome', 'NO');
+        component.onSubmit();
+
+        expect(request().cardTransactions).toEqual([]);
+        expect(request().deferredPurchaseIds).toEqual([]);
+      });
+
+      it('does not ask about a subscription or a manual row', () => {
+        load([subscription()]);
+        setPay(0, false);
+        expect(element().querySelector('[data-testid="purchase-outcome"]')).toBeNull();
+
+        const manual = component['fb'].group({ cardTransactionId: [0], installment: ['1/1'], pay: [false], isManual: [true], recurringExpenseId: [null] });
+        expect(component.asksIfItComesNext(manual)).toBeFalse();
+      });
+    });
   });
 
 });
