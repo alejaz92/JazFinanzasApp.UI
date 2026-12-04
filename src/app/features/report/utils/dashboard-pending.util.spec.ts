@@ -33,6 +33,14 @@ describe('dashboard-pending.util', () => {
         expect(pendingIcon('RecurringExpenseMissing')).toBe('bi-calendar-x');
     });
 
+    // plan-gastos-recurrentes.md, Fase 18
+    it('la suba de un fijo y el cobro sin resolver llevan a su ficha', () => {
+        expect(pendingRoute({ ...item('RecurringPriceRise'), linkId: 3 })).toEqual(['/recurring-expenses', '3']);
+        expect(pendingRoute({ ...item('RecurringChargePending'), linkId: 4 })).toEqual(['/recurring-expenses', '4']);
+        expect(pendingAction('RecurringChargePending')).toBe('Resolver');
+        expect(pendingIcon('RecurringPriceRise')).not.toBe('bi-info-circle');
+    });
+
     it('StaleQuote sigue sin ruta (informativo)', () => {
         expect(pendingRoute(item('StaleQuote'))).toBeNull();
     });

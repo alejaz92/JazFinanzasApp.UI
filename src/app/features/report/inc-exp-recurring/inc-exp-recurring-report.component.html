@@ -1,0 +1,293 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="mb-0">Ingresos y Egresos — Fijos y suscripciones</h2>
+    <div class="btn-group btn-group-sm">
+        <button type="button" class="btn" [class.btn-primary]="months === 12" [class.btn-outline-secondary]="months !== 12" (click)="setMonths(12)">12 meses</button>
+        <button type="button" class="btn" [class.btn-primary]="months === 24" [class.btn-outline-secondary]="months !== 24" (click)="setMonths(24)">24 meses</button>
+    </div>
+</div>
+
+<p class="text-body-secondary" *ngIf="!dataRequested">Elegí una moneda arriba para ver los fijos y las suscripciones.</p>
+
+<app-loading [isLoading]="isLoading"></app-loading>
+
+<p class="text-danger" *ngIf="loadFailed && !isLoading">
+    No se pudo cargar el reporte.
+    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="retry()">Reintentar</button>
+</p>
+
+<div class="text-center py-5 text-muted" *ngIf="report && isEmpty && !isLoading" data-testid="recurring-empty">
+    <i class="bi bi-arrow-repeat fs-1 d-block mb-3"></i>
+    <p class="mb-0">Todavía no hay fijos ni suscripciones. Se cargan en «Fijos y suscripciones», en el menú principal.</p>
+</div>
+
+<ng-container *ngIf="report && !isEmpty && !isLoading">
+    <!-- Hoy, y contra hace un año -->
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <h3 class="h5 mb-0">Hoy</h3>
+        <app-info-button title="Cuánto cuesta por mes lo que se repite">
+            <ul class="mb-0">
+                <li><strong>Costo mensual:</strong> la suma de los fijos y suscripciones vigentes. Cada uno vale lo último que costó (la mitad si se paga cada dos meses); uno sin frecuencia fija, como la limpieza, vale el promedio de sus últimos 6 meses. Lo que está en otra moneda se convierte con la cotización blue de hoy.</li>
+                <li><strong>Por año:</strong> el costo mensual por 12. No es un pronóstico: supone que nada cambia.</li>
+                <li><strong>Hace un año:</strong> lo vigente hace 12 meses, a lo que costaba entonces y con la cotización de entonces.</li>
+                <li><strong>Lo mismo, hoy:</strong> lo que seguís pagando de aquello, a lo que cuesta hoy. La diferencia con lo que costaba entonces es lo que subieron los precios; lo sumado y lo dado de baja van aparte.</li>
+            </ul>
+        </app-info-button>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-body-secondary">Costo mensual ({{ report.summary.activeCount }} vigentes)</div>
+                <div class="fs-4 fw-semibold" data-testid="monthly-cost">{{ report.summary.monthlyCost | currencyFiatFormat }}</div>
+                <div class="small text-body-secondary" *ngFor="let c of report.summary.byCurrency">{{ c.monthlyCost | currencyFiatFormat: symbolOf(c.assetSymbol) }} en {{ c.assetSymbol }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-body-secondary">Por año</div>
+                <div class="fs-4 fw-semibold">{{ report.summary.annualProjection | currencyFiatFormat }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-body-secondary">Hace un año ({{ monthLabel(report.summary.basket.yearAgoMonth) }})</div>
+                <div class="fs-4 fw-semibold">{{ report.summary.basket.yearAgoCost | currencyFiatFormat }}</div>
+                <div class="small text-body-secondary" *ngIf="report.summary.basket.droppedYearAgoCost > 0">
+                    {{ report.summary.basket.droppedYearAgoCost | currencyFiatFormat }} de eso ya se dio de baja
+                </div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-body-secondary">Lo mismo, hoy</div>
+                <div class="fs-4 fw-semibold" data-testid="same-basket">{{ report.summary.basket.sameBasketToday | currencyFiatFormat }}</div>
+                <div class="small text-body-secondary">
+                    <span *ngIf="priceChange !== null">Los precios: {{ priceChange > 0 ? '+' : '' }}{{ priceChange }} %. </span>
+                    Sumaste {{ report.summary.basket.addedToday | currencyFiatFormat }} por mes.
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex align-items-center gap-2">
+            Fijo y variable, mes a mes
+            <app-info-button title="Fijo y variable, mes a mes">
+                <p>Qué parte del gasto de cada mes fue fija y qué parte fue decisión del mes. El total es el mismo gasto del Resumen del mes, medido por compra.</p>
+                <ul class="mb-0">
+                    <li><strong>Fijo:</strong> todo lo que pertenece a una ficha: lo cobrado de cada suscripción en el mes al que corresponde, lo pagado de cada fijo de cuenta y, en el mes en curso, lo esperado y todavía sin pagar.</li>
+                    <li><strong>Variable:</strong> el resto.</li>
+                    <li>Con un clic en una barra ves lo que la compone.</li>
+                </ul>
+            </app-info-button>
+        </div>
+        <div class="card-body">
+            <app-chart [options]="fixedVariableOptions" [height]="320" (chartClick)="onFixedVariableClick($event)"></app-chart>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex align-items-center gap-2">
+            Lo fijo, por ficha
+            <app-info-button title="Lo fijo, por ficha"
+                text="Lo que costó cada fijo o suscripción en cada mes, apilado: se ve cuándo entró cada una y cuánto pesa. Van aparte las 8 que más costaron en el período; el resto, en «Otros». El total de cada mes es lo fijo del gráfico de arriba."></app-info-button>
+        </div>
+        <div class="card-body">
+            <app-chart [options]="byExpenseOptions" [height]="320"></app-chart>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex align-items-center gap-2">
+            Inventario
+            <app-info-button title="Inventario">
+                <ul class="mb-0">
+                    <li><strong>Hoy y Al empezar:</strong> lo que cuesta por mes, en la moneda de la ficha. Una dada de baja muestra lo que costaba al darse de baja.</li>
+                    <li><strong>Variación:</strong> de lo que costaba al empezar a hoy; y contra hace 12 meses, si entonces ya estaba.</li>
+                    <li><strong>Subas:</strong> los meses que costaron más que el anterior comparable, por encima del 2 % y de $ 500 (o US$ 0,10). No se comparan un mes con dos cobros, uno pagado en otra moneda, el vecino de un mes sin cargo ni los fijos sin frecuencia fija.</li>
+                    <li><strong>Pagado:</strong> todo lo cobrado, convertido mes a mes; y lo de los 12 meses anteriores al mes en curso.</li>
+                </ul>
+            </app-info-button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle" data-testid="inventory">
+                    <thead class="table-header-brand">
+                        <tr>
+                            <th>Fijo o suscripción</th>
+                            <th class="text-end">Hoy</th>
+                            <th class="text-end">Al empezar</th>
+                            <th class="text-end">Variación</th>
+                            <th class="text-end">12 meses</th>
+                            <th class="text-end">Subas</th>
+                            <th class="text-end">Pagado en 12 meses</th>
+                            <th class="text-end">Pagado en total</th>
+                            <th class="text-nowrap" style="width: 80px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of report.inventory" [class.text-body-secondary]="!item.isActive">
+                            <td>
+                                <div>{{ item.name }}</div>
+                                <div class="small text-body-secondary">
+                                    {{ item.paidWith || item.category }}
+                                    <span class="badge text-bg-secondary" *ngIf="!item.isActive">baja {{ item.endMonth ? shortMonth(item.endMonth) : '' }}</span>
+                                </div>
+                            </td>
+                            <td class="text-end text-nowrap">{{ item.currentCostNative !== null ? (item.currentCostNative | currencyFiatFormat: symbolOf(item.assetSymbol)) : '—' }}</td>
+                            <td class="text-end text-nowrap">{{ item.firstCostNative !== null ? (item.firstCostNative | currencyFiatFormat: symbolOf(item.assetSymbol)) : '—' }}</td>
+                            <td class="text-end text-nowrap">{{ item.changePct !== null ? item.changePct + ' %' : '—' }}</td>
+                            <td class="text-end text-nowrap">{{ item.change12MonthsPct !== null ? item.change12MonthsPct + ' %' : '—' }}</td>
+                            <td class="text-end">{{ item.rises }}</td>
+                            <td class="text-end text-nowrap">{{ item.lastYearPaid | currencyFiatFormat }}</td>
+                            <td class="text-end text-nowrap">{{ item.lifetimePaid | currencyFiatFormat }}</td>
+                            <td class="text-center">
+                                <button type="button" title="Ver detalle" aria-label="Ver detalle" class="btn-icon bg-secondary" (click)="openExpense(item)">
+                                    <i class="bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    Subas recientes
+                    <app-info-button title="Subas recientes"
+                        text="Las subas de los últimos tres meses, en la moneda de la ficha, contra el mes comparable anterior. «Avisa» marca las que el asistente cuenta como un aumento: las de 10 % o más (15 % en las que cambian casi todos los meses)."></app-info-button>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary mb-0" *ngIf="report.signals.recentRises.length === 0">Nada subió en los últimos tres meses.</p>
+                    <table class="table table-sm mb-0" *ngIf="report.signals.recentRises.length > 0" data-testid="recent-rises">
+                        <thead><tr><th>Mes</th><th>Ficha</th><th class="text-end">Antes</th><th class="text-end">Ahora</th><th class="text-end">Suba</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let rise of report.signals.recentRises">
+                                <td class="text-nowrap">{{ shortMonth(rise.month) }}</td>
+                                <td>{{ rise.name }} <span class="badge text-bg-warning" *ngIf="rise.alerts">avisa</span></td>
+                                <td class="text-end text-nowrap">{{ rise.previousNative | currencyFiatFormat: symbolOf(rise.assetSymbol) }}</td>
+                                <td class="text-end text-nowrap">{{ rise.amountNative | currencyFiatFormat: symbolOf(rise.assetSymbol) }}</td>
+                                <td class="text-end text-nowrap">+{{ rise.pct }} %</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    Las que más costaron en 12 meses
+                    <app-info-button title="Las que más costaron en 12 meses"
+                        text="Las cinco que más se pagaron en los 12 meses anteriores al mes en curso, convertidas mes a mes."></app-info-button>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary mb-0" *ngIf="report.signals.mostExpensive.length === 0">No hubo pagos en los últimos 12 meses.</p>
+                    <table class="table table-sm mb-0" *ngIf="report.signals.mostExpensive.length > 0">
+                        <thead><tr><th>Ficha</th><th class="text-end">Pagado</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let e of report.signals.mostExpensive">
+                                <td>{{ nameOf(e.recurringExpenseId) }}</td>
+                                <td class="text-end text-nowrap">{{ e.amount | currencyFiatFormat }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    Bajas del año
+                    <app-info-button title="Bajas del año"
+                        text="Lo que diste de baja en los últimos 12 meses, con lo que costaba por mes al darse de baja (convertido con la cotización de ese mes): es lo que dejaste de pagar cada mes."></app-info-button>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary mb-0" *ngIf="report.signals.cancelled.length === 0">No diste de baja nada en el último año.</p>
+                    <table class="table table-sm mb-0" *ngIf="report.signals.cancelled.length > 0">
+                        <thead><tr><th>Ficha</th><th>Hasta</th><th class="text-end">Por mes</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let c of report.signals.cancelled">
+                                <td>{{ c.name }}</td>
+                                <td class="text-nowrap">{{ shortMonth(c.endMonth) }}</td>
+                                <td class="text-end text-nowrap">{{ c.monthlyCost | currencyFiatFormat }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    Cobros que faltan
+                    <app-info-button title="Cobros que faltan"
+                        text="Meses que al pagar el resumen quedaron como atrasados o como «todavía no sé», y fijos de cuenta que pasaron su día habitual de pago sin el pago cargado. Se resuelven desde la ficha."></app-info-button>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary mb-0" *ngIf="report.signals.pending.length === 0">No falta ningún cobro.</p>
+                    <table class="table table-sm mb-0" *ngIf="report.signals.pending.length > 0" data-testid="pending">
+                        <thead><tr><th>Ficha</th><th>Mes</th><th>Qué pasa</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let p of report.signals.pending">
+                                <td>{{ p.name }}</td>
+                                <td class="text-nowrap">{{ shortMonth(p.month) }}</td>
+                                <td>{{ statusLabel(p.status) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-container>
+
+<!-- Detalle: una ficha mes a mes, o lo fijo o lo variable de un mes -->
+<div #drawerRef class="offcanvas offcanvas-end" tabindex="-1" style="width: min(640px, 100vw);">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" *ngIf="drawer === 'expense'">{{ detail?.item?.name }}</h5>
+        <h5 class="offcanvas-title" *ngIf="drawer === 'month' && drawerMonth">{{ drawerFixed ? 'Lo fijo' : 'Lo variable' }} de {{ monthLabel(drawerMonth.month) }}</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeDrawer()"></button>
+    </div>
+    <div class="offcanvas-body">
+        <app-loading [isLoading]="isLoadingDrawer"></app-loading>
+
+        <ng-container *ngIf="drawer === 'expense' && detail && !isLoadingDrawer">
+            <p class="small text-body-secondary">
+                {{ detail.item.paidWith || detail.item.category }} · desde {{ monthLabel(detail.item.startMonth) }}<span *ngIf="detail.item.endMonth"> hasta {{ monthLabel(detail.item.endMonth) }}</span>
+                · {{ detail.item.rises }} subas y {{ detail.item.drops }} bajas
+            </p>
+            <div class="small text-body-secondary mb-1">Lo que costó cada mes, en {{ detail.item.assetSymbol }}</div>
+            <app-chart [options]="detailOptions" [height]="200"></app-chart>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm align-middle" data-testid="detail-months">
+                    <thead><tr><th>Mes</th><th class="text-end">En {{ detail.item.assetSymbol }}</th><th class="text-end">En {{ detail.assetSymbol }}</th><th></th></tr></thead>
+                    <tbody>
+                        <tr *ngFor="let m of detail.months">
+                            <td class="text-nowrap">{{ shortMonth(m.month) }}</td>
+                            <td class="text-end text-nowrap">{{ m.amountNative | currencyFiatFormat: symbolOf(detail.item.assetSymbol) }}</td>
+                            <td class="text-end text-nowrap">{{ m.amount | currencyFiatFormat }}</td>
+                            <td class="small">
+                                <span class="badge text-bg-warning" *ngIf="m.mark === 'Rise'">suba +{{ m.pct }} %</span>
+                                <span class="badge text-bg-success" *ngIf="m.mark === 'Drop'">baja {{ m.pct }} %</span>
+                                <span class="badge text-bg-light border" *ngIf="m.state === 'Estimated'">estimado</span>
+                                <span class="badge text-bg-light border" *ngIf="m.state === 'NoCharge' || m.state === 'NotCharged'">sin cargo</span>
+                                <span class="badge text-bg-light border" *ngIf="m.state === 'Unpaid'">sin pagar</span>
+                                <span class="badge text-bg-light border" *ngIf="m.payments > 1">{{ m.payments }} cobros</span>
+                                <span class="badge text-bg-light border" *ngIf="m.converted">convertido</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-container>
+
+        <ng-container *ngIf="drawer === 'month' && !isLoadingDrawer">
+            <p class="text-body-secondary small" *ngIf="drawerRows.length === 0">No hay gastos para mostrar.</p>
+            <app-spending-rows-table *ngIf="drawerRows.length > 0" [rows]="drawerRows" [selectedAssetId]="reportContext.currencyAssetId()"></app-spending-rows-table>
+        </ng-container>
+    </div>
+</div>

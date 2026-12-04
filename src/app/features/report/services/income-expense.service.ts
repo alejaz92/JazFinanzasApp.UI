@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 import { SpendingMeasure } from '../../../shared/services/report-context.service';
+import { RecurringReport, RecurringReportDetail } from '../models/recurring-report.model';
 import { IncExpWaterfall, IncExpEvolutionPoint, SpendingByCategory, TagSpending, SpendingCalendar, SpendingRow, CardReconciliation, IncomeCategorySeries, IncomeComposition, IncomeCategoryDay } from '../models/income-expense.model';
 
 @Injectable({
@@ -42,6 +43,15 @@ export class IncomeExpenseService {
         if (filters?.categoryId != null) url += `&categoryId=${filters.categoryId}`;
         if (filters?.tagId != null) url += `&tagId=${filters.tagId}`;
         return this.http.get<SpendingRow[]>(url);
+    }
+
+    // Fijos y suscripciones (plan-gastos-recurrentes.md, D13): los cinco bloques, con la serie de los últimos `months` meses, y el detalle de una ficha.
+    getRecurring(assetId: number, months: number): Observable<RecurringReport> {
+        return this.http.get<RecurringReport>(`${environment.apiBaseURL}/api/IncomeExpenseReport/Recurring/${assetId}?months=${months}`);
+    }
+
+    getRecurringDetail(assetId: number, recurringExpenseId: number): Observable<RecurringReportDetail> {
+        return this.http.get<RecurringReportDetail>(`${environment.apiBaseURL}/api/IncomeExpenseReport/Recurring/${assetId}/${recurringExpenseId}`);
     }
 
     // Cómo se llega, desde el resumen del mes del reporte de Tarjetas, al gasto con tarjeta del mes (Fase 10). Siempre en pesos: no lleva moneda.

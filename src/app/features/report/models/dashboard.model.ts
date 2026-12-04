@@ -37,9 +37,11 @@ export interface DashboardThermometer {
 //
 // plan-gastos-recurrentes.md, Fase 9: se suma 'RecurringExpenseMissing' — un fijo que se paga desde una cuenta pasó su día habitual sin el pago
 // cargado (Title = su nombre, LinkId = id de la ficha). Lleva a la ficha.
+// Fase 18: 'RecurringPriceRise' (un fijo o suscripción subió, desde la marca de suba) y 'RecurringChargePending' (un cobro marcado como "no vino y
+// no se sabe por qué" hace más de una semana). Los dos llevan a la ficha (LinkId).
 export type DashboardPendingKind = 'CardDue' | 'OpenSharedEvent' | 'PersonDebt' | 'TripWithoutRecentExpense' | 'StaleQuote' | 'BondCollection'
     | 'CategorySpike' | 'LargeMovement' | 'MissingIncome' | 'AssistantFinding' | 'AssistantQualityReviewDue' | 'CardPurchaseMismatch'
-    | 'RecurringExpenseMissing';
+    | 'RecurringExpenseMissing' | 'RecurringPriceRise' | 'RecurringChargePending';
 export type DashboardPendingSeverity = 'info' | 'warning' | 'danger';
 
 export interface DashboardPendingItem {
