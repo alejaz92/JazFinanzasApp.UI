@@ -266,6 +266,12 @@
                                                     <option value="EXTRA">Es un cobro de más de {{ statementMonthLabel }}</option>
                                                 </select>
                                             </div>
+                                            <select class="form-select form-select-sm" formControlName="purchaseOutcome" data-testid="purchase-outcome"
+                                                aria-label="Si esta compra viene en el próximo resumen" *ngIf="asksIfItComesNext(cardTransaction)">
+                                                <option value="" disabled>¿Viene en el próximo resumen?</option>
+                                                <option value="NEXT">Sí, viene en el de {{ nextMonthLabel }}{{ cardTransaction.value.installment !== '1/1' ? ' (se corren sus cuotas un mes)' : '' }}</option>
+                                                <option value="NO">No, no va a venir en ningún resumen</option>
+                                            </select>
                                         </td>
                                         <td *ngIf="cardTransaction.get('isManual')?.value">
                                             <input type="text" class="form-control small-font-input" formControlName="detail">

@@ -322,7 +322,8 @@ export class CardTransactionsPayComponent implements OnInit {
       coveredByPurchase: [!!transaction.coveredByPurchase],
       isSecondCharge: [isSecondCharge],
       secondChargeKind: [''],
-      outcome: ['']
+      outcome: [''],
+      purchaseOutcome: ['']
     });
   }
 
@@ -540,6 +541,13 @@ refreshCurrencyFormat() {
     return this.isExpected(control) && !control.get('pay')?.value;
   }
 
+  // Una compra común destildada: si no se dice que viene en el próximo resumen, su cuota queda sin pagar en un mes ya cerrado y ningún
+  // resumen la vuelve a traer (hotfix/compra-al-proximo-resumen).
+  asksIfItComesNext(control: AbstractControl): boolean {
+    return !control.get('pay')?.value && !control.get('isManual')?.value && !this.isSubscription(control)
+      && !control.get('recurringExpenseId')?.value && (parseInt(control.get('cardTransactionId')?.value) || 0) > 0;
+  }
+
   // Un segundo cobro de un mes (o uno sobre un mes ya cobrado): es el del mes siguiente, o uno de más.
   asksWhichCharge(control: AbstractControl): boolean {
     return !!control.get('pay')?.value && (!!control.get('alreadyCharged')?.value || !!control.get('isSecondCharge')?.value);
@@ -574,6 +582,7 @@ refreshCurrencyFormat() {
   // Lo contestado deja de valer al tildar o destildar; sin el primer cobro no hay un segundo.
   onPayChange(control: AbstractControl, pay: boolean): void {
     control.get(pay ? 'outcome' : 'secondChargeKind')?.setValue('');
+    if (pay) control.get('purchaseOutcome')?.setValue('');
     if (pay) return;
 
     const second = this.secondChargeOf(control);
@@ -619,6 +628,9 @@ refreshCurrencyFormat() {
       }
       if (this.asksWhatHappened(row) && !row.get('outcome')?.value) {
         return `Decí qué pasó con ${name}, que no vino en este resumen.`;
+      }
+      if (this.asksIfItComesNext(row) && !row.get('purchaseOutcome')?.value) {
+        return `Decí si ${name}, que no pagás en este resumen, viene en el próximo.`;
       }
     }
 
@@ -826,7 +838,10 @@ refreshCurrencyFormat() {
         nextClosingDate,
         nextDueDate,
         cardTransactions: cardTransactions,
-        recurringOutcomes: this.recurringOutcomes()
+        recurringOutcomes: this.recurringOutcomes(),
+        deferredPurchaseIds: this.cardTransactionsArray.controls
+          .filter(control => this.asksIfItComesNext(control) && control.get('purchaseOutcome')?.value === 'NEXT')
+          .map(control => parseInt(control.get('cardTransactionId')?.value))
       }
 
       if (cardPaymentRequest.paymentAsset === 'Pesos+Dolar') {
