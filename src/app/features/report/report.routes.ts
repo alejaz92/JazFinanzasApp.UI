@@ -55,6 +55,12 @@ export const reportRoutes: Routes = [
                 data: { usesPeriod: false }
             },
             {
+                path: 'inc-exp-recurring',
+                loadComponent: () => import('./inc-exp-recurring/inc-exp-recurring-report.component').then(m => m.IncExpRecurringReportComponent),
+                // Mide siempre por compra: lo fijo es lo de cada ficha en el mes al que corresponde.
+                data: { usesPeriod: false }
+            },
+            {
                 path: 'inc-exp-calendar',
                 loadComponent: () => import('./inc-exp-calendar/inc-exp-calendar-report.component').then(m => m.IncExpCalendarReportComponent),
                 data: { usesPeriod: false, spendingMeasureFilter: true }

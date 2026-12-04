@@ -224,7 +224,8 @@ export class ReportsShellComponent implements OnInit {
                     children: [
                         { type: 'link', label: 'Por categoría', icon: 'bi-tags', route: '/report/inc-exp-by-category' },
                         { type: 'link', label: 'Por etiqueta', icon: 'bi-bookmark', route: '/report/inc-exp-by-tag' },
-                        { type: 'link', label: 'Calendario de gastos', icon: 'bi-calendar3', route: '/report/inc-exp-calendar' }
+                        { type: 'link', label: 'Calendario de gastos', icon: 'bi-calendar3', route: '/report/inc-exp-calendar' },
+                        { type: 'link', label: 'Fijos y suscripciones', icon: 'bi-arrow-repeat', route: '/report/inc-exp-recurring' }
                     ]
                 }
             ]
