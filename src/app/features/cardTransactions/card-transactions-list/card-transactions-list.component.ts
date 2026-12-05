@@ -38,6 +38,12 @@ export class CardTransactionsListComponent implements OnInit {
   rescueError: string = '';
   isRescuing: boolean = false;
 
+  // Pasar a una cuenta una compra que en realidad no se pagó con la tarjeta.
+  moveForm!: FormGroup;
+  purchaseToMove: CardTransactionPending | null = null;
+  moveError: string = '';
+  isMoving: boolean = false;
+
   constructor(
     private cardTransactioneService: CardTransactionsService,
     private cardTransactionDiscountService: CardTransactionDiscountService,
@@ -52,6 +58,10 @@ export class CardTransactionsListComponent implements OnInit {
       amount: ['', [Validators.required, Validators.min(0.01)]],
       accountId: ['', Validators.required],
       date: [new Date().toISOString().split('T')[0], Validators.required]
+    });
+
+    this.moveForm = this.fb.group({
+      accountId: ['', Validators.required]
     });
 
     this.loadCardTransactions();
@@ -120,6 +130,36 @@ export class CardTransactionsListComponent implements OnInit {
     this.selectedDiscountDetail = '';
     this.rescueError = '';
     this.isRescuing = false;
+  }
+
+  openMoveModal(purchase: CardTransactionPending): void {
+    this.purchaseToMove = purchase;
+    this.moveError = '';
+    this.isMoving = false;
+    this.moveForm.reset({ accountId: '' });
+  }
+
+  closeMoveModal(): void {
+    this.purchaseToMove = null;
+    this.moveError = '';
+    this.isMoving = false;
+  }
+
+  confirmMove(): void {
+    if (!this.purchaseToMove || this.moveForm.invalid || this.isMoving) return;
+
+    this.isMoving = true;
+    this.cardTransactioneService.moveToAccount(this.purchaseToMove.id, Number(this.moveForm.get('accountId')?.value)).subscribe({
+      next: () => {
+        this.closeMoveModal();
+        this.loadCardTransactions();
+        this.toastService.success('La compra pasó a la cuenta');
+      },
+      error: (err) => {
+        this.isMoving = false;
+        this.moveError = err?.error?.message || 'No se pudo pasar la compra a la cuenta.';
+      }
+    });
   }
 
   confirmRescue(): void {

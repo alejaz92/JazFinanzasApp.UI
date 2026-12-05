@@ -43,6 +43,11 @@ export class CardTransactionsService {
     return this.http.post<void>(`${environment.apiBaseURL}/api/CardTransaction/${cardTransactionId}/difference`, difference);
   }
 
+  // Una compra que en realidad se pagó desde una cuenta: pasa a ser un gasto de esa cuenta, con su reparto y lo ya devuelto.
+  moveToAccount(cardTransactionId: number, accountId: number): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${environment.apiBaseURL}/api/CardTransaction/${cardTransactionId}/move-to-account`, { accountId });
+  }
+
   registerEmptyMonth(request: any): Observable<any> {
     return this.http.post<any>(`${environment.apiBaseURL}/api/CardTransaction/CardPayments/NoExpenses`, request);
   }

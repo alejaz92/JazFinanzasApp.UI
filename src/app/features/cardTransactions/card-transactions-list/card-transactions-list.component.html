@@ -117,6 +117,13 @@
                            [routerLink]="['/recurring-expenses', cardTransaction.recurringExpenseId]">
                             <i class="bi-arrow-repeat"></i>
                         </a>
+                        <button *ngIf="!cardTransaction.recurringExpenseId"
+                                type="button"
+                                class="btn-icon bg-secondary"
+                                title="Pasar a una cuenta (si en realidad no se pagó con la tarjeta)"
+                                (click)="openMoveModal(cardTransaction)">
+                            <i class="bi-arrow-left-right"></i>
+                        </button>
                     </td>
                 </tr>
             </tbody>
@@ -131,6 +138,48 @@
         </div>
     </ng-template>
 </div>
+<!-- Modal: pasar a una cuenta una compra que no se pagó con la tarjeta -->
+<div class="modal-backdrop-custom" *ngIf="purchaseToMove">
+    <div class="modal-dialog-custom">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pasar a una cuenta</h5>
+                <button type="button" class="btn-close" (click)="closeMoveModal()"></button>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>{{ purchaseToMove!.detail }}</strong> — {{ purchaseToMove!.date | date: 'dd/MM/yyyy' }},
+                    {{ purchaseToMove!.card }}, {{ purchaseToMove!.totalAmount | currencyFiatFormat }}
+                </p>
+                <p class="text-muted small mb-3">
+                    Para una compra que cargaste en la tarjeta pero pagaste desde una cuenta. Se borra de la tarjeta y queda como gasto
+                    de la cuenta, con la misma fecha, categoría y monto, y sale del pago del resumen. Si la compartiste, el reparto pasa con ella
+                    y lo que ya te devolvieron sigue en la cuenta donde entró.
+                </p>
+
+                <form [formGroup]="moveForm" (ngSubmit)="confirmMove()">
+                    <div class="mb-3">
+                        <label class="form-label">¿Desde qué cuenta la pagaste?</label>
+                        <select class="form-select" formControlName="accountId">
+                            <option value="" disabled selected>Seleccione</option>
+                            <option *ngFor="let account of accounts" [value]="account.id">{{ account.name }}</option>
+                        </select>
+                    </div>
+
+                    <div *ngIf="moveError" class="alert alert-danger">
+                        {{ moveError }}
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary me-2" (click)="closeMoveModal()">Cancelar</button>
+                        <app-submit-button [loading]="isMoving" [disabled]="moveForm.invalid" label="Pasar a la cuenta" loadingLabel="Pasando..." btnClass="btn btn-primary"></app-submit-button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal: pasar el saldo a favor de la tarjeta a una cuenta -->
 <div class="modal-backdrop-custom" *ngIf="selectedDiscount">
     <div class="modal-dialog-custom">

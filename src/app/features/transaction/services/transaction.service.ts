@@ -52,4 +52,10 @@ export class TransactionService {
     return this.http.post<TransactionRefund>(`${environment.apiBaseURL}/api/transaction/refund/${id}`, refund);
   }
 
+  // Un gasto que en realidad se pagó con tarjeta: pasa a ser una compra de esa tarjeta, con su reparto y lo ya devuelto.
+  // firstInstallment: 'YYYY-MM-01', el resumen que cobra la primera cuota.
+  moveToCard(id: number, request: { cardId: number; installments: number; firstInstallment: string }): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${environment.apiBaseURL}/api/transaction/${id}/move-to-card`, request);
+  }
+
 }

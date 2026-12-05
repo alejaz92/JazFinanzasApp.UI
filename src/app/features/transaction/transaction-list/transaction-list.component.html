@@ -60,6 +60,12 @@
                                [routerLink]="['/transactions/refund', transaction.id]">
                                 <i class="bi-box-arrow-in-up-right"></i>
                             </a>
+                            <button *ngIf="transaction.movementType === 'E'"
+                                    title="Pasar a una tarjeta (si en realidad no se pagó desde la cuenta)"
+                                    class="btn-icon bg-secondary"
+                                    (click)="openMoveModal(transaction)">
+                                <i class="bi-credit-card"></i>
+                            </button>
                             <button title="Eliminar" class="btn-icon bg-danger" (click)="onDeleteTransaction(transaction)">
                                 <i class="bi-trash"></i>
                             </button>
@@ -86,6 +92,11 @@
                                         <a class="dropdown-item" [routerLink]="['/transactions/refund', transaction.id]">
                                             <i class="bi-box-arrow-in-up-right me-2"></i>Reintegro
                                         </a>
+                                    </li>
+                                    <li *ngIf="transaction.movementType === 'E'">
+                                        <button class="dropdown-item" (click)="openMoveModal(transaction)">
+                                            <i class="bi-credit-card me-2"></i>Pasar a una tarjeta
+                                        </button>
                                     </li>
                                     <li>
                                         <button class="dropdown-item text-danger" (click)="onDeleteTransaction(transaction)">
@@ -118,6 +129,58 @@
             <p class="mb-0">No hay movimientos registrados.</p>
         </div>
     </ng-template>
+</div>
+
+<!-- Modal: pasar a una tarjeta un gasto que no se pagó desde la cuenta -->
+<div class="modal-backdrop-custom" *ngIf="expenseToMove">
+    <div class="modal-dialog-custom">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pasar a una tarjeta</h5>
+                <button type="button" class="btn-close" (click)="closeMoveModal()"></button>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>{{ expenseToMove!.detail }}</strong> — {{ expenseToMove!.date | date: 'dd/MM/yyyy' }},
+                    {{ expenseToMove!.accountName }}, {{ expenseToMove!.amount | currencyFiatFormat }}
+                </p>
+                <p class="text-muted small mb-3">
+                    Para un gasto que cargaste en la cuenta pero pagaste con tarjeta. Se borra de la cuenta y queda como compra de la tarjeta,
+                    con la misma fecha y categoría, para pagarla con el resumen. Si lo compartiste, el reparto pasa con él: la compra vale lo que
+                    quedó del gasto más lo que ya te devolvieron.
+                </p>
+
+                <form [formGroup]="moveForm" (ngSubmit)="confirmMove()">
+                    <div class="mb-3">
+                        <label class="form-label">¿Con qué tarjeta lo pagaste?</label>
+                        <select class="form-select" formControlName="cardId" (change)="onMoveCardChange()">
+                            <option value="" disabled selected>Seleccione</option>
+                            <option *ngFor="let card of cards" [value]="card.id">{{ card.name }}</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Cuotas</label>
+                            <input type="number" class="form-control" formControlName="installments" min="1" step="1">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Resumen de la primera cuota</label>
+                            <input type="month" class="form-control" formControlName="firstInstallment">
+                        </div>
+                    </div>
+
+                    <div *ngIf="moveError" class="alert alert-danger">
+                        {{ moveError }}
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary me-2" (click)="closeMoveModal()">Cancelar</button>
+                        <app-submit-button [loading]="isMoving" [disabled]="moveForm.invalid" label="Pasar a la tarjeta" loadingLabel="Pasando..." btnClass="btn btn-primary"></app-submit-button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 <app-confirm-modal #deleteModal
