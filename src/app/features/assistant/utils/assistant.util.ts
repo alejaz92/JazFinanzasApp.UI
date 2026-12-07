@@ -142,20 +142,10 @@ export function maskMoney(text: string | null | undefined, mask = '••••'
     return (text ?? '').replace(MONEY, mask);
 }
 
-// ── Montos en las dos monedas ─────────────────────────────────────────────────────────────────────────────────
-// Las instrucciones piden escribir cada monto completo y siempre igual: "ARS 2.284.215 (USD 1.580,40)". La pantalla
-// reconoce ese formato, lo redondea y lo muestra como una etiqueta con un color por moneda; el monto exacto queda al
-// pasar el mouse. El redondeo es de la pantalla y no del modelo, así que es siempre el mismo.
-
-export interface Amount {
-    currency: 'ARS' | 'USD';
-    short: string;
-    exact: string;
-}
-
-export type AmountPart =
-    | { type: 'text'; text: string }
-    | { type: 'amounts'; amounts: Amount[] };
+// ── Montos de las devoluciones ────────────────────────────────────────────────────────────────────────────────
+// El asistente escribe en dólares y con el monto completo ("USD 1.580,40"); el redondeo es de la pantalla y no del modelo,
+// así que es siempre el mismo. Las devoluciones anteriores traen el par "ARS 2.284.215 (USD 1.580,40)": se muestra solo el
+// dólar.
 
 const NUMBER = String.raw`-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:,\d+)?`;
 const AMOUNT = String.raw`(ARS|USD)\s?(${NUMBER})(\s(?:millones|millón|mil)(?![a-záéíóú]))?`;
@@ -166,24 +156,21 @@ function grouped(value: number): string {
     return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-function shortAmount(currency: 'ARS' | 'USD', written: string): string {
+function shortAmount(currency: string, written: string, scale: string | undefined): string {
+    // Si ya vino abreviado ("USD 2,8 mil") se muestra como está.
+    if (scale) return `${currency} ${written}${scale}`;
+
     const value = Number(written.replace(/\./g, '').replace(',', '.'));
     const abs = Math.abs(value);
     const sign = value < 0 ? '-' : '';
-    if (currency === 'USD') return abs < 10 ? written : sign + grouped(Math.round(abs));
+    if (currency === 'USD') return `USD ${abs < 10 ? written : sign + grouped(Math.round(abs))}`;
+    // Pesos sueltos, que solo quedan en devoluciones viejas.
     if (Math.round(abs / 1000) >= 1000) {
         const millions = (abs / 1_000_000).toFixed(1).replace('.0', '').replace('.', ',');
-        return `${sign}${millions} ${millions === '1' ? 'millón' : 'millones'}`;
+        return `ARS ${sign}${millions} ${millions === '1' ? 'millón' : 'millones'}`;
     }
-    if (abs >= 10_000) return `${sign}${Math.round(abs / 1000)} mil`;
-    return sign + grouped(Math.round(abs));
-}
-
-function toAmount(currency: string, written: string, scale: string | undefined): Amount {
-    const code = currency as 'ARS' | 'USD';
-    // Si ya vino abreviado ("ARS 2,8 millones") se muestra como está.
-    const short = scale ? `${code} ${written}${scale}` : `${code} ${shortAmount(code, written)}`;
-    return { currency: code, short, exact: `${code} ${written}${scale ?? ''}` };
+    if (abs >= 10_000) return `ARS ${sign}${Math.round(abs / 1000)} mil`;
+    return `ARS ${sign}${grouped(Math.round(abs))}`;
 }
 
 // "25,5 %" → "26 %". Por debajo de 2 se deja el decimal, que ahí sí dice algo.
@@ -195,22 +182,11 @@ export function roundPercents(text: string): string {
     });
 }
 
-export function splitAmounts(text: string | null | undefined): AmountPart[] {
-    const source = text ?? '';
-    const parts: AmountPart[] = [];
-    let from = 0;
-    const pushText = (until: number) => {
-        if (until > from) parts.push({ type: 'text', text: roundPercents(source.slice(from, until)) });
-    };
-    for (const match of source.matchAll(AMOUNTS)) {
-        pushText(match.index);
-        const amounts = [toAmount(match[1], match[2], match[3])];
-        if (match[4]) amounts.push(toAmount(match[4], match[5], match[6]));
-        parts.push({ type: 'amounts', amounts });
-        from = match.index + match[0].length;
-    }
-    pushText(source.length);
-    return parts;
+export function displayAmounts(text: string | null | undefined): string {
+    const amounts = (text ?? '').replace(AMOUNTS, (_match, currency, written, scale, pairCurrency, pairWritten, pairScale) =>
+        pairCurrency === 'USD' ? shortAmount(pairCurrency, pairWritten, pairScale) : shortAmount(currency, written, scale));
+    // Con los montos ocultos, un par viejo ya llega enmascarado: queda una sola máscara.
+    return roundPercents(amounts).replace(/•••• \(••••\)/g, '••••');
 }
 
 // Porcentaje del tope gastado, acotado a 0-100 para la barra.

@@ -96,7 +96,7 @@ Antes de agregar o modificar un reporte (`features/report/`), leer `docs/plans/g
 
 ### Asistente: montos en los textos
 
-Todo texto de una devolución o hallazgo se muestra con `<app-money-text>` (o `app-assistant-markdown`, que lo usa): cada monto sale como etiqueta redondeada, violeta para pesos y verde para dólares, con el valor exacto al pasar el mouse, y los porcentajes en enteros. El texto guardado trae los montos exactos (`ARS n (USD m)`, ver `CLAUDE.md` del backend); el reconocimiento vive en `splitAmounts` (`features/assistant/utils/assistant.util.ts`).
+El asistente habla solo en dólares (decisión del 2026-12-07). Todo texto de una devolución o hallazgo se muestra con `<app-money-text>` (o `app-assistant-markdown`, que lo usa), que redondea montos y porcentajes; el texto guardado trae el monto completo (`USD n`, ver `CLAUDE.md` del backend). Las devoluciones anteriores traen el par `ARS n (USD m)` y se muestra solo el dólar. La lógica vive en `displayAmounts` (`features/assistant/utils/assistant.util.ts`).
 
 ### Tests
 
