@@ -105,9 +105,9 @@ describe('AssistantCardComponent', () => {
         create();
 
         expect(component.state).toBe('visible');
-        expect(text()).toContain('Septiembre cerró con ARS 2.284.215 de gasto');
+        expect(text()).toContain('Septiembre cerró con ARS 2,3 millones de gasto');
         expect(text()).toContain('Cierre de septiembre 2026');
-        expect(text()).toContain('Gasto 8,9 % más que agosto');
+        expect(text()).toContain('Gasto 9 % más que agosto');
         const link = (fixture.nativeElement as HTMLElement).querySelector('a.btn') as HTMLAnchorElement;
         expect(link.textContent).toContain('Leer completa');
         expect(link.getAttribute('href')).toContain('review=7');
@@ -141,10 +141,10 @@ describe('AssistantCardComponent', () => {
         component.hideAmounts = true;
         fixture.detectChanges();
 
-        expect(text()).not.toContain('2.284.215');
-        expect(text()).not.toContain('17.019,22');
+        expect(text()).not.toContain('2,3 millones');
+        expect(text()).not.toContain('17.019');
         expect(text()).toContain('••••');
-        expect(text()).toContain('8,9 %');
+        expect(text()).toContain('9 %');
     });
 
     // Plegada por defecto, como la bandeja "Requiere tu atención" (plan-inicio-rapido.md, D9).
@@ -161,8 +161,8 @@ describe('AssistantCardComponent', () => {
             expect(text()).toContain('Cierre de septiembre 2026');
             expect(text()).toContain('2 hallazgos');
             expect(text()).toContain('Ver historial');
-            expect(text()).not.toContain('Septiembre cerró con ARS 2.284.215 de gasto');
-            expect(text()).not.toContain('Gasto 8,9 % más que agosto');
+            expect(text()).not.toContain('Septiembre cerró con ARS 2,3 millones de gasto');
+            expect(text()).not.toContain('Gasto 9 % más que agosto');
             expect(text()).not.toContain('Leer completa');
             expect((fixture.nativeElement as HTMLElement).querySelector('.card-body')).toBeNull();
         });
@@ -175,7 +175,7 @@ describe('AssistantCardComponent', () => {
             fixture.detectChanges();
             expect(component.open).toBeTrue();
             expect(localStorage.getItem(openKey)).toBe('true');
-            expect(text()).toContain('Septiembre cerró con ARS 2.284.215 de gasto');
+            expect(text()).toContain('Septiembre cerró con ARS 2,3 millones de gasto');
             expect(text()).toContain('Leer completa');
 
             header.click();
@@ -190,7 +190,7 @@ describe('AssistantCardComponent', () => {
             create();
 
             expect(component.open).toBeTrue();
-            expect(text()).toContain('Septiembre cerró con ARS 2.284.215 de gasto');
+            expect(text()).toContain('Septiembre cerró con ARS 2,3 millones de gasto');
         });
 
         it('does not show the findings count while open, and uses the singular for one', () => {
@@ -244,7 +244,7 @@ describe('AssistantCardComponent', () => {
             component.hideAmounts = true;
             fixture.detectChanges();
 
-            expect(text()).not.toContain('2.284.215');
+            expect(text()).not.toContain('2,3 millones');
             expect(text()).toContain('••••');
         });
     });
@@ -380,7 +380,7 @@ describe('AssistantCardComponent', () => {
         it('shows the points in view and the findings folded behind a "Hallazgos (n)" button', () => {
             create();
 
-            expect(text()).toContain('Gasto 8,9 % más que agosto');
+            expect(text()).toContain('Gasto 9 % más que agosto');
             expect(text()).toContain('Hallazgos (2)');
             expect(text()).not.toContain('Poco gasto en supermercado');
             expect((fixture.nativeElement as HTMLElement).querySelectorAll('app-finding-actions').length).toBe(0);

@@ -1,4 +1,4 @@
-import { formatDayMonth, formatUsd, maskMoney, parseInline, parseMarkdown, parseUtc, reviewKindLabel, reviewPeriodLabel, usagePercent } from './assistant.util';
+import { roundPercents, splitAmounts, formatDayMonth, formatUsd, maskMoney, parseInline, parseMarkdown, parseUtc, reviewKindLabel, reviewPeriodLabel, usagePercent } from './assistant.util';
 
 describe('assistant.util', () => {
 
@@ -157,5 +157,41 @@ describe('assistant.util', () => {
         expect(formatUsd(1.25)).toBe('US$ 1,25');
         expect(formatUsd(1234.5)).toBe('US$ 1.234,50');
         expect(formatUsd(0)).toBe('US$ 0,00');
+    });
+});
+
+describe('splitAmounts', () => {
+    const amounts = (text: string) => splitAmounts(text).flatMap(p => p.type === 'amounts' ? [p.amounts.map(a => a.short)] : []);
+
+    it('joins the pair of pesos and dollars and rounds it, keeping the exact amount', () => {
+        const [first, pair, last] = splitAmounts('Se gastaron ARS 2.696.338 (USD 1.723,59) en noviembre.');
+
+        expect(first).toEqual({ type: 'text', text: 'Se gastaron ' });
+        expect(pair).toEqual({
+            type: 'amounts',
+            amounts: [
+                { currency: 'ARS', short: 'ARS 2,7 millones', exact: 'ARS 2.696.338' },
+                { currency: 'USD', short: 'USD 1.724', exact: 'USD 1.723,59' }
+            ]
+        });
+        expect(last).toEqual({ type: 'text', text: ' en noviembre.' });
+    });
+
+    it('rounds millions, thousands, small amounts and negatives', () => {
+        expect(amounts('ARS 1.034.035, ARS 999.700, ARS 35.435, ARS -32.586, ARS 1.329, USD -0,43, USD -1.420,63'))
+            .toEqual([['ARS 1 millón'], ['ARS 1 millón'], ['ARS 35 mil'], ['ARS -33 mil'], ['ARS 1.329'], ['USD -0,43'], ['USD -1.421']]);
+    });
+
+    it('leaves an already abbreviated amount as written', () => {
+        expect(amounts('Unos ARS 2,8 millones.')).toEqual([['ARS 2,8 millones']]);
+    });
+
+    it('does not touch a masked or empty text', () => {
+        expect(splitAmounts('Se gastaron •••• (••••)')).toEqual([{ type: 'text', text: 'Se gastaron •••• (••••)' }]);
+        expect(splitAmounts(null)).toEqual([]);
+    });
+
+    it('rounds percentages, except the very small ones', () => {
+        expect(roundPercents('subió 25,5 %, bajó -12,8 % y quedó en -1,2 %')).toBe('subió 26 %, bajó -13 % y quedó en -1,2 %');
     });
 });

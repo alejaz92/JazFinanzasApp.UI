@@ -142,6 +142,77 @@ export function maskMoney(text: string | null | undefined, mask = '••••'
     return (text ?? '').replace(MONEY, mask);
 }
 
+// ── Montos en las dos monedas ─────────────────────────────────────────────────────────────────────────────────
+// Las instrucciones piden escribir cada monto completo y siempre igual: "ARS 2.284.215 (USD 1.580,40)". La pantalla
+// reconoce ese formato, lo redondea y lo muestra como una etiqueta con un color por moneda; el monto exacto queda al
+// pasar el mouse. El redondeo es de la pantalla y no del modelo, así que es siempre el mismo.
+
+export interface Amount {
+    currency: 'ARS' | 'USD';
+    short: string;
+    exact: string;
+}
+
+export type AmountPart =
+    | { type: 'text'; text: string }
+    | { type: 'amounts'; amounts: Amount[] };
+
+const NUMBER = String.raw`-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:,\d+)?`;
+const AMOUNT = String.raw`(ARS|USD)\s?(${NUMBER})(\s(?:millones|millón|mil)(?![a-záéíóú]))?`;
+const AMOUNTS = new RegExp(String.raw`\b${AMOUNT}(?:\s?\(\s?${AMOUNT}\s?\))?`, 'g');
+const PERCENT = /(-?\d+),(\d+)(?=\s?%)/g;
+
+function grouped(value: number): string {
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function shortAmount(currency: 'ARS' | 'USD', written: string): string {
+    const value = Number(written.replace(/\./g, '').replace(',', '.'));
+    const abs = Math.abs(value);
+    const sign = value < 0 ? '-' : '';
+    if (currency === 'USD') return abs < 10 ? written : sign + grouped(Math.round(abs));
+    if (Math.round(abs / 1000) >= 1000) {
+        const millions = (abs / 1_000_000).toFixed(1).replace('.0', '').replace('.', ',');
+        return `${sign}${millions} ${millions === '1' ? 'millón' : 'millones'}`;
+    }
+    if (abs >= 10_000) return `${sign}${Math.round(abs / 1000)} mil`;
+    return sign + grouped(Math.round(abs));
+}
+
+function toAmount(currency: string, written: string, scale: string | undefined): Amount {
+    const code = currency as 'ARS' | 'USD';
+    // Si ya vino abreviado ("ARS 2,8 millones") se muestra como está.
+    const short = scale ? `${code} ${written}${scale}` : `${code} ${shortAmount(code, written)}`;
+    return { currency: code, short, exact: `${code} ${written}${scale ?? ''}` };
+}
+
+// "25,5 %" → "26 %". Por debajo de 2 se deja el decimal, que ahí sí dice algo.
+export function roundPercents(text: string): string {
+    return text.replace(PERCENT, (written, whole: string, decimals: string) => {
+        const value = Number(`${whole}.${decimals}`);
+        if (Math.abs(value) < 2) return written;
+        return `${value < 0 ? '-' : ''}${Math.round(Math.abs(value))}`;
+    });
+}
+
+export function splitAmounts(text: string | null | undefined): AmountPart[] {
+    const source = text ?? '';
+    const parts: AmountPart[] = [];
+    let from = 0;
+    const pushText = (until: number) => {
+        if (until > from) parts.push({ type: 'text', text: roundPercents(source.slice(from, until)) });
+    };
+    for (const match of source.matchAll(AMOUNTS)) {
+        pushText(match.index);
+        const amounts = [toAmount(match[1], match[2], match[3])];
+        if (match[4]) amounts.push(toAmount(match[4], match[5], match[6]));
+        parts.push({ type: 'amounts', amounts });
+        from = match.index + match[0].length;
+    }
+    pushText(source.length);
+    return parts;
+}
+
 // Porcentaje del tope gastado, acotado a 0-100 para la barra.
 export function usagePercent(spentUsd: number, budgetUsd: number): number {
     if (!budgetUsd || budgetUsd <= 0) return 0;

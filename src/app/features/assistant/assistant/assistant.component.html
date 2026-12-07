@@ -137,9 +137,9 @@
                             </ul>
                         </div>
 
-                        <h5 class="mt-3">{{ selected.headline }}</h5>
+                        <h5 class="mt-3"><app-money-text [text]="selected.headline"></app-money-text></h5>
                         <ul class="mb-3">
-                            <li *ngFor="let h of selected.highlights">{{ h }}</li>
+                            <li *ngFor="let h of selected.highlights"><app-money-text [text]="h"></app-money-text></li>
                         </ul>
 
                         <app-assistant-markdown [text]="selected.body"></app-assistant-markdown>
@@ -186,13 +186,13 @@
         <div class="list-group" *ngIf="!isLoadingFindings && findings.length > 0">
             <div class="list-group-item" *ngFor="let f of findings">
                 <div class="d-flex justify-content-between align-items-start gap-2">
-                    <strong>{{ f.title }}</strong>
+                    <strong><app-money-text [text]="f.title"></app-money-text></strong>
                     <span class="d-flex gap-1 flex-shrink-0">
                         <span class="badge text-bg-warning" *ngIf="f.unverifiedFigures.length > 0" title="Alguna cifra no se encontró en los datos">Cifras a revisar</span>
                         <span class="badge" [ngClass]="findingStatusClass(f.status)">{{ findingStatusLabel(f.status) }}</span>
                     </span>
                 </div>
-                <div>{{ f.detail }}</div>
+                <div><app-money-text [text]="f.detail"></app-money-text></div>
                 <div class="small text-body-secondary mt-1">
                     Encontrado el {{ toDate(f.createdAt) | date:'dd/MM/yyyy' }}
                     <ng-container *ngIf="f.status === 'Active'"> · vence el {{ toDate(f.expiresAt) | date:'dd/MM/yyyy' }}</ng-container>

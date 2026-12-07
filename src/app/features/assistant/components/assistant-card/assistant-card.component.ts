@@ -6,6 +6,7 @@ import { AssistantService } from '../../services/assistant.service';
 import { AssistantFinding, AssistantLatest, AssistantReview } from '../../models/assistant.model';
 import { maskMoney, reviewPeriodLabel } from '../../utils/assistant.util';
 import { FindingActionsComponent } from '../finding-actions/finding-actions.component';
+import { MoneyTextComponent } from '../money-text/money-text.component';
 
 type CardState = 'loading' | 'visible' | 'hidden';
 
@@ -22,7 +23,7 @@ type CardState = 'loading' | 'visible' | 'hidden';
 @Component({
     selector: 'app-assistant-card',
     standalone: true,
-    imports: [NgIf, NgFor, NgClass, RouterLink, FindingActionsComponent],
+    imports: [NgIf, NgFor, NgClass, RouterLink, FindingActionsComponent, MoneyTextComponent],
     template: `
         <div class="card mb-3" *ngIf="state === 'visible'">
             <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
@@ -73,10 +74,10 @@ type CardState = 'loading' | 'visible' | 'hidden';
 
                 <!-- La devolución (plegada hasta que se abre el encabezado) -->
                 <ng-container *ngIf="review && open">
-                    <h6 class="mb-2">{{ text(review.headline) }}</h6>
+                    <h6 class="mb-2"><app-money-text [text]="text(review.headline)"></app-money-text></h6>
 
                     <ul class="mb-2">
-                        <li *ngFor="let h of review.highlights">{{ text(h) }}</li>
+                        <li *ngFor="let h of review.highlights"><app-money-text [text]="text(h)"></app-money-text></li>
                     </ul>
 
                     <!-- Hallazgos: plegados detrás de un botón -->
@@ -87,8 +88,8 @@ type CardState = 'loading' | 'visible' | 'hidden';
                         <div class="list-group list-group-flush mb-1" *ngIf="expanded">
                             <div class="list-group-item px-0 py-2" *ngFor="let f of findings">
                                 <div>
-                                    <i class="bi bi-stars me-1"></i>{{ text(f.title) }}
-                                    <span class="text-body-secondary" *ngIf="f.detail"> — {{ text(f.detail) }}</span>
+                                    <i class="bi bi-stars me-1"></i><app-money-text [text]="text(f.title)"></app-money-text>
+                                    <span class="text-body-secondary" *ngIf="f.detail"> — <app-money-text [text]="text(f.detail)"></app-money-text></span>
                                 </div>
                                 <app-finding-actions [findingId]="f.id" (dismissed)="onFindingDismissed($event)"></app-finding-actions>
                             </div>

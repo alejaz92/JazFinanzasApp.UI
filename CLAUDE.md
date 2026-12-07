@@ -94,6 +94,10 @@ Todos los formularios usan `<app-submit-button>` en lugar de un `<button type="s
 
 Antes de agregar o modificar un reporte (`features/report/`), leer `docs/plans/guias/estructura-reportes.md`: dónde vive y cómo se agrega al menú, el molde General + Detalle, qué forma visual va con cada pregunta, la barra de filtros de la sección (`reports-shell` + `ReportContextService`, flags en `report.routes.ts`, `usesPeriod: false` siempre), las exclusiones de negocio que aplican a todos, y el checklist de cierre. Puntos que no se pueden pasar por alto: un solo gráfico (`<app-chart>` + `ChartThemeService`, sin colores sueltos), números con los pipes de `shared/pipes/`, estado vacío que explique qué falta, y un `<app-info-button>` en cada gráfico y tabla con texto verificado contra el cálculo.
 
+### Asistente: montos en los textos
+
+Todo texto de una devolución o hallazgo se muestra con `<app-money-text>` (o `app-assistant-markdown`, que lo usa): cada monto sale como etiqueta redondeada, violeta para pesos y verde para dólares, con el valor exacto al pasar el mouse, y los porcentajes en enteros. El texto guardado trae los montos exactos (`ARS n (USD m)`, ver `CLAUDE.md` del backend); el reconocimiento vive en `splitAmounts` (`features/assistant/utils/assistant.util.ts`).
+
 ### Tests
 
 Karma + Jasmine. Los specs siguen el patrón `*.spec.ts` junto al archivo que prueban (ver `app-initializer.service.spec.ts` como referencia).
