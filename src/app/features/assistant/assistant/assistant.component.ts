@@ -13,6 +13,7 @@ import {
 } from '../models/assistant.model';
 import { formatDayMonth, formatUsd, parseUtc, reviewKindLabel, reviewPeriodLabel, usagePercent } from '../utils/assistant.util';
 import { AssistantMarkdownComponent } from '../components/assistant-markdown/assistant-markdown.component';
+import { MoneyTextComponent } from '../components/money-text/money-text.component';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { InfoButtonComponent } from '../../../shared/components/info-button/info-button.component';
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
@@ -28,7 +29,7 @@ type KindFilter = 'all' | 'MonthClose' | 'MidMonth';
 @Component({
     selector: 'app-assistant',
     standalone: true,
-    imports: [NgIf, NgFor, NgClass, DatePipe, FormsModule, LoadingComponent, InfoButtonComponent, SubmitButtonComponent,
+    imports: [MoneyTextComponent, NgIf, NgFor, NgClass, DatePipe, FormsModule, LoadingComponent, InfoButtonComponent, SubmitButtonComponent,
         ConfirmModalComponent, AssistantMarkdownComponent],
     templateUrl: './assistant.component.html',
     styleUrl: './assistant.component.css'
