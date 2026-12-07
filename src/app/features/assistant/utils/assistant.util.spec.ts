@@ -1,4 +1,4 @@
-import { roundPercents, splitAmounts, formatDayMonth, formatUsd, maskMoney, parseInline, parseMarkdown, parseUtc, reviewKindLabel, reviewPeriodLabel, usagePercent } from './assistant.util';
+import { roundPercents, displayAmounts, formatDayMonth, formatUsd, maskMoney, parseInline, parseMarkdown, parseUtc, reviewKindLabel, reviewPeriodLabel, usagePercent } from './assistant.util';
 
 describe('assistant.util', () => {
 
@@ -160,35 +160,26 @@ describe('assistant.util', () => {
     });
 });
 
-describe('splitAmounts', () => {
-    const amounts = (text: string) => splitAmounts(text).flatMap(p => p.type === 'amounts' ? [p.amounts.map(a => a.short)] : []);
-
-    it('joins the pair of pesos and dollars and rounds it, keeping the exact amount', () => {
-        const [first, pair, last] = splitAmounts('Se gastaron ARS 2.696.338 (USD 1.723,59) en noviembre.');
-
-        expect(first).toEqual({ type: 'text', text: 'Se gastaron ' });
-        expect(pair).toEqual({
-            type: 'amounts',
-            amounts: [
-                { currency: 'ARS', short: 'ARS 2,7 millones', exact: 'ARS 2.696.338' },
-                { currency: 'USD', short: 'USD 1.724', exact: 'USD 1.723,59' }
-            ]
-        });
-        expect(last).toEqual({ type: 'text', text: ' en noviembre.' });
+describe('displayAmounts', () => {
+    it('shows only the dollars of an older pair, rounded', () => {
+        expect(displayAmounts('Se gastaron ARS 2.696.338 (USD 1.723,59) en noviembre.')).toBe('Se gastaron USD 1.724 en noviembre.');
     });
 
-    it('rounds millions, thousands, small amounts and negatives', () => {
-        expect(amounts('ARS 1.034.035, ARS 999.700, ARS 35.435, ARS -32.586, ARS 1.329, USD -0,43, USD -1.420,63'))
-            .toEqual([['ARS 1 millón'], ['ARS 1 millón'], ['ARS 35 mil'], ['ARS -33 mil'], ['ARS 1.329'], ['USD -0,43'], ['USD -1.421']]);
+    it('rounds dollars, keeping the decimals of the small ones', () => {
+        expect(displayAmounts('USD 1.580,40, USD -1.420,63 y USD -0,43')).toBe('USD 1.580, USD -1.421 y USD -0,43');
+    });
+
+    it('rounds the pesos that older reviews wrote alone', () => {
+        expect(displayAmounts('ARS 1.034.035, ARS 35.435 y ARS 1.329')).toBe('ARS 1 millón, ARS 35 mil y ARS 1.329');
     });
 
     it('leaves an already abbreviated amount as written', () => {
-        expect(amounts('Unos ARS 2,8 millones.')).toEqual([['ARS 2,8 millones']]);
+        expect(displayAmounts('Unos USD 2,8 mil.')).toBe('Unos USD 2,8 mil.');
     });
 
-    it('does not touch a masked or empty text', () => {
-        expect(splitAmounts('Se gastaron •••• (••••)')).toEqual([{ type: 'text', text: 'Se gastaron •••• (••••)' }]);
-        expect(splitAmounts(null)).toEqual([]);
+    it('leaves one mask for a hidden pair, and nothing for an empty text', () => {
+        expect(displayAmounts('Se gastaron •••• (••••)')).toBe('Se gastaron ••••');
+        expect(displayAmounts(null)).toBe('');
     });
 
     it('rounds percentages, except the very small ones', () => {
