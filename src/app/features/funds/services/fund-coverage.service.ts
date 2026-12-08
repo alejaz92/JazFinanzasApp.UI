@@ -17,6 +17,10 @@ export class FundCoverageService {
       .pipe(map(list => list[0] ?? null));
   }
 
+  getByFund(fundId: number): Observable<FundCoverage[]> {
+    return this.http.get<FundCoverage[]>(`${this.url}?fundId=${fundId}`);
+  }
+
   save(coverage: FundCoverageSave): Observable<FundCoverage> {
     return this.http.put<FundCoverage>(this.url, coverage);
   }

@@ -1,0 +1,74 @@
+<app-loading [isLoading]="isLoading"></app-loading>
+
+<div class="container mt-4 mb-4" *ngIf="!isLoading">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">{{ fund?.fundName ?? 'Fondo' }}</h1>
+        <app-back-button [defaultUrl]="['/funds']"></app-back-button>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="failed">No se pudo cargar el fondo.</div>
+    <div class="alert alert-warning" *ngIf="!failed && !fund">El fondo no ha sido encontrado.</div>
+
+    <ng-container *ngIf="fund">
+        <p class="fs-4 fw-semibold mb-2">USD {{ fund.totalUsd | currencyFiatFormat }}</p>
+
+        <div class="alert alert-warning py-2" *ngFor="let deviation of fund.deviations">{{ deviation }}</div>
+        <p class="small text-muted" *ngIf="fund.referenceNote">{{ fund.referenceNote }}</p>
+
+        <h2 class="h5 mt-3">Cómo está invertido</h2>
+        <p class="text-muted" *ngIf="!fund.composition.length">Este fondo no tiene nada.</p>
+        <table class="table table-sm" *ngIf="fund.composition.length">
+            <tbody>
+                <tr *ngFor="let part of fund.composition">
+                    <td>{{ groupLabels[part.group] }}</td>
+                    <td class="text-end">{{ part.pct | currencyInvestmentFormat }} %</td>
+                    <td class="text-end">USD {{ part.valueUsd | currencyFiatFormat }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="table-responsive" *ngIf="fund.holdings.length">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr><th>Activo</th><th>Cuenta</th><th class="text-end">Cantidad</th><th class="text-end">USD</th></tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let holding of fund.holdings">
+                        <td>{{ holding.symbol }}<div class="small text-muted">{{ holding.assetName }}</div></td>
+                        <td>{{ holding.accountName }}</td>
+                        <td class="text-end">{{ holding.quantity | currencyInvestmentFormat }}</td>
+                        <td class="text-end">{{ holding.valueUsd | currencyFiatFormat }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mt-3" *ngIf="evolutionOptions">
+            <div class="card-header">Evolución de su valor ({{ referenceSymbol }}, últimos 12 meses)</div>
+            <div class="card-body"><app-chart [options]="evolutionOptions" [height]="300"></app-chart></div>
+        </div>
+
+        <ng-container *ngIf="!fund.isDefault">
+            <h2 class="h5 mt-4">Lo que pagó</h2>
+            <p class="text-muted" *ngIf="!coverages.length">Todavía no pagó nada.</p>
+            <div class="table-responsive" *ngIf="coverages.length">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr><th>Gasto</th><th class="text-end">Usado (USD)</th><th class="text-end">Comprometido</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let coverage of coverages">
+                            <td [ngSwitch]="coverage.targetKind">
+                                <a *ngSwitchCase="'TRANSACTION'" [routerLink]="['/transactions', coverage.targetId]">{{ coverage.description || 'Egreso' }}</a>
+                                <a *ngSwitchCase="'TRIP'" [routerLink]="['/management/trips', coverage.targetId, 'detail']">Viaje: {{ coverage.description }}</a>
+                                <span *ngSwitchDefault>{{ coverage.description || 'Compra' }} (tarjeta)</span>
+                            </td>
+                            <td class="text-end">{{ coverage.consumedUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ coverage.committedUsd | currencyFiatFormat }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-container>
+    </ng-container>
+</div>

@@ -4,6 +4,7 @@ import { Fund, FundCash } from '../models/fund.model';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 import { FundAddRequest } from '../models/fund-add-request.model';
+import { FundSummary } from '../models/fund-summary.model';
 import { FundStatsDTO, FundDetailStatsDTO, FundValueByDateDTO } from '../models/fund-stats.model';
 
 @Injectable({
@@ -33,6 +34,11 @@ export class FundService {
     // get default fund
     getDefaultFund(): Observable<Fund> {
       return this.http.get<Fund>(`${environment.apiBaseURL}/api/Fund/default`);
+    }
+
+    // cada fondo con lo que tiene, cómo está invertido y a qué ritmo junta
+    getSummary(): Observable<FundSummary[]> {
+      return this.http.get<FundSummary[]>(`${environment.apiBaseURL}/api/Fund/summary`);
     }
 
     // efectivo apartado y disponible de cada fondo

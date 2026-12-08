@@ -125,7 +125,8 @@ export class FundReportComponent {
     }
 
     private renderComposition(): void {
-        const items = this.holdingGroups.map(g => ({ name: g.symbol, value: g.actualValue, gainLossPercent: g.gainLossPercent }));
+        // El apartado para otros fondos llega en negativo en el día a día (plan-carteras-como-fondos): va en la tabla, no en los bloques.
+        const items = this.holdingGroups.filter(g => g.actualValue > 0).map(g => ({ name: g.symbol, value: g.actualValue, gainLossPercent: g.gainLossPercent }));
         this.compositionOptions = this.chartTheme.treemapOptions(items, { formatValue: v => this.chartTheme.formatNumber(v, { maximumFractionDigits: 0 }) });
     }
 
