@@ -30,6 +30,8 @@ const PENDING_META: Record<DashboardPendingKind, { icon: string; action: string 
     RecurringChargePending: { icon: 'bi-question-circle', action: 'Resolver' },
     // plan-carteras-como-fondos, D3: se resuelve pasando plata apartada de vuelta al día a día.
     FundReservesUnbacked: { icon: 'bi-piggy-bank', action: 'Mover entre fondos' },
+    FundAllocationPending: { icon: 'bi-pie-chart', action: 'Ver reparto' },
+    ExtraordinaryIncomePending: { icon: 'bi-gift', action: 'Revisar' },
 };
 
 // Ícono/acción por default para un `kind` que el frontend todavía no conoce — evita que la bandeja
@@ -106,6 +108,8 @@ export function pendingRoute(item: DashboardPendingItem): string[] | null {
         case 'RecurringPriceRise':
         case 'RecurringChargePending': return ['/recurring-expenses', String(item.linkId)];
         case 'FundReservesUnbacked': return ['/fundTransfer/add'];
+        case 'FundAllocationPending':
+        case 'ExtraordinaryIncomePending': return ['/management/fund/allocation'];
         case 'CategorySpike':
         case 'LargeMovement': return ['/report/inc-exp-by-category'];
         case 'MissingIncome': return ['/report/inc-income'];

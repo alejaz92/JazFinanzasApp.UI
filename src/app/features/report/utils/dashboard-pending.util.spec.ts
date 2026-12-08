@@ -38,6 +38,12 @@ describe('dashboard-pending.util', () => {
         expect(pendingAction('FundReservesUnbacked')).toBe('Mover entre fondos');
     });
 
+    it('el reparto pendiente y el ingreso extraordinario llevan a la pantalla del reparto', () => {
+        expect(pendingRoute(item('FundAllocationPending'))).toEqual(['/management/fund/allocation']);
+        expect(pendingRoute(item('ExtraordinaryIncomePending'))).toEqual(['/management/fund/allocation']);
+        expect(pendingAction('FundAllocationPending')).toBe('Ver reparto');
+    });
+
     // plan-gastos-recurrentes.md, Fase 18
     it('la suba de un fijo y el cobro sin resolver llevan a su ficha', () => {
         expect(pendingRoute({ ...item('RecurringPriceRise'), linkId: 3 })).toEqual(['/recurring-expenses', '3']);
