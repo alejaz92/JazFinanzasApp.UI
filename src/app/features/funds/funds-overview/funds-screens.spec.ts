@@ -5,6 +5,7 @@ import { FundsOverviewComponent } from './funds-overview.component';
 import { FundsDetailComponent } from '../funds-detail/funds-detail.component';
 import { FundService } from '../services/fund.service';
 import { FundCoverageService } from '../services/fund-coverage.service';
+import { FundRecommendationService } from '../services/fund-recommendation.service';
 import { AssetService } from '../../asset/services/asset.service';
 import { FundSummary, capProgress } from '../models/fund-summary.model';
 
@@ -33,6 +34,7 @@ describe('pantalla de fondos', () => {
                         getByFund: () => of([{ id: 1, fundId: 2, fundName: 'Jubilación', targetKind: 'TRIP', targetId: 4, amountUsd: null, description: 'Bariloche', consumedUsd: 20, committedUsd: 0 }]),
                     }
                 },
+                { provide: FundRecommendationService, useValue: { get: () => of({ enabled: true, monthlyBudgetUsd: 2, spentUsd: 0, items: [] }) } },
                 { provide: AssetService, useValue: { getReferenceAssets: () => of([]) } },
             ]
         });
