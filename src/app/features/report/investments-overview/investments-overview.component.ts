@@ -89,7 +89,7 @@ export class InvestmentsOverviewComponent {
         const values = data.valueSeries.map(p => p.value);
         const fmt = (v: number) => this.chartTheme.formatNumber(v, { maximumFractionDigits: 0 });
 
-        // A diferencia de Carteras — Detalle (ancho completo), acá el gráfico comparte fila con el
+        // A diferencia de Fondos — Detalle (ancho completo), acá el gráfico comparte fila con el
         // mapa de bloques — a mitad de ancho, 12 etiquetas de mes se superponen si se muestran todas.
         const options = this.chartTheme.lineOptions(labels, values, { colorIndex: 6, smooth: true, formatValue: fmt });
 

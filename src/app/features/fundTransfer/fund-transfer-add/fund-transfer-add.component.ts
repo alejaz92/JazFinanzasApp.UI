@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { PortfolioExchangeService } from '../services/portfolio-exchange.service';
+import { FundTransferService } from '../services/fund-transfer.service';
 import { AccountService } from '../../account/services/account.service';
 import { AssetService } from '../../asset/services/asset.service';
-import { PortfolioService } from '../../portfolios/services/portfolio.service';
+import { FundService } from '../../funds/services/fund.service';
 import { NgIf, NgFor } from '@angular/common';
 import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
 import { ToastService } from '../../../core/services/toast.service';
@@ -11,44 +11,44 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 
 @Component({
-    selector: 'app-portfolio-exchange-add',
-    templateUrl: './portfolio-exchange-add.component.html',
-    styleUrls: ['./portfolio-exchange-add.component.css'],
+    selector: 'app-fund-transfer-add',
+    templateUrl: './fund-transfer-add.component.html',
+    styleUrls: ['./fund-transfer-add.component.css'],
     imports: [NgIf, FormsModule, ReactiveFormsModule, NgFor, InvestmentInputDirective, BackButtonComponent, SubmitButtonComponent]
 })
-export class PortfolioExchangeAddComponent implements  OnInit {
-  portfolioExchangeForm: any;
+export class FundTransferAddComponent implements  OnInit {
+  fundTransferForm: any;
   accounts: any[] = [];
   assets: any[] = [];
   assetTypes: any[] = [];
-  portfolios: any[] = [];
+  funds: any[] = [];
   formattedAmount: string = '';
   selectedAssetType: string = '';
   isSubmitting = false;
 
   constructor(
     private fb: FormBuilder,
-    private portfolioExchangeService: PortfolioExchangeService,
+    private fundTransferService: FundTransferService,
     private accountService: AccountService,
     private assetService: AssetService,
-    private portfolioService: PortfolioService,
+    private fundService: FundService,
     private toastService: ToastService
   ) { }
   
   ngOnInit(): void {
-    this.portfolioExchangeForm = this.fb.group({
+    this.fundTransferForm = this.fb.group({
       date: ['', Validators.required],
       assetType: ['', Validators.required],
       account: ['', Validators.required],
       asset: ['', Validators.required],
       amount: ['', Validators.required],
-      expensePortfolio: ['', Validators.required],
-      incomePortfolio: ['', Validators.required]
+      expenseFund: ['', Validators.required],
+      incomeFund: ['', Validators.required]
     });
 
    
     this.loadAssetTypes();
-    this.loadPortfolios();
+    this.loadFunds();
 
   }
 
@@ -66,14 +66,14 @@ export class PortfolioExchangeAddComponent implements  OnInit {
     });
   }
 
-  loadPortfolios() {
-    this.portfolioService.getAllPortfolios().subscribe((data: any) => {
-      this.portfolios = data;
+  loadFunds() {
+    this.fundService.getAllFunds().subscribe((data: any) => {
+      this.funds = data;
     });
   }
 
   loadAssets() {
-    const selectedAssetType = this.portfolioExchangeForm.get('assetType').value;
+    const selectedAssetType = this.fundTransferForm.get('assetType').value;
     this.assetService.getAssignedAssets(Number(this.selectedAssetType)).subscribe((data: any) => {
       this.assets = data;
     });
@@ -90,22 +90,22 @@ export class PortfolioExchangeAddComponent implements  OnInit {
   onSubmit() {
     if (this.isSubmitting) return;
 
-    if (this.portfolioExchangeForm.valid) {
-      const portfolioExchange = {
-        date: this.portfolioExchangeForm.get('date').value,
-        accountId: this.portfolioExchangeForm.get('account').value,
-        assetId: this.portfolioExchangeForm.get('asset').value,
-        amount: this.portfolioExchangeForm.get('amount').value,
-        expensePortfolioId: this.portfolioExchangeForm.get('expensePortfolio').value,
-        incomePortfolioId: this.portfolioExchangeForm.get('incomePortfolio').value
+    if (this.fundTransferForm.valid) {
+      const fundTransfer = {
+        date: this.fundTransferForm.get('date').value,
+        accountId: this.fundTransferForm.get('account').value,
+        assetId: this.fundTransferForm.get('asset').value,
+        amount: this.fundTransferForm.get('amount').value,
+        expenseFundId: this.fundTransferForm.get('expenseFund').value,
+        incomeFundId: this.fundTransferForm.get('incomeFund').value
       };
 
       this.isSubmitting = true;
-      this.portfolioExchangeService.createCurrencyExchange(portfolioExchange).subscribe(
+      this.fundTransferService.createCurrencyExchange(fundTransfer).subscribe(
         (response) => {
           this.isSubmitting = false;
           this.toastService.success('Intercambio creado exitosamente');
-          this.portfolioExchangeForm.reset();
+          this.fundTransferForm.reset();
         },
         (error) => {
           this.isSubmitting = false;

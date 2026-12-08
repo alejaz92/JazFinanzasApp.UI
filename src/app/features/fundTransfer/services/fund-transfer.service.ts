@@ -4,27 +4,27 @@ import { environment } from 'src/environments/environment.development';
 
 import { Observable } from 'rxjs';
 import { CurrencyExchange } from '../../CurrencyExchange/models/CurrencyExchange.model';
-import { PortfolioExchangeAdd } from '../models/PortfolioExchangeAdd.model';
+import { FundTransferAdd } from '../models/FundTransferAdd.model';
 
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class PortfolioExchangeService {
+export class FundTransferService {
 
   constructor(private http: HttpClient) { }
 
-  getPortfolioExchanges(page: number, itemsPerPage: number) {
-    return this.http.get<{transactionsDTO: CurrencyExchange[], totalCount: number}>(`${environment.apiBaseURL}/api/PortfolioTransaction?page=${page}&pageSize=${itemsPerPage}`);
+  getFundTransfers(page: number, itemsPerPage: number) {
+    return this.http.get<{transactionsDTO: CurrencyExchange[], totalCount: number}>(`${environment.apiBaseURL}/api/FundTransfer?page=${page}&pageSize=${itemsPerPage}`);
   }
   
-  createCurrencyExchange(portfolioExchange: PortfolioExchangeAdd): Observable<PortfolioExchangeAdd> {
-    return this.http.post<PortfolioExchangeAdd>(`${environment.apiBaseURL}/api/PortfolioTransaction`, portfolioExchange);
+  createCurrencyExchange(fundTransfer: FundTransferAdd): Observable<FundTransferAdd> {
+    return this.http.post<FundTransferAdd>(`${environment.apiBaseURL}/api/FundTransfer`, fundTransfer);
   }
 
   deleteCurrencyExchange(id: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiBaseURL}/api/PortfolioTransaction/${id}`);
+    return this.http.delete<void>(`${environment.apiBaseURL}/api/FundTransfer/${id}`);
   }
 
 }

@@ -1,18 +1,18 @@
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
-        <h1 class="mb-0">Crear Intercambio de Carteras</h1>
-        <app-back-button [defaultUrl]="['/portfolioExchange']"></app-back-button>
+        <h1 class="mb-0">Nuevo movimiento entre fondos</h1>
+        <app-back-button [defaultUrl]="['/fundTransfer']"></app-back-button>
     </div>
 
     <form
-        [formGroup]="portfolioExchangeForm"
+        [formGroup]="fundTransferForm"
         (ngSubmit)="onSubmit()"
     >
         <div class="row mb-3">
             <div class="col-md-12">
                 <label class="form-label" for="date">Fecha</label>
                 <input type="date" class="form-control" id="date" formControlName="date">
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['date'].errors?.['incorrect']">
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['date'].errors?.['incorrect']">
                     Debe seleccionarse una fecha.
                 </div>
             </div>
@@ -26,7 +26,7 @@
                     <option value="" disabled selected>Seleccione</option>
                     <option *ngFor="let assetType of assetTypes" [value]="assetType.id">{{ assetType.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['assetType'].errors?.['incorrect']">
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['assetType'].errors?.['incorrect']">
                     Debe seleccionarse un tipo de activo.
                 </div>
             </div>   
@@ -39,7 +39,7 @@
                     <option value="" disabled selected>Seleccione</option>
                     <option *ngFor="let account of accounts" [value]="account.id">{{ account.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['account'].errors?.['incorrect']">
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['account'].errors?.['incorrect']">
                     Debe seleccionarse una cuenta.
                 </div>
             </div>   
@@ -50,7 +50,7 @@
                     <option value="" disabled selected>Seleccione</option>
                     <option *ngFor="let asset of assets" [value]="asset.id">{{ asset.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['asset'].errors?.['incorrect']">
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['asset'].errors?.['incorrect']">
                     Debe seleccionarse un activo.
                 </div>
             </div> 
@@ -61,7 +61,7 @@
             <div class="col-md-12">
                 <label class="form-label" for="amount">Monto</label>
                 <input type="text" class="form-control" id="amount" formControlName="amount" appInvestmentInput>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['amount'].errors?.['incorrect']">
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['amount'].errors?.['incorrect']">
                     Debe ingresarse un monto.
                 </div>
             </div> 
@@ -75,13 +75,13 @@
                 <h4>Egreso</h4>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="expensePortfolio">Cartera</label>
-                <select id="expensePortfolio" class="form-control" formControlName="expensePortfolio">
+                <label class="form-label" for="expenseFund">Fondo</label>
+                <select id="expenseFund" class="form-control" formControlName="expenseFund">
                     <option value="" disabled selected>Seleccione</option>
-                    <option *ngFor="let portfolio of portfolios" [value]="portfolio.id">{{ portfolio.name }}</option>
+                    <option *ngFor="let fund of funds" [value]="fund.id">{{ fund.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['expensePortfolio'].errors?.['incorrect']">
-                    Debe seleccionarse una cartera de egresp.
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['expenseFund'].errors?.['incorrect']">
+                    Debe seleccionarse un fondo de egreso.
                 </div>
             </div>
         </div>
@@ -94,13 +94,13 @@
                 <h4>Ingreso</h4>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="incomePortfolio">Cartera</label>
-                <select id="incomePortfolio" class="form-control" formControlName="incomePortfolio">
+                <label class="form-label" for="incomeFund">Fondo</label>
+                <select id="incomeFund" class="form-control" formControlName="incomeFund">
                     <option value="" disabled selected>Seleccione</option>
-                    <option *ngFor="let portfolio of portfolios" [value]="portfolio.id">{{ portfolio.name }}</option>
+                    <option *ngFor="let fund of funds" [value]="fund.id">{{ fund.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="portfolioExchangeForm.controls['incomePortfolio'].errors?.['incorrect']">
-                    Debe seleccionarse una cartera de ingreso.
+                <div class="text-danger mt-2" *ngIf="fundTransferForm.controls['incomeFund'].errors?.['incorrect']">
+                    Debe seleccionarse un fondo de ingreso.
                 </div>
             </div>
         </div>

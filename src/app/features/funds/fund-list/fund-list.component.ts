@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { PortfolioService } from '../services/portfolio.service';
-import { PortfolioStatsDTO } from '../models/portfolio-stats.model';
+import { FundService } from '../services/fund.service';
+import { FundStatsDTO } from '../models/fund-stats.model';
 import { AssetService } from '../../asset/services/asset.service';
 import { Asset } from '../../asset/models/asset.model';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
@@ -11,28 +11,28 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 @Component({
-    selector: 'app-portfolio-list',
-    templateUrl: './portfolio-list.component.html',
-    styleUrls: ['./portfolio-list.component.css'],
+    selector: 'app-fund-list',
+    templateUrl: './fund-list.component.html',
+    styleUrls: ['./fund-list.component.css'],
     imports: [LoadingComponent, NgIf, RouterLink, NgFor, CurrencyFiatFormatPipe, ConfirmModalComponent]
 })
-export class PortfolioListComponent implements OnInit {
+export class FundListComponent implements OnInit {
   isLoading: boolean = true;
-  portfolios: PortfolioStatsDTO[] | null = null;
+  funds: FundStatsDTO[] | null = null;
   mainReference: Asset | null = null;
 
   @ViewChild('deleteModal') deleteModal!: ConfirmModalComponent;
-  private portfolioIdToDelete: number | null = null;
+  private fundIdToDelete: number | null = null;
 
   constructor(
-    private PortfolioService: PortfolioService,
+    private FundService: FundService,
     private assetService: AssetService,
     private toastService: ToastService
   ) { }
 
   ngOnInit(): void {
-    this.PortfolioService.getPortfolioStats().subscribe((response) => {
-      this.portfolios = response;
+    this.FundService.getFundStats().subscribe((response) => {
+      this.funds = response;
       this.isLoading = false;
     });
 
@@ -43,29 +43,29 @@ export class PortfolioListComponent implements OnInit {
     });
   }
 
-  onDelete(portfolioId: number): void {
-    if (!portfolioId) return;
-    this.portfolioIdToDelete = portfolioId;
+  onDelete(fundId: number): void {
+    if (!fundId) return;
+    this.fundIdToDelete = fundId;
     this.deleteModal.open();
   }
 
   onDeleteConfirmed(): void {
-    if (!this.portfolioIdToDelete) return;
+    if (!this.fundIdToDelete) return;
 
-    this.PortfolioService.deletePortfolio(this.portfolioIdToDelete)
+    this.FundService.deleteFund(this.fundIdToDelete)
       .subscribe({
         next: (response) => {
-          this.toastService.success('Cartera eliminada correctamente');
+          this.toastService.success('Fondo eliminado correctamente');
           this.ngOnInit();
         },
         error: (error) => {
-          if (error.error == 'Portfolio is used in transactions') {
-            this.toastService.error('No se puede eliminar la cartera porque está siendo utilizado en transacciones');
+          if (error.error == 'Fund is used in transactions') {
+            this.toastService.error('No se puede eliminar el fondo porque está siendo utilizado en transacciones');
           }
         }
       });
 
-    this.portfolioIdToDelete = null;
+    this.fundIdToDelete = null;
   }
 
 }

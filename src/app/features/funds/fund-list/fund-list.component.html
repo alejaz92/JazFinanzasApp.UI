@@ -2,16 +2,16 @@
 
 <div class="container mt-4" *ngIf="!isLoading">
     <div class="d-flex align-items-center gap-2 mb-3">
-        <h1 class="mb-0">Carteras</h1>
+        <h1 class="mb-0">Fondos</h1>
         <a class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center"
-           [routerLink]="['/management/portfolio/add']"
-           title="Crear Cartera"
+           [routerLink]="['/management/fund/add']"
+           title="Crear Fondo"
            style="width: 44px; height: 44px; font-size: 1.2rem;">
             <i class="bi-plus-lg text-white"></i>
         </a>
     </div>
 
-    <ng-container *ngIf="portfolios">
+    <ng-container *ngIf="funds">
         <div class="table-responsive">
             <table class="table table-striped table-bordered">
                 <thead>
@@ -23,16 +23,16 @@
                 </thead>
 
                 <tbody>
-                    <tr *ngFor="let portfolio of portfolios">
-                        <td class="align-middle">{{ portfolio.portfolioName }}</td>
-                        <td class="align-middle text-end">{{ portfolio.actualValue | currencyFiatFormat }}</td>
+                    <tr *ngFor="let fund of funds">
+                        <td class="align-middle">{{ fund.fundName }}</td>
+                        <td class="align-middle text-end">{{ fund.actualValue | currencyFiatFormat }}</td>
                         <td class="align-middle">
                             <!-- Acciones para pantallas grandes -->
                             <div class="d-none d-md-flex justify-content-center gap-2">
-                                <a title="Editar" class="btn-icon bg-primary" [routerLink]="['/management/portfolio', portfolio.portfolioId]">
+                                <a title="Editar" class="btn-icon bg-primary" [routerLink]="['/management/fund', fund.fundId]">
                                     <i class="bi-pencil-square"></i>
                                 </a>
-                                <button title="Eliminar" class="btn-icon bg-danger" (click)="onDelete(portfolio.portfolioId)" *ngIf="!portfolio.isDefault && portfolio.actualValue === 0">
+                                <button title="Eliminar" class="btn-icon bg-danger" (click)="onDelete(fund.fundId)" *ngIf="!fund.isDefault && fund.actualValue === 0">
                                     <i class="bi-trash"></i>
                                 </button>
                             </div>
@@ -50,12 +50,12 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a class="dropdown-item" [routerLink]="['/management/portfolio', portfolio.portfolioId]">
+                                            <a class="dropdown-item" [routerLink]="['/management/fund', fund.fundId]">
                                                 <i class="bi-pencil-square me-2"></i>Editar
                                             </a>
                                         </li>
-                                        <li *ngIf="!portfolio.isDefault && portfolio.actualValue === 0">
-                                            <button class="dropdown-item text-danger" (click)="onDelete(portfolio.portfolioId)">
+                                        <li *ngIf="!fund.isDefault && fund.actualValue === 0">
+                                            <button class="dropdown-item text-danger" (click)="onDelete(fund.fundId)">
                                                 <i class="bi-trash me-2"></i>Eliminar
                                             </button>
                                         </li>
@@ -72,8 +72,8 @@
 </div>
 
 <app-confirm-modal #deleteModal
-    title="Eliminar Cartera"
-    message="¿Está seguro de eliminar esta cartera?"
+    title="Eliminar Fondo"
+    message="¿Está seguro de eliminar este fondo?"
     confirmLabel="Eliminar"
     (confirmed)="onDeleteConfirmed()">
 </app-confirm-modal>

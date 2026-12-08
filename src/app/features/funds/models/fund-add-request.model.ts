@@ -1,3 +1,3 @@
-export interface PortfolioAddRequest {
+export interface FundAddRequest {
     name: string;
 }

@@ -6,12 +6,12 @@ export interface StockTransaction {
     assetType: string;
     expenseAsset?: string;
     expenseAccount?: string;
-    expensePortfolio?: string;
+    expenseFund?: string;
     expenseQuantity?: number;
     expenseQuotePrice?: number;
     incomeAsset?: string;
     incomeAccount?: string;
-    incomePortfolio?: string;
+    incomeFund?: string;
     incomeQuantity?: number;
     incomeQuotePrice?: number;
 }

@@ -21,7 +21,7 @@ interface HistoryItem {
 
 // Compartidos — Por persona (Fase 22, Flujo 7): cómo viene mi historia con esta persona. El selector
 // de persona vive en la barra de filtros compartida (personFilter: 'required'), mismo criterio que
-// "Por tarjeta"/"Carteras — Detalle". Sin selector de moneda (hideCurrencyFilter): cada saldo se
+// "Por tarjeta"/"Fondos — Detalle". Sin selector de moneda (hideCurrencyFilter): cada saldo se
 // muestra en la suya, ver el comentario de SharedEventReportDTOs en el backend.
 //
 // Hubo un gráfico de evolución del saldo (BalanceEvolution), sacado tras la revisión de la Fase 22:

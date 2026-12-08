@@ -1,4 +1,4 @@
-export interface Portfolio {
+export interface Fund {
     id: number;
     name: string;
     userId: number;

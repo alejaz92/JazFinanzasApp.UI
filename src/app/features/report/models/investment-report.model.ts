@@ -38,9 +38,9 @@ export interface InvestmentOverview {
     contributionMarkers: InvestmentContributionMarker[];
 }
 
-export interface PortfolioOverviewItem {
-    portfolioId: number;
-    portfolioName: string;
+export interface FundOverviewItem {
+    fundId: number;
+    fundName: string;
     isDefault: boolean;
     originalValue: number;
     actualValue: number;
@@ -49,12 +49,12 @@ export interface PortfolioOverviewItem {
     sharePercent: number;
 }
 
-export interface PortfoliosOverview {
+export interface FundsOverview {
     referenceAssetSymbol: string;
-    portfolios: PortfolioOverviewItem[];
+    funds: FundOverviewItem[];
 }
 
-export interface PortfolioHoldingItem {
+export interface FundHoldingItem {
     assetType: string;
     assetName: string;
     symbol: string;
@@ -71,15 +71,15 @@ export interface PortfolioHoldingItem {
     currentQuote: number | null;
 }
 
-export interface PortfolioDetailReport {
-    portfolioId: number;
-    portfolioName: string;
+export interface FundDetailReport {
+    fundId: number;
+    fundName: string;
     referenceAssetSymbol: string;
     originalValue: number;
     actualValue: number;
     collectedValue: number;
     gainLossPercent: number | null;
-    holdings: PortfolioHoldingItem[];
+    holdings: FundHoldingItem[];
     valueSeries: InvestmentValuePoint[];
 }
 
@@ -252,7 +252,7 @@ export interface BondUpcomingPayment {
     symbol: string;
     assetName: string;
     currencySymbol: string;
-    // Tenencia de hoy, sumando todas las cuentas y carteras.
+    // Tenencia de hoy, sumando todas las cuentas y fondos.
     heldQuantity: number;
     // Fracción (0.08 = 8%) del capital original que amortiza; se informa también en un bono indexado.
     amortizationRate: number;

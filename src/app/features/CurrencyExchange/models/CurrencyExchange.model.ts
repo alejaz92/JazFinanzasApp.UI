@@ -3,10 +3,10 @@ export interface CurrencyExchange {
     date:  Date;
     expenseAsset?: string;
     expenseAccount?: string;
-    expensePortfolio?: string;
+    expenseFund?: string;
     expenseAmount?: number;
     incomeAsset?: string;
     incomeAccount?: string;
-    incomePortfolio?: string;
+    incomeFund?: string;
     incomeAmount?: number;
 }

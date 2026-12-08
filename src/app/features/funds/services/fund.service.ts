@@ -1,52 +1,52 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Portfolio } from '../models/portfolio.model';
+import { Fund } from '../models/fund.model';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
-import { PortfolioAddRequest } from '../models/portfolio-add-request.model';
-import { PortfolioStatsDTO, PortfolioDetailStatsDTO, PortfolioValueByDateDTO } from '../models/portfolio-stats.model';
+import { FundAddRequest } from '../models/fund-add-request.model';
+import { FundStatsDTO, FundDetailStatsDTO, FundValueByDateDTO } from '../models/fund-stats.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class PortfolioService {
+export class FundService {
 
   constructor(private http: HttpClient) { }
 
-  getAllPortfolios(): Observable<Portfolio[]> {
-      return this.http.get<Portfolio[]>(`${environment.apiBaseURL}/api/Portfolio`);
+  getAllFunds(): Observable<Fund[]> {
+      return this.http.get<Fund[]>(`${environment.apiBaseURL}/api/Fund`);
   
     }
-    deletePortfolio(id: number): Observable<Portfolio[]> {
-      return this.http.delete<Portfolio[]>(`${environment.apiBaseURL}/api/Portfolio/${id}`);
+    deleteFund(id: number): Observable<Fund[]> {
+      return this.http.delete<Fund[]>(`${environment.apiBaseURL}/api/Fund/${id}`);
     }
-    addPortfolio(model: PortfolioAddRequest): Observable<void> {
-      return this.http.post<void>(`${environment.apiBaseURL}/api/Portfolio`, model);
+    addFund(model: FundAddRequest): Observable<void> {
+      return this.http.post<void>(`${environment.apiBaseURL}/api/Fund`, model);
     }  
-    getPortfolioById(id: number): Observable<Portfolio> {
-      return this.http.get<Portfolio>(`${environment.apiBaseURL}/api/Portfolio/${id}`);
+    getFundById(id: number): Observable<Fund> {
+      return this.http.get<Fund>(`${environment.apiBaseURL}/api/Fund/${id}`);
     }
-    updatePortfolio(id: number, Portfolio: PortfolioAddRequest): Observable<Portfolio> {
-      return this.http.put<Portfolio>(`${environment.apiBaseURL}/api/Portfolio/${id}`, Portfolio);
-    }
-
-    // get default portfolio
-    getDefaultPortfolio(): Observable<Portfolio> {
-      return this.http.get<Portfolio>(`${environment.apiBaseURL}/api/Portfolio/default`);
+    updateFund(id: number, Fund: FundAddRequest): Observable<Fund> {
+      return this.http.put<Fund>(`${environment.apiBaseURL}/api/Fund/${id}`, Fund);
     }
 
-    // valor actual/original de cada cartera del usuario (docs/plans/activos/portfolios-estadisticas.md)
-    getPortfolioStats(): Observable<PortfolioStatsDTO[]> {
-      return this.http.get<PortfolioStatsDTO[]>(`${environment.apiBaseURL}/api/report/PortfolioStats`);
+    // get default fund
+    getDefaultFund(): Observable<Fund> {
+      return this.http.get<Fund>(`${environment.apiBaseURL}/api/Fund/default`);
     }
 
-    // composición y holdings (desagregados por cuenta) de una cartera puntual
-    getPortfolioDetailStats(portfolioId: number): Observable<PortfolioDetailStatsDTO> {
-      return this.http.get<PortfolioDetailStatsDTO>(`${environment.apiBaseURL}/api/report/PortfolioStats/${portfolioId}`);
+    // valor actual/original de cada fondo del usuario (docs/plans/activos/portfolios-estadisticas.md)
+    getFundStats(): Observable<FundStatsDTO[]> {
+      return this.http.get<FundStatsDTO[]>(`${environment.apiBaseURL}/api/report/FundStats`);
     }
 
-    // evolución mensual del valor de una cartera (últimos 12 meses)
-    getPortfolioValueHistory(portfolioId: number): Observable<PortfolioValueByDateDTO[]> {
-      return this.http.get<PortfolioValueByDateDTO[]>(`${environment.apiBaseURL}/api/report/PortfolioStats/${portfolioId}/history`);
+    // composición y holdings (desagregados por cuenta) de un fondo puntual
+    getFundDetailStats(fundId: number): Observable<FundDetailStatsDTO> {
+      return this.http.get<FundDetailStatsDTO>(`${environment.apiBaseURL}/api/report/FundStats/${fundId}`);
+    }
+
+    // evolución mensual del valor de un fondo (últimos 12 meses)
+    getFundValueHistory(fundId: number): Observable<FundValueByDateDTO[]> {
+      return this.http.get<FundValueByDateDTO[]>(`${environment.apiBaseURL}/api/report/FundStats/${fundId}/history`);
     }
 }

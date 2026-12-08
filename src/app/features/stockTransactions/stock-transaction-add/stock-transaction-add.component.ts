@@ -4,8 +4,8 @@ import { AccountService } from '../../account/services/account.service';
 import { StockTranctionsService } from '../services/stock-tranctions.service';
 import { AssetService } from '../../asset/services/asset.service';
 import { AssetTypeService } from '../../assetType/services/asset-type.service';
-import { Portfolio } from '../../portfolios/models/portfolio.model';
-import { PortfolioService } from '../../portfolios/services/portfolio.service';
+import { Fund } from '../../funds/models/fund.model';
+import { FundService } from '../../funds/services/fund.service';
 import { NgIf, NgFor } from '@angular/common';
 import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
 import { ToastService } from '../../../core/services/toast.service';
@@ -25,8 +25,8 @@ export class StockTransactionAddComponent implements OnInit{
   selectedCommerceType: string = '';
   selectedAssetType: string = '';
   stockAccounts: any[] = [];
-  portfolios: any[] = [];
-  defaultPortfolio?: Portfolio;
+  funds: any[] = [];
+  defaultFund?: Fund;
   fiatAccounts: any[] = [];
   stockAssets: any[] = [];
   assetTypes: any[] = [];
@@ -43,7 +43,7 @@ export class StockTransactionAddComponent implements OnInit{
     private accountService: AccountService,
     private assetService: AssetService,
     private assetTypeService: AssetTypeService,
-    private portfolioService: PortfolioService,
+    private fundService: FundService,
     private toastService: ToastService
   ) { }
 
@@ -55,8 +55,8 @@ export class StockTransactionAddComponent implements OnInit{
       date: ['', Validators.required],
       incomeAccount: [''],      
       expenseAccount: [''],
-      incomePortfolio: [''],
-      expensePortfolio: [''],
+      incomeFund: [''],
+      expenseFund: [''],
       incomeAsset: [''],
       expenseAsset: [''],
       incomeAmount: [''],
@@ -75,14 +75,14 @@ export class StockTransactionAddComponent implements OnInit{
 
     this.loadAssetTypes();
     this.loadAssets();
-    this.loadPortfolios();
+    this.loadFunds();
 
   }  
 
-  loadPortfolios() {    
-    this.portfolioService.getAllPortfolios().subscribe((data: any) => {
-      this.portfolios = data;
-      this.defaultPortfolio = this.portfolios.find((portfolio: Portfolio) => portfolio.idDefault);
+  loadFunds() {    
+    this.fundService.getAllFunds().subscribe((data: any) => {
+      this.funds = data;
+      this.defaultFund = this.funds.find((fund: Fund) => fund.idDefault);
     });
   }
   
@@ -184,17 +184,17 @@ export class StockTransactionAddComponent implements OnInit{
     formValues.incomeAsset = parseInt(formValues.incomeAsset);
     formValues.expenseAsset = parseInt(formValues.expenseAsset);
 
-    //si no se selecciona portfolio, se selecciona el por defecto
+    //si no se selecciona fund, se selecciona el por defecto
 
-    if (formValues.incomePortfolio === '' && (formValues.movementType === 'I' || formValues.movementType === 'EX')) {
-      formValues.incomePortfolio = this.defaultPortfolio?.id;
+    if (formValues.incomeFund === '' && (formValues.movementType === 'I' || formValues.movementType === 'EX')) {
+      formValues.incomeFund = this.defaultFund?.id;
     } else {
-      formValues.incomePortfolio = parseInt(formValues.incomePortfolio);
+      formValues.incomeFund = parseInt(formValues.incomeFund);
     }
-    if (formValues.expensePortfolio === ''  && (formValues.movementType === 'E' || formValues.movementType === 'EX')) {
-      formValues.expensePortfolio = this.defaultPortfolio?.id;
+    if (formValues.expenseFund === ''  && (formValues.movementType === 'E' || formValues.movementType === 'EX')) {
+      formValues.expenseFund = this.defaultFund?.id;
     } else {
-      formValues.expensePortfolio = parseInt(formValues.expensePortfolio);
+      formValues.expenseFund = parseInt(formValues.expenseFund);
     }
 
 
@@ -297,8 +297,8 @@ export class StockTransactionAddComponent implements OnInit{
       date: formValues.date,
       incomeAccountId: formValues.incomeAccount || null,
       expenseAccountId: formValues.expenseAccount || null,
-      incomePortfolioId: formValues.incomePortfolio || null,
-      expensePortfolioId: formValues.expensePortfolio || null,
+      incomeFundId: formValues.incomeFund || null,
+      expenseFundId: formValues.expenseFund || null,
       expenseAssetId: formValues.expenseAsset || null,
       incomeAssetId: formValues.incomeAsset || null,
       expenseQuantity: formValues.expenseAmount || null,

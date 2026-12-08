@@ -1,8 +1,8 @@
-export interface PortfolioExchangeAdd {
+export interface FundTransferAdd {
     date:  Date;
     assetId: string;
     accountId: string;
     amount: number;
-    expensePortfolioId: string;
-    incomePortfolioId: string;    
+    expenseFundId: string;
+    incomeFundId: string;    
 }

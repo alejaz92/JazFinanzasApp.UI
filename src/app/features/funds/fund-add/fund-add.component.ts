@@ -1,6 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
-import { PortfolioAddRequest } from '../models/portfolio-add-request.model';
-import { PortfolioService } from '../services/portfolio.service';
+import { FundAddRequest } from '../models/fund-add-request.model';
+import { FundService } from '../services/fund.service';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../../core/services/toast.service';
@@ -8,19 +8,19 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 
 @Component({
-    selector: 'app-portfolio-add',
-    templateUrl: './portfolio-add.component.html',
-    styleUrls: ['./portfolio-add.component.css'],
+    selector: 'app-fund-add',
+    templateUrl: './fund-add.component.html',
+    styleUrls: ['./fund-add.component.css'],
     imports: [FormsModule, BackButtonComponent, SubmitButtonComponent]
 })
-export class PortfolioAddComponent implements OnDestroy {
+export class FundAddComponent implements OnDestroy {
 
-  model: PortfolioAddRequest;
+  model: FundAddRequest;
   isSubmitting = false;
-  private addPortfoliosubscription?: any;
+  private addFundsubscription?: any;
 
   constructor(
-    private portfolioService: PortfolioService,
+    private fundService: FundService,
     private router: Router,
     private toastService: ToastService
   ) {
@@ -33,21 +33,21 @@ export class PortfolioAddComponent implements OnDestroy {
     if (this.isSubmitting) return;
     this.isSubmitting = true;
 
-    this.addPortfoliosubscription = this.portfolioService.addPortfolio(this.model)
+    this.addFundsubscription = this.fundService.addFund(this.model)
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.toastService.success('Cartera creada correctamente');
-          this.router.navigate(['/management/portfolio']);
+          this.toastService.success('Fondo creado correctamente');
+          this.router.navigate(['/management/fund']);
         },
         error: (error) => {
           this.isSubmitting = false;
-          this.toastService.error('Error al crear la cartera');
+          this.toastService.error('Error al crear el fondo');
         }
       })
   }
   ngOnDestroy(): void {
-    this.addPortfoliosubscription?.unsubscribe();
+    this.addFundsubscription?.unsubscribe();
   }
 
 }

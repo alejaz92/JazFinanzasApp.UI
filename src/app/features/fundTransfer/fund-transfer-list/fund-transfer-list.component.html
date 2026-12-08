@@ -3,16 +3,16 @@
 
 <div class="container mt-4" *ngIf="!isLoading">
     <div class="d-flex align-items-center gap-2 mb-3">
-        <h1 class="mb-0">Intercambio de Carteras</h1>
+        <h1 class="mb-0">Movimientos entre fondos</h1>
         <a class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center"
-           [routerLink]="['/portfolioExchange/add']"
+           [routerLink]="['/fundTransfer/add']"
            title="Nuevo Intercambio"
            style="width: 44px; height: 44px; font-size: 1.2rem;">
             <i class="bi-plus-lg text-white"></i>
         </a>
     </div>
 
-    <ng-container *ngIf="totalPortfolioExchanges > 0; else emptyPortfolioEx">
+    <ng-container *ngIf="totalFundTransfers > 0; else emptyFundEx">
     <!-- tabla de movimientos-->
     <div class="table-responsive">
         <table class="table table-striped table-bordered">
@@ -21,19 +21,19 @@
                     <th>Fecha</th>
                     <th>Activo</th>
                     <th>Cuenta</th>
-                    <th class="text-center table-danger">Cartera Egreso</th>
-                    <th class="text-center table-success">Cartera Ingreso</th>
+                    <th class="text-center table-danger">Fondo Egreso</th>
+                    <th class="text-center table-success">Fondo Ingreso</th>
                     <th class="text-end">Monto</th>
                     <th class="text-nowrap" style="width: 80px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let transaction of portfolioExchanges | paginate: { itemsPerPage: 20, currentPage: page, totalItems: totalPortfolioExchanges}">
+                <tr *ngFor="let transaction of fundTransfers | paginate: { itemsPerPage: 20, currentPage: page, totalItems: totalFundTransfers}">
                     <td>{{ transaction.date | date: 'dd/MM/yyyy' }}</td>
                     <td>{{ transaction.expenseAsset ?? ''}}</td>
                     <td>{{ transaction.expenseAccount ?? '' }}</td>
-                    <td class="text-center table-danger">{{ transaction.expensePortfolio ?? '' }}</td>
-                    <td class="text-center table-success">{{ transaction.incomePortfolio ?? '' }}</td>
+                    <td class="text-center table-danger">{{ transaction.expenseFund ?? '' }}</td>
+                    <td class="text-center table-success">{{ transaction.incomeFund ?? '' }}</td>
                     <td class="text-end">
                         {{ transaction.incomeAmount != null ? (transaction.incomeAmount | currencyInvestmentFormat) : ''   }}
                     </td>
@@ -58,10 +58,10 @@
     </div>
     </ng-container>
 
-    <ng-template #emptyPortfolioEx>
+    <ng-template #emptyFundEx>
         <div class="text-center py-5 text-muted">
             <i class="bi bi-inbox fs-1 d-block mb-3"></i>
-            <p class="mb-0">No hay intercambios de carteras registrados.</p>
+            <p class="mb-0">No hay movimientos entre fondos registrados.</p>
         </div>
     </ng-template>
 </div>

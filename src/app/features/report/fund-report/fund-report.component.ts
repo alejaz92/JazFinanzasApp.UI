@@ -3,7 +3,7 @@ import { NgIf, NgFor, NgClass } from '@angular/common';
 import type { EChartsOption } from 'echarts';
 
 import { InvestmentReportService } from '../services/investment-report.service';
-import { PortfolioDetailReport, PortfolioHoldingItem, InvestmentValuePoint } from '../models/investment-report.model';
+import { FundDetailReport, FundHoldingItem, InvestmentValuePoint } from '../models/investment-report.model';
 import { ReportContextService } from '../../../shared/services/report-context.service';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
@@ -23,34 +23,34 @@ interface HoldingGroup {
     actualValue: number;
     collectedValue: number;
     gainLossPercent: number | null;
-    accounts: PortfolioHoldingItem[];
-    // Cuentas con Cantidad 0 (posición totalmente cerrada, ver GetPortfolioHoldingsAsync): se
+    accounts: FundHoldingItem[];
+    // Cuentas con Cantidad 0 (posición totalmente cerrada, ver GetFundHoldingsAsync): se
     // mantienen en `accounts` porque el total del grupo necesita su Valor de Origen/Actual
     // realizado (corrección 2026-09-10), pero desagregadas por cuenta ya no representan ninguna
     // tenencia actual — mostrarlas ahí solo agrega filas con "Cotización" en "—" y porcentajes de
     // "-100%" sin ninguna cuenta real detrás. El desglose por cuenta solo muestra estas.
-    visibleAccounts: PortfolioHoldingItem[];
+    visibleAccounts: FundHoldingItem[];
 }
 
-// Carteras — Detalle (Fase 20, Flujo 5; selector de cartera movido a la barra de filtros compartida
+// Fondos — Detalle (Fase 20, Flujo 5; selector de fondo movido a la barra de filtros compartida
 // el 2026-09-10, mismo criterio que "Por tarjeta" — antes vivía suelto en el cuerpo de esta pantalla,
 // fuera de la barra). El interruptor de agregado/desagregado desaparece (sección 8 del plan): la
 // tabla siempre agrupa por activo, y cada fila se abre con un clic para ver el desglose por cuenta —
 // mismo patrón que SharedExpenseDashboardComponent.toggleExpand.
 @Component({
-    selector: 'app-portfolio-report',
+    selector: 'app-fund-report',
     standalone: true,
     imports: [LoadingComponent, NgIf, NgFor, NgClass, CurrencyFiatFormatPipe, CurrencyInvestmentFormatPipe, CurrencyQuoteFormatPipe, ChartComponent, InfoButtonComponent],
-    templateUrl: './portfolio-report.component.html',
-    styleUrl: './portfolio-report.component.css'
+    templateUrl: './fund-report.component.html',
+    styleUrl: './fund-report.component.css'
 })
-export class PortfolioReportComponent {
+export class FundReportComponent {
     private readonly investmentReportService = inject(InvestmentReportService);
     private readonly chartTheme = inject(ChartThemeService);
     protected readonly reportContext = inject(ReportContextService);
 
     isLoadingDetail = true;
-    detail: PortfolioDetailReport | null = null;
+    detail: FundDetailReport | null = null;
     holdingGroups: HoldingGroup[] = [];
     expandedKey: string | null = null;
 
@@ -59,19 +59,19 @@ export class PortfolioReportComponent {
 
     constructor() {
         // Switch "Incluir efectivo" (2026-09-10): ver comentario homólogo en
-        // PortfolioGeneralReportComponent — vive en la barra de filtros de reports-shell.
+        // FundGeneralReportComponent — vive en la barra de filtros de reports-shell.
         effect(() => {
             const assetId = this.reportContext.currencyAssetId();
-            const portfolioId = this.reportContext.selectedPortfolioId();
+            const fundId = this.reportContext.selectedFundId();
             this.reportContext.includeCash();
-            if (assetId == null || portfolioId == null) return;
-            this.loadDetail(portfolioId, assetId);
+            if (assetId == null || fundId == null) return;
+            this.loadDetail(fundId, assetId);
         });
     }
 
-    private loadDetail(portfolioId: number, assetId: number): void {
+    private loadDetail(fundId: number, assetId: number): void {
         this.isLoadingDetail = true;
-        this.investmentReportService.getPortfolioDetail(portfolioId, assetId, this.reportContext.includeCash()).subscribe(detail => {
+        this.investmentReportService.getFundDetail(fundId, assetId, this.reportContext.includeCash()).subscribe(detail => {
             this.isLoadingDetail = false;
             this.detail = detail;
             this.holdingGroups = this.groupByAsset(detail.holdings);
@@ -84,12 +84,12 @@ export class PortfolioReportComponent {
         this.expandedKey = this.expandedKey === key ? null : key;
     }
 
-    // La columna «Cobrado» solo aparece si algún activo de la cartera cobró algo.
+    // La columna «Cobrado» solo aparece si algún activo del fondo cobró algo.
     get hasCollected(): boolean {
         return this.holdingGroups.some(g => g.collectedValue !== 0);
     }
 
-    private groupByAsset(holdings: PortfolioHoldingItem[]): HoldingGroup[] {
+    private groupByAsset(holdings: FundHoldingItem[]): HoldingGroup[] {
         const map = new Map<string, HoldingGroup>();
         for (const h of holdings) {
             const key = `${h.assetType}|${h.assetName}|${h.symbol}`;
@@ -119,7 +119,7 @@ export class PortfolioReportComponent {
         return groups.filter(g => g.quantity !== 0).sort((a, b) => b.actualValue - a.actualValue);
     }
 
-    private renderCharts(detail: PortfolioDetailReport): void {
+    private renderCharts(detail: FundDetailReport): void {
         this.renderComposition();
         this.renderEvolution(detail.valueSeries);
     }

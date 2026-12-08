@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { PortfolioExchangeService } from '../services/portfolio-exchange.service';
+import { FundTransferService } from '../services/fund-transfer.service';
 import { CurrencyExchange } from '../../CurrencyExchange/models/CurrencyExchange.model';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { NgIf, NgFor, DatePipe } from '@angular/common';
@@ -10,31 +10,31 @@ import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/
 import { CurrencyInvestmentFormatPipe } from '../../../shared/pipes/currencyInvestmentFormat/currency-investment-format.pipe';
 
 @Component({
-    selector: 'app-portfolio-exchange-list',
-    templateUrl: './portfolio-exchange-list.component.html',
-    styleUrls: ['./portfolio-exchange-list.component.css'],
+    selector: 'app-fund-transfer-list',
+    templateUrl: './fund-transfer-list.component.html',
+    styleUrls: ['./fund-transfer-list.component.css'],
     imports: [LoadingComponent, NgIf, RouterLink, NgFor, NgxPaginationModule, DatePipe, ConfirmModalComponent, CurrencyInvestmentFormatPipe]
 })
-export class PortfolioExchangeListComponent implements OnInit {
+export class FundTransferListComponent implements OnInit {
   isLoading: boolean = true;
-  portfolioExchanges: any[] = [];
+  fundTransfers: any[] = [];
   page: number = 1;
-  totalPortfolioExchanges: number = 0;
+  totalFundTransfers: number = 0;
 
   @ViewChild('deleteModal') deleteModal!: ConfirmModalComponent;
   private exchangeToDelete: CurrencyExchange | null = null;
 
-  constructor(private portfolioExchangeService: PortfolioExchangeService, private toastService: ToastService) { }
+  constructor(private fundTransferService: FundTransferService, private toastService: ToastService) { }
 
   ngOnInit(): void {
-    this.loadPortfolioExchanges();
+    this.loadFundTransfers();
   }
 
-  loadPortfolioExchanges() {
-    this.portfolioExchangeService.getPortfolioExchanges(this.page, 20)
+  loadFundTransfers() {
+    this.fundTransferService.getFundTransfers(this.page, 20)
       .subscribe(response => {
-        this.portfolioExchanges = response.transactionsDTO;
-        this.totalPortfolioExchanges = response.totalCount;
+        this.fundTransfers = response.transactionsDTO;
+        this.totalFundTransfers = response.totalCount;
 
         this.isLoading = false;
       });
@@ -42,23 +42,23 @@ export class PortfolioExchangeListComponent implements OnInit {
 
   onPageChange(page: number) {
     this.page = page;
-    this.loadPortfolioExchanges();
+    this.loadFundTransfers();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  onDeleteExchange(portfolioExchange: CurrencyExchange) {
-    this.exchangeToDelete = portfolioExchange;
+  onDeleteExchange(fundTransfer: CurrencyExchange) {
+    this.exchangeToDelete = fundTransfer;
     this.deleteModal.open();
   }
 
   onDeleteConfirmed(): void {
     if (!this.exchangeToDelete) return;
 
-    this.portfolioExchangeService.deleteCurrencyExchange(this.exchangeToDelete.id)
+    this.fundTransferService.deleteCurrencyExchange(this.exchangeToDelete.id)
       .subscribe({
         next: () => {
           this.toastService.success('Movimiento eliminado correctamente');
-          this.loadPortfolioExchanges();
+          this.loadFundTransfers();
         },
         error: () => {
           this.toastService.error('Error al eliminar el movimiento');

@@ -49,17 +49,17 @@ export class ReportContextService {
   private readonly cardId = signal<number | null>(null);
   private readonly includeRecurring = signal<boolean>(true);
 
-  // Corrección 2026-09-10: mismo criterio que cardId — el selector de Cartera (Carteras — Detalle)
+  // Corrección 2026-09-10: mismo criterio que cardId — el selector de Fondo (Fondos — Detalle)
   // y de Crypto (Cryptos — Detalle) vivían sueltos dentro de cada pantalla en vez de en la barra de
   // filtros compartida, así que quedaban visualmente fuera de esa barra.
-  private readonly portfolioId = signal<number | null>(null);
+  private readonly fundId = signal<number | null>(null);
   private readonly cryptoAssetId = signal<number | null>(null);
 
-  // Corrección 2026-09-10: switch de Carteras — General/Detalle para incluir o no el efectivo en
+  // Corrección 2026-09-10: switch de Fondos — General/Detalle para incluir o no el efectivo en
   // cuentas — mismo criterio que includeRecurring (vive en la barra de filtros y en la URL).
   private readonly includeCashFlag = signal<boolean>(true);
 
-  // Revisión de Bolsa (2026-09-12, D-11/D-14/D-15): mismo criterio que cardId/portfolioId/
+  // Revisión de Bolsa (2026-09-12, D-11/D-14/D-15): mismo criterio que cardId/fundId/
   // cryptoAssetId — filtro de tipo de activo (null = "Todos", D-11), ticker elegido para Bolsa —
   // Detalle, e interruptor de posiciones cerradas (D-14), los tres en la barra de la sección y en
   // la URL, no sueltos dentro de cada pantalla.
@@ -67,7 +67,7 @@ export class ReportContextService {
   private readonly stockAssetId = signal<number | null>(null);
   private readonly includeClosedFlag = signal<boolean>(false);
 
-  // Fase 22 (Viajes y Compartidos, Flujo 6/7): mismo criterio que portfolioId/cryptoAssetId —
+  // Fase 22 (Viajes y Compartidos, Flujo 6/7): mismo criterio que fundId/cryptoAssetId —
   // selector de viaje (Viajes — Detalle), de persona (Compartidos — Por persona) y de evento
   // (Compartidos — Por evento), los tres en la barra de filtros compartida y en la URL.
   private readonly tripId = signal<number | null>(null);
@@ -88,7 +88,7 @@ export class ReportContextService {
   readonly currencyAssetId = this.currency.asReadonly();
   readonly selectedCardId = this.cardId.asReadonly();
   readonly includeRecurringExpenses = this.includeRecurring.asReadonly();
-  readonly selectedPortfolioId = this.portfolioId.asReadonly();
+  readonly selectedFundId = this.fundId.asReadonly();
   readonly selectedCryptoAssetId = this.cryptoAssetId.asReadonly();
   readonly includeCash = this.includeCashFlag.asReadonly();
   readonly selectedStockTypeId = this.stockTypeId.asReadonly();
@@ -127,8 +127,8 @@ export class ReportContextService {
     this.navigate({ includeRecurring: value ? null : 'false' });
   }
 
-  setPortfolioId(portfolioId: number): void {
-    this.navigate({ portfolioId });
+  setFundId(fundId: number): void {
+    this.navigate({ fundId });
   }
 
   setCryptoAssetId(cryptoAssetId: number): void {
@@ -179,7 +179,7 @@ export class ReportContextService {
     this.currency.set(qp['currency'] ? Number(qp['currency']) : null);
     this.cardId.set(qp['cardId'] != null ? Number(qp['cardId']) : null);
     this.includeRecurring.set(qp['includeRecurring'] !== 'false');
-    this.portfolioId.set(qp['portfolioId'] != null ? Number(qp['portfolioId']) : null);
+    this.fundId.set(qp['fundId'] != null ? Number(qp['fundId']) : null);
     this.cryptoAssetId.set(qp['cryptoAssetId'] != null ? Number(qp['cryptoAssetId']) : null);
     this.includeCashFlag.set(qp['includeCash'] !== 'false');
     this.stockTypeId.set(qp['stockTypeId'] != null ? Number(qp['stockTypeId']) : null);

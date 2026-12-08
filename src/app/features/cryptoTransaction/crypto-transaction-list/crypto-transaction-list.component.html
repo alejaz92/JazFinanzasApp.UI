@@ -27,12 +27,12 @@
                 <tr>
                     <th class="table-danger">Activo</th>
                     <th class="table-danger">Cuenta</th>
-                    <th class="table-danger">Cartera</th>
+                    <th class="table-danger">Fondo</th>
                     <th class="text-end table-danger">Cantidad</th>
                     <th class="text-end table-danger">Cotización</th>
                     <th class="table-success">Activo</th>
                     <th class="table-success">Cuenta</th>
-                    <th class="table-success">Cartera</th>
+                    <th class="table-success">Fondo</th>
                     <th class="text-end table-success">Cantidad</th>
                     <th class="text-end table-success">Cotización</th>
                 </tr>
@@ -44,7 +44,7 @@
                     <td>{{ transaction.commerceType | commerceType }}</td>
                     <td class="table-danger">{{ transaction.expenseAsset ?? ''}}</td>
                     <td class="table-danger">{{ transaction.expenseAccount ?? '' }}</td>
-                    <td class="table-danger">{{ transaction.expensePortfolio ?? '' }}</td>
+                    <td class="table-danger">{{ transaction.expenseFund ?? '' }}</td>
                     <td class="text-end table-danger">
                         {{  transaction.expenseAmount != null ? (-transaction.expenseAmount | currencyInvestmentFormat) : ''  }}
                     </td>
@@ -53,7 +53,7 @@
                     </td>
                     <td class="table-success">{{ transaction.incomeAsset ?? ''}}</td>
                     <td class="table-success">{{ transaction.incomeAccount ?? ''}}</td>
-                    <td class="table-success">{{ transaction.incomePortfolio ?? ''}}</td>
+                    <td class="table-success">{{ transaction.incomeFund ?? ''}}</td>
                     <td class="text-end table-success">
                         {{ transaction.incomeAmount != null ? (transaction.incomeAmount | currencyInvestmentFormat) : ''   }}
                     </td>

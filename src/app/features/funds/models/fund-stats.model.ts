@@ -1,12 +1,12 @@
-export interface PortfolioStatsDTO {
-    portfolioId: number;
-    portfolioName: string;
+export interface FundStatsDTO {
+    fundId: number;
+    fundName: string;
     isDefault: boolean;
     originalValue: number;
     actualValue: number;
 }
 
-export interface PortfolioHoldingDTO {
+export interface FundHoldingDTO {
     assetType: string;
     assetName: string;
     symbol: string;
@@ -16,15 +16,15 @@ export interface PortfolioHoldingDTO {
     actualValue: number;
 }
 
-export interface PortfolioDetailStatsDTO {
-    portfolioId: number;
-    portfolioName: string;
+export interface FundDetailStatsDTO {
+    fundId: number;
+    fundName: string;
     originalValue: number;
     actualValue: number;
-    holdings: PortfolioHoldingDTO[];
+    holdings: FundHoldingDTO[];
 }
 
-export interface PortfolioValueByDateDTO {
+export interface FundValueByDateDTO {
     date: Date;
     value: number;
 }

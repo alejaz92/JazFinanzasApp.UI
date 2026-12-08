@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import type { EChartsOption } from 'echarts';
 
 import { InvestmentReportService } from '../services/investment-report.service';
-import { PortfolioOverviewItem } from '../models/investment-report.model';
+import { FundOverviewItem } from '../models/investment-report.model';
 import { ReportContextService } from '../../../shared/services/report-context.service';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
@@ -13,26 +13,26 @@ import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat
 import { CurrencyInvestmentFormatPipe } from '../../../shared/pipes/currencyInvestmentFormat/currency-investment-format.pipe';
 import { InfoButtonComponent } from '../../../shared/components/info-button/info-button.component';
 
-// Carteras — General (Fase 20, Flujo 5): reescrita sobre InvestmentReportController (Fase 19) en
-// vez de PortfolioService.getPortfolioStats — mismo dato de fondo (GetPortfolioStatsAsync), pero
+// Fondos — General (Fase 20, Flujo 5): reescrita sobre InvestmentReportController (Fase 19) en
+// vez de FundService.getFundStats — mismos datos de base (GetFundStatsAsync), pero
 // con el assetId de la barra de Reportes (T12) en vez del principal resuelto por Asset_User, y con
 // SharePercent/GainLossPercent ya calculados por el backend. Dos gráficos, no tres: la barra de
-// "valor actual por cartera" sola era redundante con la serie "Valor Actual" de Invertido vs Actual.
+// "valor actual por fondo" sola era redundante con la serie "Valor Actual" de Invertido vs Actual.
 @Component({
-    selector: 'app-portfolio-general-report',
+    selector: 'app-fund-general-report',
     standalone: true,
     imports: [LoadingComponent, NgIf, NgFor, RouterLink, CurrencyFiatFormatPipe, CurrencyInvestmentFormatPipe, ChartComponent, InfoButtonComponent],
-    templateUrl: './portfolio-general-report.component.html',
-    styleUrl: './portfolio-general-report.component.css'
+    templateUrl: './fund-general-report.component.html',
+    styleUrl: './fund-general-report.component.css'
 })
-export class PortfolioGeneralReportComponent {
+export class FundGeneralReportComponent {
     private readonly investmentReportService = inject(InvestmentReportService);
     private readonly chartTheme = inject(ChartThemeService);
     protected readonly reportContext = inject(ReportContextService);
 
     isLoading = true;
     referenceAssetSymbol = '';
-    portfolios: PortfolioOverviewItem[] = [];
+    funds: FundOverviewItem[] = [];
     totalActualValue = 0;
     totalOriginalValue = 0;
     totalCollectedValue = 0;
@@ -43,7 +43,7 @@ export class PortfolioGeneralReportComponent {
     constructor() {
         // Switch "Incluir efectivo" (2026-09-10): vive en la barra de filtros de reports-shell
         // (includeCashFilter: true en la ruta), no en el cuerpo de la pantalla — mismo criterio que
-        // moneda/tarjeta/cartera. Una cartera mezcla efectivo e inversión por diseño (1.3 del plan);
+        // moneda/tarjeta/fondo. Un fondo mezcla efectivo e inversión por diseño (1.3 del plan);
         // apagarlo muestra solo lo realmente invertido, mismo criterio que ya usan Panorama/Bolsa/Cryptos.
         effect(() => {
             const assetId = this.reportContext.currencyAssetId();
@@ -56,12 +56,12 @@ export class PortfolioGeneralReportComponent {
 
     private load(assetId: number): void {
         this.isLoading = true;
-        this.investmentReportService.getPortfoliosOverview(assetId, this.reportContext.includeCash()).subscribe(data => {
+        this.investmentReportService.getFundsOverview(assetId, this.reportContext.includeCash()).subscribe(data => {
             this.referenceAssetSymbol = data.referenceAssetSymbol;
-            this.portfolios = [...data.portfolios].sort((a, b) => b.actualValue - a.actualValue);
-            this.totalActualValue = this.portfolios.reduce((sum, p) => sum + p.actualValue, 0);
-            this.totalOriginalValue = this.portfolios.reduce((sum, p) => sum + p.originalValue, 0);
-            this.totalCollectedValue = this.portfolios.reduce((sum, p) => sum + p.collectedValue, 0);
+            this.funds = [...data.funds].sort((a, b) => b.actualValue - a.actualValue);
+            this.totalActualValue = this.funds.reduce((sum, p) => sum + p.actualValue, 0);
+            this.totalOriginalValue = this.funds.reduce((sum, p) => sum + p.originalValue, 0);
+            this.totalCollectedValue = this.funds.reduce((sum, p) => sum + p.collectedValue, 0);
             this.isLoading = false;
             setTimeout(() => this.renderCharts(), 0);
         });
@@ -72,20 +72,20 @@ export class PortfolioGeneralReportComponent {
         return this.totalOriginalValue > 0 ? ((this.totalActualValue + this.totalCollectedValue) / this.totalOriginalValue * 100) - 100 : null;
     }
 
-    // La columna «Cobrado» solo aparece si alguna cartera cobró algo de bonos.
+    // La columna «Cobrado» solo aparece si algún fondo cobró algo de bonos.
     get hasCollected(): boolean {
-        return this.portfolios.some(p => p.collectedValue !== 0);
+        return this.funds.some(p => p.collectedValue !== 0);
     }
 
     private renderCharts(): void {
-        if (this.portfolios.length === 0) return;
+        if (this.funds.length === 0) return;
         this.renderDistribution();
         this.renderOriginalVsActual();
     }
 
     private renderDistribution(): void {
-        const names = this.portfolios.map(p => p.portfolioName);
-        const values = this.portfolios.map(p => p.actualValue);
+        const names = this.funds.map(p => p.fundName);
+        const values = this.funds.map(p => p.actualValue);
         // formatValue explícito (2026-09-10): sin esto, pieOptions cae a su formateador default en
         // "en-US" (coma como separador de miles) en vez de la convención es-AR del resto de la sección.
         const fmt = (v: number) => this.chartTheme.formatNumber(v, { maximumFractionDigits: 0 });
@@ -93,7 +93,7 @@ export class PortfolioGeneralReportComponent {
     }
 
     private renderOriginalVsActual(): void {
-        const names = this.portfolios.map(p => p.portfolioName);
+        const names = this.funds.map(p => p.fundName);
         const fmt = (v: number) => this.chartTheme.formatNumber(v, { maximumFractionDigits: 0 });
         const axisLabel = this.chartTheme.surface.axisLabel;
 
@@ -105,8 +105,8 @@ export class PortfolioGeneralReportComponent {
             xAxis: { type: 'category', data: names, axisLabel: { color: axisLabel }, axisLine: { lineStyle: { color: this.chartTheme.surface.axisLine } } },
             yAxis: { type: 'value', axisLabel: { color: axisLabel, formatter: (v: number) => fmt(v) }, splitLine: { lineStyle: { color: this.chartTheme.surface.splitLine } } },
             series: [
-                { name: 'Valor de Origen', type: 'bar', data: this.portfolios.map(p => p.originalValue) },
-                { name: 'Valor Actual', type: 'bar', data: this.portfolios.map(p => p.actualValue) },
+                { name: 'Valor de Origen', type: 'bar', data: this.funds.map(p => p.originalValue) },
+                { name: 'Valor Actual', type: 'bar', data: this.funds.map(p => p.actualValue) },
             ],
         };
     }

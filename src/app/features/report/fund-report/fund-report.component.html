@@ -1,9 +1,9 @@
 <h2 class="mb-3 d-flex align-items-center gap-2">
-    Carteras — Detalle
-    <app-info-button title="Cómo leer Carteras — Detalle">
-        <p>El interior de la cartera elegida en la barra, en la moneda elegida arriba:</p>
+    Fondos — Detalle
+    <app-info-button title="Cómo leer Fondos — Detalle">
+        <p>El interior del fondo elegido en la barra, en la moneda elegida arriba:</p>
         <ul class="mb-0">
-            <li><strong>Valor actual:</strong> lo que vale hoy lo que tiene la cartera.</li>
+            <li><strong>Valor actual:</strong> lo que vale hoy lo que tiene el fondo.</li>
             <li><strong>Valor de origen:</strong> lo que pagaste, valuando cada compra con la cotización del día en que se hizo.</li>
             <li><strong>Ganancia / Pérdida:</strong> la diferencia en porcentaje sobre el valor de origen. En los bonos incluye lo que ya cobraste (intereses y devoluciones de capital): se suma al valor actual, y el valor de origen no cambia.</li>
             <li>El interruptor «Incluir efectivo» de la barra suma o no el dinero en cuentas al cálculo.</li>
@@ -53,8 +53,8 @@
             <div class="card">
                 <div class="card-header d-flex align-items-center gap-2">
                     Composición (En {{ detail.referenceAssetSymbol }}) — coloreado por ganancia/pérdida
-                    <app-info-button title="Composición de la cartera"
-                        text="Un mapa de bloques de lo que tiene la cartera: el tamaño de cada bloque es su valor actual y el color su ganancia o pérdida sobre lo invertido (verde ganó, rojo perdió, gris en cero o sin costo conocido; se satura a partir de ±50%)."></app-info-button>
+                    <app-info-button title="Composición del fondo"
+                        text="Un mapa de bloques de lo que tiene el fondo: el tamaño de cada bloque es su valor actual y el color su ganancia o pérdida sobre lo invertido (verde ganó, rojo perdió, gris en cero o sin costo conocido; se satura a partir de ±50%)."></app-info-button>
                 </div>
                 <div class="card-body">
                     <app-chart [options]="compositionOptions" [height]="320"></app-chart>
@@ -66,7 +66,7 @@
                 <div class="card-header d-flex align-items-center gap-2">
                     Evolución del Valor (En {{ detail.referenceAssetSymbol }}, últimos 12 meses)
                     <app-info-button title="Evolución del valor"
-                        text="Cuánto valía la cartera al cierre de cada uno de los últimos 12 meses (el último punto es hoy), con las cotizaciones de cada momento. Sube tanto por lo que sumaste como por lo que se movieron los precios."></app-info-button>
+                        text="Cuánto valía el fondo al cierre de cada uno de los últimos 12 meses (el último punto es hoy), con las cotizaciones de cada momento. Sube tanto por lo que sumaste como por lo que se movieron los precios."></app-info-button>
                 </div>
                 <div class="card-body">
                     <app-chart [options]="evolutionOptions" [height]="320"></app-chart>

@@ -2,11 +2,11 @@
 
 <div *ngIf="!isLoading">
     <h2 class="mb-3 d-flex align-items-center gap-2">
-        Carteras — General
-        <app-info-button title="Cómo leer Carteras — General">
-            <p>Las carteras se comparan entre sí, en la moneda elegida arriba:</p>
+        Fondos — General
+        <app-info-button title="Cómo leer Fondos — General">
+            <p>Los fondos se comparan entre sí, en la moneda elegida arriba:</p>
             <ul class="mb-0">
-                <li><strong>Valor total:</strong> lo que valen hoy todas las carteras juntas.</li>
+                <li><strong>Valor total:</strong> lo que valen hoy todos los fondos juntos.</li>
                 <li><strong>Valor de origen:</strong> lo que pagaste por esas tenencias, valuando cada compra con la cotización del día en que se hizo.</li>
                 <li><strong>Ganancia / Pérdida:</strong> la diferencia en porcentaje sobre el valor de origen. En los bonos incluye lo que ya cobraste (intereses y devoluciones de capital): se suma al valor actual, y el valor de origen no cambia.</li>
                 <li>El interruptor «Incluir efectivo» de la barra suma o no el dinero en cuentas al cálculo.</li>
@@ -48,16 +48,16 @@
         </div>
     </div>
 
-    <p class="text-body-secondary mt-3" *ngIf="portfolios.length === 0">Todavía no hay carteras cargadas.</p>
+    <p class="text-body-secondary mt-3" *ngIf="funds.length === 0">Todavía no hay fondos cargados.</p>
 
-    <ng-container *ngIf="portfolios.length > 0">
+    <ng-container *ngIf="funds.length > 0">
         <div class="row mt-4">
             <div class="col-md-6 mt-1">
                 <div class="card">
                     <div class="card-header d-flex align-items-center gap-2">
-                        Distribución del Patrimonio Invertido por Cartera
-                        <app-info-button title="Distribución por cartera"
-                            text="Qué parte del total invertido está en cada cartera, según su valor actual."></app-info-button>
+                        Distribución del Patrimonio Invertido por Fondo
+                        <app-info-button title="Distribución por fondo"
+                            text="Qué parte del total invertido está en cada fondo, según su valor actual."></app-info-button>
                     </div>
                     <div class="card-body">
                         <app-chart [options]="distributionOptions" [height]="320"></app-chart>
@@ -67,9 +67,9 @@
             <div class="col-md-6 mt-1">
                 <div class="card">
                     <div class="card-header d-flex align-items-center gap-2">
-                        Valor de Origen vs Valor Actual por Cartera (En {{ referenceAssetSymbol }})
+                        Valor de Origen vs Valor Actual por Fondo (En {{ referenceAssetSymbol }})
                         <app-info-button title="Origen vs actual"
-                            text="Para cada cartera, dos barras enfrentadas: lo que pagaste (valor de origen) contra lo que vale hoy. Si la del valor actual es más alta, la cartera está ganando."></app-info-button>
+                            text="Para cada fondo, dos barras enfrentadas: lo que pagaste (valor de origen) contra lo que vale hoy. Si la del valor actual es más alta, el fondo está ganando."></app-info-button>
                     </div>
                     <div class="card-body">
                         <app-chart [options]="originalVsActualOptions" [height]="320"></app-chart>
@@ -82,16 +82,16 @@
             <div class="col-12 mt-1">
                 <div class="card">
                     <div class="card-header d-flex align-items-center gap-2">
-                        <h5 class="mb-0">Detalle por Cartera</h5>
-                        <app-info-button title="Detalle por cartera"
-                            text="Los mismos números en tabla: valor de origen, valor actual, lo cobrado de bonos (la columna «Cobrado» solo aparece si alguna cartera cobró), porcentaje de ganancia o pérdida y qué parte del total representa cada cartera (distribución). Un clic en una fila abre el detalle de esa cartera."></app-info-button>
+                        <h5 class="mb-0">Detalle por Fondo</h5>
+                        <app-info-button title="Detalle por fondo"
+                            text="Los mismos números en tabla: valor de origen, valor actual, lo cobrado de bonos (la columna «Cobrado» solo aparece si algún fondo cobró), porcentaje de ganancia o pérdida y qué parte del total representa cada fondo (distribución). Un clic en una fila abre el detalle de esa fondo."></app-info-button>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover table-sm mb-0">
                                 <thead class="table-header-brand">
                                     <tr>
-                                        <th>Cartera</th>
+                                        <th>Fondo</th>
                                         <th class="text-end">Valor de Origen</th>
                                         <th class="text-end">Valor Actual</th>
                                         <th class="text-end" *ngIf="hasCollected">Cobrado</th>
@@ -100,10 +100,10 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr *ngFor="let p of portfolios" style="cursor: pointer;"
-                                        [routerLink]="['/report/portfolio-detail']"
-                                        [queryParams]="{ portfolioId: p.portfolioId }" queryParamsHandling="merge">
-                                        <td>{{ p.portfolioName }} <span class="badge bg-secondary-subtle text-secondary-emphasis" *ngIf="p.isDefault">default</span></td>
+                                    <tr *ngFor="let p of funds" style="cursor: pointer;"
+                                        [routerLink]="['/report/fund-detail']"
+                                        [queryParams]="{ fundId: p.fundId }" queryParamsHandling="merge">
+                                        <td>{{ p.fundName }} <span class="badge bg-secondary-subtle text-secondary-emphasis" *ngIf="p.isDefault">default</span></td>
                                         <td class="text-end">{{ p.originalValue | currencyFiatFormat }}</td>
                                         <td class="text-end">{{ p.actualValue | currencyFiatFormat }}</td>
                                         <td class="text-end" *ngIf="hasCollected">{{ p.collectedValue !== 0 ? (p.collectedValue | currencyFiatFormat) : '—' }}</td>
