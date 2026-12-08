@@ -45,8 +45,8 @@ app/
 │   ├── transactionClass/
 │   ├── cryptoTransaction/
 │   ├── stockTransactions/
-│   ├── portfolios/
-│   ├── portfolioExchange/
+│   ├── funds/             # fondos (ex carteras)
+│   ├── fundTransfer/      # movimientos entre fondos
 │   ├── CurrencyExchange/
 │   ├── exchange/
 │   ├── asset/
@@ -101,6 +101,8 @@ El asistente habla solo en dólares (decisión del 2026-12-07). Todo texto de un
 ### Tests
 
 Karma + Jasmine. Los specs siguen el patrón `*.spec.ts` junto al archivo que prueban (ver `app-initializer.service.spec.ts` como referencia).
+
+**Fondos (ex carteras):** en código son `Fund` / `funds` / `fundTransfer`; en pantalla, "fondo" y "Movimientos entre fondos". Los fondos comunes de inversión se escriben "FCI" para no confundirlos. En `app.routes.ts` y `report.routes.ts` quedan redirecciones desde las direcciones viejas (`portfolio…`).
 
 ## Deploy
 

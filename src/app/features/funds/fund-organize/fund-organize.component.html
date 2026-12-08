@@ -1,0 +1,91 @@
+<app-loading [isLoading]="isLoading"></app-loading>
+
+<div class="container mb-4" *ngIf="!isLoading">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">Ordenar mis fondos</h1>
+        <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
+    </div>
+
+    <ng-container *ngIf="!loadFailed">
+        <p class="text-muted">
+            Es una propuesta según las <a [routerLink]="['/management/fund']">fichas de tus fondos</a>: cambiá lo que quieras, mirá cómo queda y
+            confirmá. No se mueve plata entre cuentas y nada cambia hasta que confirmes.
+        </p>
+
+        <div class="alert alert-info" *ngIf="notes.length">
+            <div *ngFor="let note of notes">{{ note }}</div>
+        </div>
+        <p>Dólares del día a día que todavía se pueden apartar: <strong>USD {{ freeDollarsUsd | currencyFiatFormat }}</strong></p>
+
+        <app-fund-lines-editor [funds]="funds" [holdings]="holdings" [investments]="investments" [cash]="cash" (changed)="onLinesChanged()">
+        </app-fund-lines-editor>
+
+        <h2 class="h5 mt-4">Cómo queda (USD)</h2>
+        <div class="alert alert-warning py-2" *ngIf="previewStale">Cambiaste líneas: volvé a mirar cómo queda antes de confirmar.</div>
+
+        <div class="table-responsive" [class.opacity-50]="previewStale">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        <th>Fondo</th>
+                        <th class="text-end">Hoy</th>
+                        <th class="text-end">Después</th>
+                    </tr>
+                </thead>
+                <tbody *ngFor="let fund of preview">
+                    <tr class="table-active">
+                        <th>{{ fund.name }}</th>
+                        <th class="text-end">{{ fund.before | currencyFiatFormat }}</th>
+                        <th class="text-end">{{ fund.after | currencyFiatFormat }}</th>
+                    </tr>
+                    <tr *ngFor="let group of fund.groups">
+                        <td class="ps-3 small">{{ group.label }}</td>
+                        <td class="text-end small">{{ group.before | currencyFiatFormat }}</td>
+                        <td class="text-end small">{{ group.after | currencyFiatFormat }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <details class="mb-3">
+            <summary [class.text-danger]="!balancesUnchanged">
+                {{ balancesUnchanged ? 'Los saldos de tus cuentas no cambian' : 'Atención: algún saldo cambiaría' }}
+            </summary>
+            <div class="table-responsive mt-2">
+                <table class="table table-bordered table-sm">
+                    <thead>
+                        <tr>
+                            <th>Cuenta</th>
+                            <th>Activo</th>
+                            <th class="text-end">Hoy</th>
+                            <th class="text-end">Después</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let balance of balances">
+                            <td>{{ balance.accountName }}</td>
+                            <td>{{ balance.symbol }}</td>
+                            <td class="text-end">{{ balance.before | currencyInvestmentFormat }}</td>
+                            <td class="text-end">{{ balance.after | currencyInvestmentFormat }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button type="button" class="btn btn-link me-auto" (click)="load()">Volver a la propuesta</button>
+            <app-submit-button type="button" [loading]="isPreviewing" label="Ver cómo queda" loadingLabel="Calculando..."
+                btnClass="btn btn-outline-primary" (click)="onPreview()"></app-submit-button>
+            <app-submit-button type="button" [loading]="isApplying" [disabled]="previewStale || !hasLines" label="Confirmar"
+                loadingLabel="Ordenando..." btnClass="btn btn-primary" (click)="onConfirm()"></app-submit-button>
+        </div>
+    </ng-container>
+</div>
+
+<app-confirm-modal #applyModal
+    title="Ordenar mis fondos"
+    message="Se van a mover las líneas que armaste. Los saldos de las cuentas no cambian y lo podés deshacer desde Movimientos entre fondos."
+    confirmLabel="Ordenar"
+    (confirmed)="apply()">
+</app-confirm-modal>

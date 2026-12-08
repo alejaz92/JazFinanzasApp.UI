@@ -43,7 +43,7 @@
                                 <td class="align-middle">{{ p.paymentDate | date: 'dd/MM/yyyy' }}</td>
                                 <td class="align-middle">
                                     {{ p.accountName }}
-                                    <div class="small text-muted">{{ p.portfolioName }}</div>
+                                    <div class="small text-muted">{{ p.fundName }}</div>
                                 </td>
                                 <td class="align-middle text-end">{{ p.heldQuantity | number: '1.0-4' }}</td>
                                 <ng-container *ngIf="!p.isIndexed">
@@ -76,7 +76,7 @@
             </div>
             <div class="card-body">
                 <p class="text-muted">
-                    {{ selected.accountName }} · {{ selected.portfolioName }} · tenencia el día anterior:
+                    {{ selected.accountName }} · {{ selected.fundName }} · tenencia el día anterior:
                     {{ selected.heldQuantity | number: '1.0-4' }}.
                     <ng-container *ngIf="selected.isIndexed">
                         Es un bono indexado: cargá los montos reales que informa el broker.
@@ -173,7 +173,7 @@
                                 <td class="align-middle">{{ r.paymentDate | date: 'dd/MM/yyyy' }}</td>
                                 <td class="align-middle">
                                     {{ r.accountName }}
-                                    <div class="small text-muted">{{ r.portfolioName }}</div>
+                                    <div class="small text-muted">{{ r.fundName }}</div>
                                 </td>
                                 <td class="align-middle">
                                     <span class="badge" [ngClass]="statusClass(r.status)" [title]="statusHint(r.status)">

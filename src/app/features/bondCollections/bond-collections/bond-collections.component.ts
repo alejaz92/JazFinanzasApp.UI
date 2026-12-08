@@ -81,7 +81,7 @@ export class BondCollectionsComponent implements OnInit {
         return !!this.selected
             && this.selected.bondPaymentId === item.bondPaymentId
             && this.selected.accountId === item.accountId
-            && this.selected.portfolioId === item.portfolioId;
+            && this.selected.fundId === item.fundId;
     }
 
     select(item: BondCollectionPending): void {
@@ -118,7 +118,7 @@ export class BondCollectionsComponent implements OnInit {
         this.bondCollectionService.register({
             bondPaymentId: this.selected.bondPaymentId,
             accountId: this.selected.accountId,
-            portfolioId: this.selected.portfolioId,
+            fundId: this.selected.fundId,
             collectionDate: this.form.value.collectionDate,
             capitalAmount: this.capitalAmountValue,
             interestAmount: this.interestAmountValue
@@ -148,7 +148,7 @@ export class BondCollectionsComponent implements OnInit {
         this.bondCollectionService.dismiss({
             bondPaymentId: this.selected.bondPaymentId,
             accountId: this.selected.accountId,
-            portfolioId: this.selected.portfolioId
+            fundId: this.selected.fundId
         }).subscribe({
             next: () => {
                 this.isDismissing = false;

@@ -5,12 +5,12 @@ export interface StockTransactionAdd {
     assetType: string;
     expenseAssetId?: string;
     expenseAccountId?: string;
-    expensePortfolioId?: string;
+    expenseFundId?: string;
     expenseQuantity?: number;
     expenseQuotePrice?: number;
     incomeAssetId?: string;
     incomeAccountId?: string;
-    incomePortfolioId?: string;
+    incomeFundId?: string;
     incomeQuantity?: number;
     incomeQuotePrice?: number;
     environment: string;

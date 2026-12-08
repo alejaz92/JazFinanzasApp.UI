@@ -9,8 +9,9 @@ import { AssetTypeService } from '../../assetType/services/asset-type.service';
 import { AssetType } from '../../account/models/assetType.model';
 import { CardService } from '../../card/services/card.service';
 import { Card } from '../../card/models/card.model';
-import { PortfolioService } from '../../portfolios/services/portfolio.service';
-import { Portfolio } from '../../portfolios/models/portfolio.model';
+import { FundService } from '../../funds/services/fund.service';
+import { activeFunds } from '../../funds/utils/fund-profile.util';
+import { Fund } from '../../funds/models/fund.model';
 import { TripService } from '../../trips/services/trip.service';
 import { Trip } from '../../trips/models/trip.model';
 import { PersonService } from '../../people/services/person.service';
@@ -23,7 +24,7 @@ import { ReportFavorite } from '../models/report-favorite.model';
 import { ToastService } from '../../../core/services/toast.service';
 
 type CardFilterMode = 'none' | 'required' | 'optional';
-type PortfolioFilterMode = 'none' | 'required';
+type FundFilterMode = 'none' | 'required';
 type CryptoFilterMode = 'none' | 'required';
 type StockFilterMode = 'none' | 'required';
 type TripFilterMode = 'none' | 'required';
@@ -87,7 +88,7 @@ export class ReportsShellComponent implements OnInit {
     private readonly assetService = inject(AssetService);
     private readonly assetTypeService = inject(AssetTypeService);
     private readonly cardService = inject(CardService);
-    private readonly portfolioService = inject(PortfolioService);
+    private readonly fundService = inject(FundService);
     private readonly tripService = inject(TripService);
     private readonly personService = inject(PersonService);
     private readonly sharedEventService = inject(SharedEventService);
@@ -99,7 +100,7 @@ export class ReportsShellComponent implements OnInit {
 
     readonly referenceAssets = signal<Asset[]>([]);
     readonly cards = signal<Card[]>([]);
-    readonly portfolios = signal<Portfolio[]>([]);
+    readonly funds = signal<Fund[]>([]);
     readonly cryptos = signal<Asset[]>([]);
     // Revisión de Bolsa (2026-09-12): tipos del entorno BOLSA (filtro de Bolsa — General, D-11) y
     // los activos de esos tipos asignados al usuario (selector obligatorio de Bolsa — Detalle,
@@ -107,7 +108,7 @@ export class ReportsShellComponent implements OnInit {
     readonly stockAssetTypes = signal<AssetType[]>([]);
     readonly stocks = signal<Asset[]>([]);
 
-    // Fase 22 (Viajes y Compartidos, Flujo 6/7): mismo mecanismo que cards/portfolios/cryptos —
+    // Fase 22 (Viajes y Compartidos, Flujo 6/7): mismo mecanismo que cards/funds/cryptos —
     // listas para los selectores de la barra de filtros.
     readonly trips = signal<Trip[]>([]);
     readonly people = signal<Person[]>([]);
@@ -127,12 +128,12 @@ export class ReportsShellComponent implements OnInit {
     // cuentas) — mismo criterio que showRecurringFilter: el hijo lo declara en report.routes.ts (`spendingMeasureFilter`).
     readonly showSpendingMeasureFilter = signal(false);
 
-    // Corrección 2026-09-10: mismo criterio para Carteras — Detalle y Cryptos — Detalle, cuyos
-    // selectores (Cartera / Crypto) vivían sueltos en el cuerpo de cada pantalla, fuera de la barra.
-    readonly portfolioFilterMode = signal<PortfolioFilterMode>('none');
+    // Corrección 2026-09-10: mismo criterio para Fondos — Detalle y Cryptos — Detalle, cuyos
+    // selectores (Fondo / Crypto) vivían sueltos en el cuerpo de cada pantalla, fuera de la barra.
+    readonly fundFilterMode = signal<FundFilterMode>('none');
     readonly cryptoFilterMode = signal<CryptoFilterMode>('none');
 
-    // Corrección 2026-09-10: switch de Carteras — General/Detalle para incluir o no el efectivo en
+    // Corrección 2026-09-10: switch de Fondos — General/Detalle para incluir o no el efectivo en
     // cuentas — mismo criterio que showRecurringFilter, vivía suelto en el cuerpo de cada pantalla.
     readonly showIncludeCashFilter = signal(false);
 
@@ -144,7 +145,7 @@ export class ReportsShellComponent implements OnInit {
     readonly stockFilterMode = signal<StockFilterMode>('none');
 
     // Fase 22: selector de viaje (Viajes — Detalle), de persona (Compartidos — Por persona) y de
-    // evento (Compartidos — Por evento) — mismo criterio que portfolioFilterMode/cryptoFilterMode.
+    // evento (Compartidos — Por evento) — mismo criterio que fundFilterMode/cryptoFilterMode.
     readonly tripFilterMode = signal<TripFilterMode>('none');
     readonly personFilterMode = signal<PersonFilterMode>('none');
     readonly eventFilterMode = signal<EventFilterMode>('none');
@@ -242,20 +243,20 @@ export class ReportsShellComponent implements OnInit {
         {
             // Fase 20: las cinco pantallas del Flujo 5 pasan a vivir bajo una sola categoría
             // "Inversiones" (antes tres entradas sueltas — Inv. Bolsa, Cryptos General, Crypto
-            // Individual — más la categoría aparte "Carteras"), siguiendo el mindmap de la sección 4.
+            // Individual — más la categoría aparte "Fondos"), siguiendo el mindmap de la sección 4.
             type: 'category', label: 'Inversiones', icon: 'bi-graph-up',
             children: [
                 { type: 'link', label: 'Panorama', icon: 'bi-pie-chart', route: '/report/investments-overview' },
                 {
-                    type: 'subcategory', label: 'Carteras', icon: 'bi-briefcase',
+                    type: 'subcategory', label: 'Fondos', icon: 'bi-briefcase',
                     children: [
-                        { type: 'link', label: 'General', icon: 'bi-grid-1x2', route: '/report/portfolio-general' },
-                        { type: 'link', label: 'Detalle', icon: 'bi-list-ul', route: '/report/portfolio-detail' }
+                        { type: 'link', label: 'General', icon: 'bi-grid-1x2', route: '/report/fund-general' },
+                        { type: 'link', label: 'Detalle', icon: 'bi-list-ul', route: '/report/fund-detail' }
                     ]
                 },
                 {
                     // Revisión de Bolsa (2026-09-12): pasa de link suelto a subcategoría con General
-                    // y Detalle, como Carteras y Cryptos (D-15).
+                    // y Detalle, como Fondos y Cryptos (D-15).
                     type: 'subcategory', label: 'Bolsa', icon: 'bi-bar-chart-line',
                     children: [
                         { type: 'link', label: 'General', icon: 'bi-grid-1x2', route: '/report/stocks' },
@@ -308,9 +309,9 @@ export class ReportsShellComponent implements OnInit {
             this.ensureCardSelected();
         });
 
-        this.portfolioService.getAllPortfolios().subscribe(portfolios => {
-            this.portfolios.set(portfolios);
-            this.ensurePortfolioSelected();
+        this.fundService.getAllFunds().subscribe(funds => {
+            this.funds.set(activeFunds(funds));
+            this.ensureFundSelected();
         });
 
         this.assetService.getAssetsByTypeName('Criptomoneda').subscribe(cryptos => {
@@ -356,7 +357,7 @@ export class ReportsShellComponent implements OnInit {
             .subscribe(() => {
                 this.updateRouteFlags();
                 this.ensureCardSelected();
-                this.ensurePortfolioSelected();
+                this.ensureFundSelected();
                 this.ensureCryptoSelected();
                 this.ensureStockSelected();
                 this.ensureTripSelected();
@@ -375,7 +376,7 @@ export class ReportsShellComponent implements OnInit {
         this.cardFilterMode.set(data?.['cardFilter'] ?? 'none');
         this.showRecurringFilter.set(data?.['showRecurringFilter'] ?? false);
         this.showSpendingMeasureFilter.set(data?.['spendingMeasureFilter'] ?? false);
-        this.portfolioFilterMode.set(data?.['portfolioFilter'] ?? 'none');
+        this.fundFilterMode.set(data?.['fundFilter'] ?? 'none');
         this.cryptoFilterMode.set(data?.['cryptoFilter'] ?? 'none');
         this.showIncludeCashFilter.set(data?.['includeCashFilter'] ?? false);
         this.showStockTypeFilter.set(data?.['showAssetTypeFilter'] ?? false);
@@ -397,12 +398,12 @@ export class ReportsShellComponent implements OnInit {
         if (!stillExists) this.reportContext.setCardId(this.cards()[0].id);
     }
 
-    // Mismo criterio que ensureCardSelected, para Carteras — Detalle.
-    private ensurePortfolioSelected(): void {
-        if (this.portfolioFilterMode() !== 'required' || this.portfolios().length === 0) return;
-        const current = this.reportContext.selectedPortfolioId();
-        const stillExists = current != null && this.portfolios().some(p => p.id === current);
-        if (!stillExists) this.reportContext.setPortfolioId(this.portfolios()[0].id);
+    // Mismo criterio que ensureCardSelected, para Fondos — Detalle.
+    private ensureFundSelected(): void {
+        if (this.fundFilterMode() !== 'required' || this.funds().length === 0) return;
+        const current = this.reportContext.selectedFundId();
+        const stillExists = current != null && this.funds().some(p => p.id === current);
+        if (!stillExists) this.reportContext.setFundId(this.funds()[0].id);
     }
 
     // Mismo criterio que ensureCardSelected, para Cryptos — Detalle.
@@ -474,8 +475,8 @@ export class ReportsShellComponent implements OnInit {
         this.reportContext.setCardId(cardId);
     }
 
-    onPortfolioFilterChange(portfolioId: number): void {
-        this.reportContext.setPortfolioId(portfolioId);
+    onFundFilterChange(fundId: number): void {
+        this.reportContext.setFundId(fundId);
     }
 
     onCryptoFilterChange(cryptoAssetId: number): void {

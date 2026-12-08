@@ -12,6 +12,7 @@ export interface DashboardThermometer {
     projectedMonthEndAmount: number;
     daysElapsed: number;
     daysInMonth: number;
+    coveredByFunds?: number;
 }
 
 // Corrección 2026-09-08: se sacó 'PendingReimbursement' — un reintegro ya acreditado (lo único que
@@ -39,9 +40,11 @@ export interface DashboardThermometer {
 // cargado (Title = su nombre, LinkId = id de la ficha). Lleva a la ficha.
 // Fase 18: 'RecurringPriceRise' (un fijo o suscripción subió, desde la marca de suba) y 'RecurringChargePending' (un cobro marcado como "no vino y
 // no se sabe por qué" hace más de una semana). Los dos llevan a la ficha (LinkId).
+// plan-carteras-como-fondos.md: 'FundReservesUnbacked' — hay más plata apartada en fondos que efectivo en el del día a día (Amount = lo que falta, en USD).
+// 'FundAllocationPending' (el reparto del mes sin decidir) y 'ExtraordinaryIncomePending' (un ingreso sin contestar o sin repartir; LinkId = su id).
 export type DashboardPendingKind = 'CardDue' | 'OpenSharedEvent' | 'PersonDebt' | 'TripWithoutRecentExpense' | 'StaleQuote' | 'BondCollection'
     | 'CategorySpike' | 'LargeMovement' | 'MissingIncome' | 'AssistantFinding' | 'AssistantQualityReviewDue' | 'CardPurchaseMismatch'
-    | 'RecurringExpenseMissing' | 'RecurringPriceRise' | 'RecurringChargePending';
+    | 'RecurringExpenseMissing' | 'RecurringPriceRise' | 'RecurringChargePending' | 'FundReservesUnbacked' | 'FundAllocationPending' | 'ExtraordinaryIncomePending';
 export type DashboardPendingSeverity = 'info' | 'warning' | 'danger';
 
 export interface DashboardPendingItem {
@@ -78,6 +81,8 @@ export interface DashboardMonth {
     monthExpense: number;
     monthExpenseAverage: number;
     thermometer: DashboardThermometer;
+    // Lo que pagaron los fondos; con "descontarlo" ya viene restado del resultado y del gasto.
+    coveredByFunds?: number;
 }
 
 export interface DashboardCommitments {

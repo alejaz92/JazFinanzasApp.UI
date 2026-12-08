@@ -1,4 +1,4 @@
-// Un pago de bono pendiente de registrar para una tenencia puntual (cuenta + cartera).
+// Un pago de bono pendiente de registrar para una tenencia puntual (cuenta + fondo).
 // estimatedCapital/estimatedInterest vienen null si el bono es indexado (CER / dólar linked):
 // el monto no se conoce de antemano y se carga a mano.
 export interface BondCollectionPending {
@@ -9,8 +9,8 @@ export interface BondCollectionPending {
     paymentDate: string;
     accountId: number;
     accountName: string;
-    portfolioId: number;
-    portfolioName: string;
+    fundId: number;
+    fundName: string;
     heldQuantity: number;
     currencySymbol: string;
     isIndexed: boolean;
@@ -27,7 +27,7 @@ export interface BondCollectionListItem {
     symbol: string;
     paymentDate: string;
     accountName: string;
-    portfolioName: string;
+    fundName: string;
     status: BondCollectionStatus;
     collectionDate: string | null;
     capitalAmount: number;
@@ -38,7 +38,7 @@ export interface BondCollectionListItem {
 export interface BondCollectionRegister {
     bondPaymentId: number;
     accountId: number;
-    portfolioId: number;
+    fundId: number;
     collectionDate: string;
     capitalAmount: number;
     interestAmount: number;
@@ -47,5 +47,5 @@ export interface BondCollectionRegister {
 export interface BondCollectionDismiss {
     bondPaymentId: number;
     accountId: number;
-    portfolioId: number;
+    fundId: number;
 }

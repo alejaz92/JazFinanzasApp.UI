@@ -1,0 +1,15 @@
+<app-loading [isLoading]="isLoading"></app-loading>
+<div class="container mt-4" *ngIf="!isLoading">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">Editar Fondo</h1>
+        <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
+    </div>
+    <app-fund-form *ngIf="fund && model; else notFound" [model]="model" [isDefault]="fund.isDefault" [capUsd]="fund.capUsd"
+        [submitting]="isSubmitting" (save)="onFormSubmit()"></app-fund-form>
+
+    <ng-template #notFound>
+        <div class="alert alert-warning" role="alert">
+            El fondo no ha sido encontrado.
+        </div>
+    </ng-template>
+</div>

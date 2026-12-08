@@ -6,6 +6,12 @@
         <app-back-button [defaultUrl]="['/cardTransactions']"></app-back-button>
     </div>
 
+    <div class="alert alert-warning" *ngIf="uncovered">
+        <p class="mb-2"><strong>La compra se guardó, pero sin fondo.</strong></p>
+        <app-fund-cover-panel targetKind="CARD_PURCHASE" [targetId]="uncovered.id" [initialSelection]="uncovered.selection"
+            [initialError]="uncovered.error"></app-fund-cover-panel>
+    </div>
+
     <form [formGroup]="cardTransactionForm" (ngSubmit)="onSubmit()">
 
         <p class="text-muted small">
@@ -174,6 +180,8 @@
                 <app-tag-picker [(selectedTagIds)]="selectedTagIds"></app-tag-picker>
             </div>
         </div>
+
+        <app-fund-cover-fields class="d-block mb-3" [selection]="cover" [estimateUsd]="coverEstimateUsd"></app-fund-cover-fields>
 
         <div class="row mb-3">
             <div class="text-end mt-1">

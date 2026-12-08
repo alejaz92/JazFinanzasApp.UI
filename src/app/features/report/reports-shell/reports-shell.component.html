@@ -152,13 +152,13 @@
       </div>
     }
 
-    @if (portfolioFilterMode() !== 'none' && portfolios().length > 0) {
-      <div class="d-flex align-items-center gap-2" title="Cartera">
-        <label for="reportPortfolioFilter" class="form-label mb-0 small text-body-secondary">Cartera:</label>
-        <select id="reportPortfolioFilter" class="form-select form-select-sm w-auto"
-                [ngModel]="reportContext.selectedPortfolioId() ?? 0" (ngModelChange)="onPortfolioFilterChange($event)">
-          @for (portfolio of portfolios(); track portfolio.id) {
-            <option [ngValue]="portfolio.id">{{ portfolio.name }}</option>
+    @if (fundFilterMode() !== 'none' && funds().length > 0) {
+      <div class="d-flex align-items-center gap-2" title="Fondo">
+        <label for="reportFundFilter" class="form-label mb-0 small text-body-secondary">Fondo:</label>
+        <select id="reportFundFilter" class="form-select form-select-sm w-auto"
+                [ngModel]="reportContext.selectedFundId() ?? 0" (ngModelChange)="onFundFilterChange($event)">
+          @for (fund of funds(); track fund.id) {
+            <option [ngValue]="fund.id">{{ fund.name }}</option>
           }
         </select>
       </div>

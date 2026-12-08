@@ -3,8 +3,9 @@ import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } 
 import { CryptoTransactionService } from '../services/crypto-transaction.service';
 import { AccountService } from '../../account/services/account.service';
 import { AssetService } from '../../asset/services/asset.service';
-import { PortfolioService } from '../../portfolios/services/portfolio.service';
-import { Portfolio } from '../../portfolios/models/portfolio.model';
+import { FundService } from '../../funds/services/fund.service';
+import { activeFunds } from '../../funds/utils/fund-profile.util';
+import { Fund } from '../../funds/models/fund.model';
 import { NgIf, NgFor } from '@angular/common';
 import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
 import { ToastService } from '../../../core/services/toast.service';
@@ -24,8 +25,8 @@ export class CryptoTransactionAddComponent implements OnInit {
   selectedCommerceType: string = '';
   cryptoAccounts: any[] = [];
   fiatAccounts: any[] = [];
-  portfolios: any[] = [];
-  defaultPortfolio?: Portfolio;
+  funds: any[] = [];
+  defaultFund?: Fund;
   cryptoAssets: any[] = [];
   commerceTypes: any[] = [];
   incomeAccounts: any[] = [];
@@ -40,7 +41,7 @@ export class CryptoTransactionAddComponent implements OnInit {
     private cryptoTransactionService: CryptoTransactionService,
     private accountService: AccountService,
     private assetService: AssetService,
-    private portfolioService: PortfolioService,
+    private fundService: FundService,
     private toastService: ToastService
   ) { }
 
@@ -51,8 +52,8 @@ export class CryptoTransactionAddComponent implements OnInit {
       date: ['', Validators.required],
       incomeAccount: [''],
       expenseAccount: [''],
-      incomePortfolio: [''],
-      expensePortfolio: [''],
+      incomeFund: [''],
+      expenseFund: [''],
       incomeAsset: [''],
       expenseAsset: [''],
       incomeAmount: [''],
@@ -63,13 +64,13 @@ export class CryptoTransactionAddComponent implements OnInit {
 
     this.loadAccounts();
     this.loadAssets();
-    this.loadPortfolios();
+    this.loadFunds();
   }
 
-  loadPortfolios() {
-    this.portfolioService.getAllPortfolios().subscribe((data: any) => {
-      this.portfolios = data;
-      this.defaultPortfolio = this.portfolios.find((portfolio: any) => portfolio.isDefault);
+  loadFunds() {
+    this.fundService.getAllFunds().subscribe((data: any) => {
+      this.funds = activeFunds(data);
+      this.defaultFund = this.funds.find((fund: any) => fund.isDefault);
     });
   }
 
@@ -157,17 +158,17 @@ export class CryptoTransactionAddComponent implements OnInit {
     formValues.incomeAsset = parseInt(formValues.incomeAsset);
     formValues.expenseAsset = parseInt(formValues.expenseAsset);
 
-    //si no se selecciona portfolio, se selecciona el por defecto
+    //si no se selecciona fund, se selecciona el por defecto
 
-    if (formValues.incomePortfolio === '' && (formValues.movementType === 'I' || formValues.movementType === 'EX')) {
-      formValues.incomePortfolio = this.defaultPortfolio?.id;
+    if (formValues.incomeFund === '' && (formValues.movementType === 'I' || formValues.movementType === 'EX')) {
+      formValues.incomeFund = this.defaultFund?.id;
     } else {
-      formValues.incomePortfolio = parseInt(formValues.incomePortfolio);
+      formValues.incomeFund = parseInt(formValues.incomeFund);
     }
-    if (formValues.expensePortfolio === ''  && (formValues.movementType === 'E' || formValues.movementType === 'EX')) {
-      formValues.expensePortfolio = this.defaultPortfolio?.id;
+    if (formValues.expenseFund === ''  && (formValues.movementType === 'E' || formValues.movementType === 'EX')) {
+      formValues.expenseFund = this.defaultFund?.id;
     } else {
-      formValues.expensePortfolio = parseInt(formValues.expensePortfolio);
+      formValues.expenseFund = parseInt(formValues.expenseFund);
     }
 
 
@@ -264,8 +265,8 @@ export class CryptoTransactionAddComponent implements OnInit {
       date: formValues.date,
       incomeAccountId: formValues.incomeAccount || null,
       expenseAccountId: formValues.expenseAccount || null,
-      incomePortfolioId: formValues.incomePortfolio || null,
-      expensePortfolioId: formValues.expensePortfolio || null,
+      incomeFundId: formValues.incomeFund || null,
+      expenseFundId: formValues.expenseFund || null,
       incomeAssetId: formValues.incomeAsset || null,
       expenseAssetId: formValues.expenseAsset || null,
       incomeQuantity: formValues.incomeAmount || null,

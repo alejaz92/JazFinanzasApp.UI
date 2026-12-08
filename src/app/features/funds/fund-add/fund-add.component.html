@@ -1,0 +1,7 @@
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">Crear Fondo</h1>
+        <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
+    </div>
+    <app-fund-form [model]="model" [submitting]="isSubmitting" submitLabel="Insertar" (save)="onFormSubmit()"></app-fund-form>
+</div>

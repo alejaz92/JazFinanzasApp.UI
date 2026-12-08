@@ -35,10 +35,13 @@ const PENDING_OPEN_STORAGE_KEY = 'jaz-home-pending-open';
 //
 // plan-inicio-rapido.md, Fase 5: el resumen ya no se pide entero. Cuatro bloques (patrimonio, mes, compromisos y pendientes)
 // se piden a la vez y cada uno se dibuja apenas llega, con su propio estado de carga y su propio "Reintentar" si falla (D8).
+import { CoveredToggleComponent } from '../../funds/covered-toggle/covered-toggle.component';
+import { readExcludeCovered, saveExcludeCovered } from '../../funds/covered-toggle/covered.util';
+
 @Component({
     selector: 'app-home',
     standalone: true,
-    imports: [NgIf, NgFor, NgClass, NgTemplateOutlet, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, DatePipe, ChartComponent, AssistantCardComponent, InfoButtonComponent],
+    imports: [NgIf, NgFor, NgClass, NgTemplateOutlet, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, DatePipe, ChartComponent, AssistantCardComponent, InfoButtonComponent, CoveredToggleComponent],
     templateUrl: './home.component.html',
     styleUrl: './home.component.css'
 })
@@ -51,6 +54,7 @@ export class HomeComponent implements OnInit {
 
     userName = '';
     amountsHidden = false;
+    excludeCovered = readExcludeCovered();
 
     // Un estado por bloque: cada uno se dibuja, falla y se reintenta por su cuenta.
     netWorthState: BlockState = 'loading';
@@ -148,7 +152,7 @@ export class HomeComponent implements OnInit {
 
     private loadMonth(): void {
         this.monthState = 'loading';
-        this.dashboardService.getMonth(this.referenceAssetId!).subscribe({
+        this.dashboardService.getMonth(this.referenceAssetId!, this.excludeCovered).subscribe({
             next: data => {
                 this.month = data;
                 this.monthState = 'ready';
@@ -211,6 +215,12 @@ export class HomeComponent implements OnInit {
         } catch {
             // Sin localStorage la preferencia simplemente no persiste entre recargas.
         }
+    }
+
+    setExcludeCovered(value: boolean): void {
+        this.excludeCovered = value;
+        saveExcludeCovered(value);
+        this.retryMonth();
     }
 
     toggleAmountsHidden(): void {

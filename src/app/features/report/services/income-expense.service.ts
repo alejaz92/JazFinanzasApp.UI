@@ -16,8 +16,9 @@ export class IncomeExpenseService {
     // Los cuatro reportes de gasto que tienen interruptor mandan SIEMPRE `measure` (plan-ingresos-egresos-por-fecha-de-compra.md, Fase 8): el
     // backend, sin el parámetro, responde con lo que salió de las cuentas, así que omitirlo daría una medida distinta a la que muestra la pantalla.
     // Por etiqueta no lo lleva: mide siempre por compra.
-    getWaterfall(assetId: number, month: string, measure: SpendingMeasure): Observable<IncExpWaterfall> {
-        return this.http.get<IncExpWaterfall>(`${environment.apiBaseURL}/api/IncomeExpenseReport/Waterfall/${assetId}?month=${month}&measure=${measure}`);
+    getWaterfall(assetId: number, month: string, measure: SpendingMeasure, excludeCovered = false): Observable<IncExpWaterfall> {
+        const covered = excludeCovered ? '&excludeCovered=true' : '';
+        return this.http.get<IncExpWaterfall>(`${environment.apiBaseURL}/api/IncomeExpenseReport/Waterfall/${assetId}?month=${month}&measure=${measure}${covered}`);
     }
 
     getEvolution(assetId: number, months: number, measure: SpendingMeasure): Observable<IncExpEvolutionPoint[]> {

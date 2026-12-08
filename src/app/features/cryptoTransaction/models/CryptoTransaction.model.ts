@@ -5,12 +5,12 @@ export interface CryptoTransaction {
     commerceType: string;
     expenseAsset?: string;
     expenseAccount?: string;
-    expensePortfolio?: string;
+    expenseFund?: string;
     expenseAmount?: number;
     expenseQuote?: number;
     incomeAsset?: string;
     incomeAccount?: string;
-    incomePortfolio?: string;
+    incomeFund?: string;
     incomeAmount?: number;
     incomeQuote?: number;
 }

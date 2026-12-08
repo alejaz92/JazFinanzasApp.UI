@@ -178,7 +178,7 @@ export class ChartThemeService {
 
   /**
    * Torta/dona de composición: mismo patrón repetido en varios reportes
-   * (distribución de bolsa, cripto, carteras, viajes) — nombre, valor
+   * (distribución de bolsa, cripto, fondos, viajes) — nombre, valor
    * formateado y porcentaje en el tooltip; etiqueta solo si supera el
    * umbral, para no amontonar texto en las porciones chicas.
    */
@@ -192,7 +192,7 @@ export class ChartThemeService {
       title?: string;
       labelThresholdPct?: number;
       donut?: boolean;
-      /** Leyenda real abajo — para cuando las porciones ya tienen pocos elementos y nombres cortos (ej. carteras). */
+      /** Leyenda real abajo — para cuando las porciones ya tienen pocos elementos y nombres cortos (ej. fondos). */
       showLegend?: boolean;
     }
   ): EChartsOption {
@@ -259,7 +259,7 @@ export class ChartThemeService {
   }
 
   /**
-   * Mapa de bloques coloreado por ganancia/pérdida (Panorama, Carteras — Detalle): el tamaño de
+   * Mapa de bloques coloreado por ganancia/pérdida (Panorama, Fondos — Detalle): el tamaño de
    * cada bloque es su valor actual, el color es `gainLossColor`. Un solo nivel (sin breadcrumb ni
    * drill dentro del propio treemap — el drill-down real es navegar a otro reporte, sección 7).
    */
@@ -425,7 +425,7 @@ export class ChartThemeService {
 
   /**
    * Línea de evolución de un solo valor en el tiempo (precio, valor de
-   * cartera/tenencia): área rellena, sin marcadores, eje X salteando
+   * fondo/tenencia): área rellena, sin marcadores, eje X salteando
    * etiquetas cuando hay muchos puntos. Mismo patrón repetido en varios
    * reportes de inversión.
    */

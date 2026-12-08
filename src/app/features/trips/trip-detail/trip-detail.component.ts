@@ -30,10 +30,12 @@ const TYPE_LABELS: Record<TripType, string> = {
   INTERNATIONAL: 'Internacional'
 };
 
+import { FundCoverPanelComponent } from '../../funds/fund-cover/fund-cover-panel.component';
+
 @Component({
     selector: 'app-trip-detail',
     templateUrl: './trip-detail.component.html',
-    imports: [LoadingComponent, NgIf, NgFor, NgClass, DatePipe, FormsModule, RouterLink, BackButtonComponent, CurrencyFiatFormatPipe]
+    imports: [LoadingComponent, NgIf, NgFor, NgClass, DatePipe, FormsModule, RouterLink, BackButtonComponent, CurrencyFiatFormatPipe, FundCoverPanelComponent]
 })
 export class TripDetailComponent implements OnInit {
   isLoading: boolean = true;

@@ -35,6 +35,10 @@
             </div>
         </div>
 
+        <h5 class="mt-4">Cubrir con un fondo</h5>
+        <p class="text-muted small">El fondo paga los gastos del viaje, los de ahora y los que se carguen después.</p>
+        <app-fund-cover-panel class="d-block" targetKind="TRIP" [targetId]="id"></app-fund-cover-panel>
+
         <!-- Eventos vinculados -->
         <h5 class="mt-4">Eventos vinculados</h5>
         <div class="table-responsive" *ngIf="trip.linkedEvents.length > 0; else noLinkedEvents">

@@ -1,0 +1,29 @@
+<app-loading [isLoading]="isLoading"></app-loading>
+
+<div class="container" *ngIf="!isLoading">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">Nuevo movimiento entre fondos</h1>
+        <app-back-button [defaultUrl]="['/fundTransfer']"></app-back-button>
+    </div>
+    <p class="text-muted">Pasa inversiones y plata apartada de un fondo a otro. Los saldos de tus cuentas no cambian.</p>
+
+    <form (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="date">Fecha</label>
+                <input type="date" class="form-control" id="date" name="date" [(ngModel)]="date">
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="note">Nota (opcional)</label>
+                <input type="text" class="form-control" id="note" name="note" maxlength="200" [(ngModel)]="note">
+            </div>
+        </div>
+
+        <app-fund-lines-editor [funds]="funds" [holdings]="holdings" [fundCash]="fundCash" [investments]="investments" [cash]="cash">
+        </app-fund-lines-editor>
+
+        <div class="text-end my-3">
+            <app-submit-button [loading]="isSubmitting" label="Guardar" loadingLabel="Guardando..." btnClass="btn btn-primary"></app-submit-button>
+        </div>
+    </form>
+</div>

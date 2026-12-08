@@ -115,7 +115,7 @@ export const reportRoutes: Routes = [
             {
                 // Bolsa — General (revisión 2026-09-12, D-11/D-14): el filtro de tipo de activo y el
                 // interruptor de posiciones cerradas pasan a la barra de filtros de la sección, mismo
-                // criterio que Tarjetas/Carteras.
+                // criterio que Tarjetas/Fondos.
                 path: 'stocks',
                 loadComponent: () => import('./stocks-report/stocks-report.component').then(m => m.StocksReportComponent),
                 data: { usesPeriod: false, showAssetTypeFilter: true, showIncludeClosedFilter: true }
@@ -139,17 +139,20 @@ export const reportRoutes: Routes = [
                 loadComponent: () => import('./crypto-report/crypto-report.component').then(m => m.CryptoReportComponent),
                 data: { usesPeriod: false, cryptoFilter: 'required' }
             },
+            // Addresses from before "carteras" became "fondos".
+            { path: 'portfolio-general', redirectTo: 'fund-general', pathMatch: 'full' },
+            { path: 'portfolio-detail', redirectTo: 'fund-detail', pathMatch: 'full' },
             {
-                path: 'portfolio-general',
-                loadComponent: () => import('./portfolio-general-report/portfolio-general-report.component').then(m => m.PortfolioGeneralReportComponent),
+                path: 'fund-general',
+                loadComponent: () => import('./fund-general-report/fund-general-report.component').then(m => m.FundGeneralReportComponent),
                 data: { usesPeriod: false, includeCashFilter: true }
             },
             {
-                // Corrección 2026-09-10: el selector de cartera pasa a la barra de filtros de la
+                // Corrección 2026-09-10: el selector de fondo pasa a la barra de filtros de la
                 // sección, mismo criterio que "Por tarjeta" (cardFilter: 'required').
-                path: 'portfolio-detail',
-                loadComponent: () => import('./portfolio-report/portfolio-report.component').then(m => m.PortfolioReportComponent),
-                data: { usesPeriod: false, portfolioFilter: 'required', includeCashFilter: true }
+                path: 'fund-detail',
+                loadComponent: () => import('./fund-report/fund-report.component').then(m => m.FundReportComponent),
+                data: { usesPeriod: false, fundFilter: 'required', includeCashFilter: true }
             },
             {
                 // Próximos cobros de bonos (plan-amortizaciones-bonos, Fase 15) — foto de hoy hacia

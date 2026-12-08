@@ -41,19 +41,45 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'management/portfolio',
-    loadComponent: () => import('./features/portfolios/portfolio-list/portfolio-list.component').then(m => m.PortfolioListComponent)
+    path: 'management/fund',
+    loadComponent: () => import('./features/funds/fund-list/fund-list.component').then(m => m.FundListComponent)
   },
   {
-    path: 'management/portfolio/add',
-    loadComponent: () => import('./features/portfolios/portfolio-add/portfolio-add.component').then(m => m.PortfolioAddComponent),
+    path: 'management/fund/add',
+    loadComponent: () => import('./features/funds/fund-add/fund-add.component').then(m => m.FundAddComponent),
     canActivate: [AuthGuard]
   },
   {
-    path: 'management/portfolio/:id',
-    loadComponent: () => import('./features/portfolios/portfolio-edit/portfolio-edit.component').then(m => m.PortfolioEditComponent),
+    path: 'funds',
+    loadComponent: () => import('./features/funds/funds-overview/funds-overview.component').then(m => m.FundsOverviewComponent),
     canActivate: [AuthGuard]
   },
+  {
+    path: 'funds/:id',
+    loadComponent: () => import('./features/funds/funds-detail/funds-detail.component').then(m => m.FundsDetailComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'management/fund/allocation',
+    loadComponent: () => import('./features/funds/fund-allocation/fund-allocation.component').then(m => m.FundAllocationComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'management/fund/organize',
+    loadComponent: () => import('./features/funds/fund-organize/fund-organize.component').then(m => m.FundOrganizeComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'management/fund/:id',
+    loadComponent: () => import('./features/funds/fund-edit/fund-edit.component').then(m => m.FundEditComponent),
+    canActivate: [AuthGuard]
+  },
+  // Addresses from before "carteras" became "fondos".
+  { path: 'management/portfolio', redirectTo: 'management/fund', pathMatch: 'full' },
+  { path: 'management/portfolio/add', redirectTo: 'management/fund/add', pathMatch: 'full' },
+  { path: 'management/portfolio/:id', redirectTo: 'management/fund/:id', pathMatch: 'full' },
+  { path: 'portfolioExchange', redirectTo: 'fundTransfer', pathMatch: 'full' },
+  { path: 'portfolioExchange/add', redirectTo: 'fundTransfer/add', pathMatch: 'full' },
   {
     path: 'register',
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
@@ -223,13 +249,13 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'portfolioExchange',
-    loadComponent: () => import('./features/portfolioExchange/portfolio-exchange-list/portfolio-exchange-list.component').then(m => m.PortfolioExchangeListComponent),
+    path: 'fundTransfer',
+    loadComponent: () => import('./features/fundTransfer/fund-transfer-list/fund-transfer-list.component').then(m => m.FundTransferListComponent),
     canActivate: [AuthGuard]
   },
   {
-    path: 'portfolioExchange/add',
-    loadComponent: () => import('./features/portfolioExchange/portfolio-exchange-add/portfolio-exchange-add.component').then(m => m.PortfolioExchangeAddComponent),
+    path: 'fundTransfer/add',
+    loadComponent: () => import('./features/fundTransfer/fund-transfer-add/fund-transfer-add.component').then(m => m.FundTransferAddComponent),
     canActivate: [AuthGuard]
   },
   {

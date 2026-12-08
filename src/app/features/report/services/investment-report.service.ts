@@ -4,8 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 import {
     InvestmentOverview,
-    PortfoliosOverview,
-    PortfolioDetailReport,
+    FundsOverview,
+    FundDetailReport,
     StocksReport,
     CryptoOverviewReport,
     CryptoDetailReport,
@@ -25,12 +25,12 @@ export class InvestmentReportService {
     return this.http.get<InvestmentOverview>(`${environment.apiBaseURL}/api/investmentreport/Overview/${assetId}`);
   }
 
-  getPortfoliosOverview(assetId: number, includeCash: boolean = true): Observable<PortfoliosOverview> {
-    return this.http.get<PortfoliosOverview>(`${environment.apiBaseURL}/api/investmentreport/Portfolios/${assetId}?includeCash=${includeCash}`);
+  getFundsOverview(assetId: number, includeCash: boolean = true): Observable<FundsOverview> {
+    return this.http.get<FundsOverview>(`${environment.apiBaseURL}/api/investmentreport/Funds/${assetId}?includeCash=${includeCash}`);
   }
 
-  getPortfolioDetail(portfolioId: number, assetId: number, includeCash: boolean = true): Observable<PortfolioDetailReport> {
-    return this.http.get<PortfolioDetailReport>(`${environment.apiBaseURL}/api/investmentreport/Portfolios/${portfolioId}/Detail/${assetId}?includeCash=${includeCash}`);
+  getFundDetail(fundId: number, assetId: number, includeCash: boolean = true): Observable<FundDetailReport> {
+    return this.http.get<FundDetailReport>(`${environment.apiBaseURL}/api/investmentreport/Funds/${fundId}/Detail/${assetId}?includeCash=${includeCash}`);
   }
 
   // assetTypeId en 0 (default) trae todo el entorno (D-11); includeClosed suma las posiciones ya

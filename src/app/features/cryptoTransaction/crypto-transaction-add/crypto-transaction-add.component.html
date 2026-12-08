@@ -89,14 +89,14 @@
                     Debe ingresarse una cotizacion.
                 </div>
             </div>
-            <div class="col-md-12" *ngIf="portfolios.length > 1">
-                <label class="form-label" for="expensePorfolio">Cartera</label>
-                <select id="expensePortfolio" class="form-control" formControlName="expensePortfolio">
+            <div class="col-md-12" *ngIf="funds.length > 1">
+                <label class="form-label" for="expenseFund">Fondo</label>
+                <select id="expenseFund" class="form-control" formControlName="expenseFund">
                     <option value="" disabled selected>Seleccione</option>
-                    <option *ngFor="let portfolio of portfolios" [value]="portfolio.id">{{ portfolio.name }}</option>
+                    <option *ngFor="let fund of funds" [value]="fund.id">{{ fund.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="cryptoTransactionForm.controls['expensePortfolio'].errors?.['incorrect']">
-                    Debe seleccionarse una cartera.
+                <div class="text-danger mt-2" *ngIf="cryptoTransactionForm.controls['expenseFund'].errors?.['incorrect']">
+                    Debe seleccionarse un fondo.
                 </div>
             </div>
         </div>
@@ -143,14 +143,14 @@
                     Debe ingresarse una cotizacion.
                 </div>
             </div>
-            <div class="col-md-12" *ngIf="portfolios.length > 1">
-                <label class="form-label" for="incomePorfolio">Cartera</label>
-                <select id="incomePortfolio" class="form-control" formControlName="incomePortfolio">
+            <div class="col-md-12" *ngIf="funds.length > 1">
+                <label class="form-label" for="incomeFund">Fondo</label>
+                <select id="incomeFund" class="form-control" formControlName="incomeFund">
                     <option value="" disabled selected>Seleccione</option>
-                    <option *ngFor="let portfolio of portfolios" [value]="portfolio.id">{{ portfolio.name }}</option>
+                    <option *ngFor="let fund of funds" [value]="fund.id">{{ fund.name }}</option>
                 </select>
-                <div class="text-danger mt-2" *ngIf="cryptoTransactionForm.controls['incomePortfolio'].errors?.['incorrect']">
-                    Debe seleccionarse una cartera.
+                <div class="text-danger mt-2" *ngIf="cryptoTransactionForm.controls['incomeFund'].errors?.['incorrect']">
+                    Debe seleccionarse un fondo.
                 </div>
             </div>
         </div>

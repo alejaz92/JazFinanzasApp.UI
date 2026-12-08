@@ -19,11 +19,13 @@ interface CardWithDueStatus extends Card {
   dueStatus: CardDueStatus;
 }
 
+import { FundCoverPanelComponent } from '../../funds/fund-cover/fund-cover-panel.component';
+
 @Component({
     selector: 'app-card-transactions-list',
     templateUrl: './card-transactions-list.component.html',
     styleUrls: ['./card-transactions-list.component.css'],
-    imports: [LoadingComponent, NgIf, RouterLink, NgFor, NgClass, NgSwitch, NgSwitchCase, DatePipe, CurrencyFiatFormatPipe, ReactiveFormsModule, SubmitButtonComponent]
+    imports: [LoadingComponent, NgIf, RouterLink, NgFor, NgClass, NgSwitch, NgSwitchCase, DatePipe, CurrencyFiatFormatPipe, ReactiveFormsModule, SubmitButtonComponent, FundCoverPanelComponent]
 })
 export class CardTransactionsListComponent implements OnInit {
   isLoading: boolean = true;
@@ -41,6 +43,7 @@ export class CardTransactionsListComponent implements OnInit {
   // Pasar a una cuenta una compra que en realidad no se pagó con la tarjeta.
   moveForm!: FormGroup;
   purchaseToMove: CardTransactionPending | null = null;
+  purchaseToCover: CardTransactionPending | null = null;
   moveError: string = '';
   isMoving: boolean = false;
 

@@ -1,0 +1,153 @@
+<app-loading [isLoading]="isLoading"></app-loading>
+
+<div class="container mb-4" *ngIf="!isLoading">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h1 class="mb-0">Reparto entre fondos</h1>
+        <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
+    </div>
+
+    <ng-container *ngIf="!loadFailed">
+        <!-- Ingresos extraordinarios -->
+        <section *ngIf="incomes.length" class="mb-4">
+            <h2 class="h5">Ingresos que no son de todos los meses</h2>
+            <div class="border rounded p-3 mb-2" *ngFor="let income of incomes">
+                <div class="d-flex justify-content-between gap-2">
+                    <div>
+                        <strong>{{ income.detail || income.className }}</strong>
+                        <div class="small text-muted">{{ income.date | date: 'dd/MM/yyyy' }} · {{ income.reason }}</div>
+                    </div>
+                    <strong class="text-nowrap">USD {{ income.amountUsd | currencyFiatFormat }}</strong>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-2" *ngIf="openIncomeId !== income.id">
+                    <ng-container *ngIf="income.status === 'PENDING'; else accepted">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="isSaving" (click)="reject(income)">No, es común</button>
+                        <button type="button" class="btn btn-primary btn-sm" [disabled]="isSaving" (click)="openExtraordinary(income)">Sí, es extraordinario</button>
+                    </ng-container>
+                    <ng-template #accepted>
+                        <button type="button" class="btn btn-primary btn-sm" [disabled]="isSaving" (click)="openExtraordinary(income)">Repartirlo</button>
+                    </ng-template>
+                </div>
+
+                <app-fund-split class="d-block mt-3" *ngIf="openIncomeId === income.id && openAllocation" [allocation]="openAllocation" [funds]="funds"
+                    [saving]="isSaving" skipLabel="Dejar todo en el día a día" (confirm)="confirmExtraordinary(income.id, $event)"
+                    (skip)="skipExtraordinary(income.id)"></app-fund-split>
+            </div>
+        </section>
+
+        <!-- Reparto del mes -->
+        <div class="alert alert-info" *ngIf="!current">
+            No hay fondos entre los que repartir. <a [routerLink]="['/management/fund/add']">Creá uno</a>.
+        </div>
+
+        <section *ngIf="current">
+            <h2 class="h5 text-capitalize">{{ monthLabel(current.month) }}</h2>
+
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>Ingreso esperado</td><td class="text-end">{{ current.incomeOverrideUsd ?? current.expectedIncomeUsd | currencyFiatFormat }}</td></tr>
+                    <tr><td>Ya comprometido (cuotas y fijos)</td><td class="text-end">−{{ current.committedUsd | currencyFiatFormat }}</td></tr>
+                    <tr><td>Gasto variable de un mes normal</td><td class="text-end">−{{ current.expectedVariableUsd | currencyFiatFormat }}</td></tr>
+                    <tr class="table-active"><th>Margen (USD)</th><th class="text-end">{{ current.marginUsd | currencyFiatFormat }}</th></tr>
+                    <tr><th>Sugerido para apartar</th><th class="text-end">{{ current.targetUsd | currencyFiatFormat }}</th></tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-warning" *ngIf="current.gapUsd > 0">
+                Al margen le faltan USD {{ current.gapUsd | currencyFiatFormat }} para apartar eso.
+                <ng-container *ngIf="current.gapCategories.length">
+                    El mes pasado gastaste más de lo habitual en:
+                    <div *ngFor="let category of current.gapCategories">{{ category.name }}: USD {{ category.aboveUsd | currencyFiatFormat }} de más</div>
+                </ng-container>
+            </div>
+
+            <ng-container *ngIf="current.status === 'SUGGESTED'; else decided">
+                <div class="input-group mb-3">
+                    <span class="input-group-text">Este mes cobro (USD)</span>
+                    <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control" aria-label="Ingreso de este mes"
+                        [placeholder]="current.expectedIncomeUsd" [(ngModel)]="incomeOverride">
+                    <button type="button" class="btn btn-outline-primary" [disabled]="isSaving" (click)="recalculate()">Recalcular</button>
+                </div>
+
+                <app-fund-split [allocation]="current" [funds]="funds" [saving]="isSaving" skipLabel="Saltear el mes" (confirm)="confirm($event)"
+                    (skip)="skip()"></app-fund-split>
+            </ng-container>
+
+            <ng-template #decided>
+                <p class="mb-2">
+                    <span class="badge" [class.bg-success]="current.status === 'CONFIRMED'" [class.bg-secondary]="current.status === 'SKIPPED'">
+                        {{ statusLabels[current.status] }}
+                    </span>
+                </p>
+                <table class="table table-sm table-bordered" *ngIf="current.status === 'CONFIRMED'">
+                    <thead><tr><th>Fondo</th><th class="text-end">Sugerido</th><th class="text-end">Apartado</th></tr></thead>
+                    <tbody>
+                        <tr *ngFor="let line of current.lines">
+                            <td>{{ line.fundName }}</td>
+                            <td class="text-end">{{ line.suggestedUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ line.confirmedUsd ?? 0 | currencyFiatFormat }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="small text-muted">Para cambiarlo, pasá la plata con un <a [routerLink]="['/fundTransfer/add']">movimiento entre fondos</a>.</p>
+            </ng-template>
+        </section>
+
+        <!-- Historia -->
+        <section class="mt-4" *ngIf="history && history.funds.length">
+            <h2 class="h5">A este ritmo (USD)</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr><th>Fondo</th><th class="text-end">Tiene</th><th class="text-end">Por mes</th><th class="text-end">En un año</th><th class="text-end">Tope</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let fund of history.funds">
+                            <td>{{ fund.fundName }}</td>
+                            <td class="text-end">{{ fund.valueUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ fund.monthlyUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ fund.yearlyUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">
+                                <ng-container *ngIf="fund.capUsd != null; else noCap">
+                                    {{ fund.capUsd | currencyFiatFormat }}
+                                    <div class="small text-muted" *ngIf="fund.monthsToCap">en {{ fund.monthsToCap }} meses</div>
+                                    <div class="small text-success" *ngIf="fund.valueUsd >= fund.capUsd">completo</div>
+                                </ng-container>
+                                <ng-template #noCap>—</ng-template>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mt-4" *ngIf="history && history.months.length">
+            <h2 class="h5">Sugerido contra cumplido (USD)</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr><th>Mes</th><th class="text-end">Sugerido</th><th class="text-end">Apartado</th><th class="text-end">Resultado del mes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let month of history.months">
+                            <td>
+                                <span class="text-capitalize">{{ monthLabel(month.month) }}</span>
+                                <div class="small text-muted">
+                                    {{ month.kind === 'EXTRAORDINARY' ? 'Extraordinario · ' : '' }}{{ statusLabels[month.status] }}
+                                </div>
+                            </td>
+                            <td class="text-end">{{ month.suggestedUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">
+                                {{ month.confirmedUsd | currencyFiatFormat }}
+                                <div class="small text-muted" *ngIf="month.fromExistingCashUsd">
+                                    {{ month.fromExistingCashUsd | currencyFiatFormat }} salieron de lo que ya había
+                                </div>
+                            </td>
+                            <td class="text-end">{{ month.monthResultUsd != null ? (month.monthResultUsd | currencyFiatFormat) : '—' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </ng-container>
+</div>

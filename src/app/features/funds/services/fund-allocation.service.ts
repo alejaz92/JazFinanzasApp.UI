@@ -1,0 +1,56 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment.development';
+import { ExtraordinaryIncome, FundAllocation, FundAllocationAmount, FundAllocationHistory } from '../models/fund-allocation.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FundAllocationService {
+  private readonly url = `${environment.apiBaseURL}/api/FundAllocation`;
+
+  constructor(private http: HttpClient) { }
+
+  // El primer pedido del mes calcula el reparto; null si no hay fondos entre los que repartir.
+  getCurrent(): Observable<FundAllocation | null> {
+    return this.http.get<FundAllocation | null>(`${this.url}/current`);
+  }
+
+  recalculate(incomeOverrideUsd: number | null): Observable<FundAllocation> {
+    return this.http.post<FundAllocation>(`${this.url}/current/recalculate`, { incomeOverrideUsd });
+  }
+
+  confirm(lines: FundAllocationAmount[]): Observable<FundAllocation> {
+    return this.http.post<FundAllocation>(`${this.url}/current/confirm`, { lines });
+  }
+
+  skip(): Observable<void> {
+    return this.http.post<void>(`${this.url}/current/skip`, {});
+  }
+
+  getExtraordinary(): Observable<ExtraordinaryIncome[]> {
+    return this.http.get<ExtraordinaryIncome[]>(`${this.url}/extraordinary`);
+  }
+
+  // Repetirlo sobre uno ya aceptado devuelve su reparto.
+  acceptExtraordinary(id: number): Observable<FundAllocation> {
+    return this.http.post<FundAllocation>(`${this.url}/extraordinary/${id}/accept`, {});
+  }
+
+  rejectExtraordinary(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/extraordinary/${id}/reject`, {});
+  }
+
+  confirmExtraordinary(id: number, lines: FundAllocationAmount[]): Observable<FundAllocation> {
+    return this.http.post<FundAllocation>(`${this.url}/extraordinary/${id}/confirm`, { lines });
+  }
+
+  skipExtraordinary(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/extraordinary/${id}/skip`, {});
+  }
+
+  getHistory(): Observable<FundAllocationHistory> {
+    return this.http.get<FundAllocationHistory>(`${this.url}/history`);
+  }
+}

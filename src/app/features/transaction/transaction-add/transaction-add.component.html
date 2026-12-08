@@ -6,6 +6,12 @@
         <app-back-button [defaultUrl]="['/transactions']"></app-back-button>
     </div>
 
+    <div class="alert alert-warning" *ngIf="uncovered">
+        <p class="mb-2"><strong>El gasto se guardó, pero sin fondo.</strong></p>
+        <app-fund-cover-panel targetKind="TRANSACTION" [targetId]="uncovered.id" [initialSelection]="uncovered.selection"
+            [initialError]="uncovered.error"></app-fund-cover-panel>
+    </div>
+
     <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()">
         <div class="row mb-3">
             <div class="col">
@@ -99,6 +105,7 @@
                     </select>
                 </div>
             </div>
+            <app-fund-cover-fields class="d-block mb-3" [selection]="cover" [estimateUsd]="coverEstimateUsd"></app-fund-cover-fields>
         </ng-container>
 
         <div class="row mb-3">

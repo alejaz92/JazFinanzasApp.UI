@@ -1,0 +1,24 @@
+<form (ngSubmit)="onConfirm()">
+    <div class="row g-2 align-items-center mb-2" *ngFor="let row of rows">
+        <div class="col-7">
+            <label [for]="'split' + allocation.id + '-' + row.fundId">{{ row.name }}</label>
+            <div class="small text-muted">Sugerido: USD {{ row.suggested | currencyFiatFormat }}</div>
+        </div>
+        <div class="col-5">
+            <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control text-end" [id]="'split' + allocation.id + '-' + row.fundId"
+                [name]="'split' + row.fundId" [(ngModel)]="row.amount" (ngModelChange)="refresh()">
+        </div>
+    </div>
+
+    <p class="mb-1">Apartás <strong>USD {{ total | currencyFiatFormat }}</strong>.</p>
+    <p class="mb-1" *ngIf="allocation.kind === 'EXTRAORDINARY'">
+        Queda en el día a día: <strong>USD {{ allocation.targetUsd - total | currencyFiatFormat }}</strong>.
+    </p>
+    <p class="small text-muted mb-1">Efectivo del día a día sin apartar: USD {{ allocation.freeCashUsd | currencyFiatFormat }}. No se mueve plata entre cuentas.</p>
+    <div class="alert alert-warning py-2" *ngIf="problem">{{ problem }}</div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="skip.emit()">{{ skipLabel }}</button>
+        <app-submit-button [loading]="saving" [disabled]="!!problem" label="Confirmar" loadingLabel="Apartando..." btnClass="btn btn-primary"></app-submit-button>
+    </div>
+</form>
