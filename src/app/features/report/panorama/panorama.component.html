@@ -170,6 +170,9 @@
         </div>
     </div>
 
+    <app-covered-toggle *ngIf="monthState === 'ready' && month?.coveredByFunds" [amount]="month!.coveredByFunds! | currencyFiatFormat"
+        [excluded]="excludeCovered" (toggled)="setExcludeCovered($event)"></app-covered-toggle>
+
     <!-- Termómetro del mes (llega con el bloque del mes) -->
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2">
@@ -204,6 +207,9 @@
                             <span>Llevo gastado: <strong class="text-body">{{ thermometer.monthToDateAmount | currencyFiatFormat }}</strong> (día {{ thermometer.daysElapsed }} de {{ thermometer.daysInMonth }})</span>
                             <span>Mismo día mes pasado: <strong class="text-body">{{ thermometer.previousMonthSameDayAmount | currencyFiatFormat }}</strong></span>
                             <span>Proyección de cierre: <strong class="text-body">{{ thermometer.projectedMonthEndAmount | currencyFiatFormat }}</strong></span>
+                        </div>
+                        <div class="small text-body-secondary mt-1" *ngIf="thermometer.coveredByFunds">
+                            De lo gastado hasta hoy, los fondos cubren {{ thermometer.coveredByFunds | currencyFiatFormat }}{{ excludeCovered ? ' (ya descontado)' : '' }}.
                         </div>
                     </ng-container>
                 </ng-container>

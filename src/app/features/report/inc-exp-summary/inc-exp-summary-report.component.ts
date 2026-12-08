@@ -12,10 +12,13 @@ import { ChartThemeService } from '../../../shared/services/chart-theme.service'
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
 import { InfoButtonComponent } from '../../../shared/components/info-button/info-button.component';
 
+import { CoveredToggleComponent } from '../../funds/covered-toggle/covered-toggle.component';
+import { readExcludeCovered, saveExcludeCovered } from '../../funds/covered-toggle/covered.util';
+
 @Component({
     selector: 'app-inc-exp-summary-report',
     standalone: true,
-    imports: [SpendingMeasureNoticeComponent, LoadingComponent, NgIf, NgFor, CurrencyFiatFormatPipe, ChartComponent, InfoButtonComponent],
+    imports: [SpendingMeasureNoticeComponent, LoadingComponent, NgIf, NgFor, CurrencyFiatFormatPipe, ChartComponent, InfoButtonComponent, CoveredToggleComponent],
     templateUrl: './inc-exp-summary-report.component.html',
     styleUrl: './inc-exp-summary-report.component.css'
 })
@@ -29,6 +32,7 @@ export class IncExpSummaryReportComponent {
     dataRequested = false;
     currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     waterfall: IncExpWaterfall | null = null;
+    excludeCovered = readExcludeCovered();
 
     // "Cómo se llega al gasto con tarjeta" (Fase 10, decisión E1): un bloque plegable que pide su detalle recién cuando se abre, y solo con la medida de compra.
     // Está siempre en la página (oculto, no desmontado) para que su tabla entre en la exportación a Excel del reporte.
@@ -59,13 +63,19 @@ export class IncExpSummaryReportComponent {
         this.isLoading = true;
         this.dataRequested = true;
         const monthParam = this.toMonthParam(this.currentMonth);
-        this.incomeExpenseService.getWaterfall(assetId, monthParam, measure).subscribe(data => {
+        this.incomeExpenseService.getWaterfall(assetId, monthParam, measure, this.excludeCovered).subscribe(data => {
             this.waterfall = data;
             this.isLoading = false;
             setTimeout(() => this.renderWaterfall(), 0);
         });
         // Si el bloque está abierto, sigue al mes que se está mirando (solo se vuelve a pedir si cambió el mes).
         this.ensureReconciliation();
+    }
+
+    setExcludeCovered(value: boolean): void {
+        this.excludeCovered = value;
+        saveExcludeCovered(value);
+        this.reload();
     }
 
     // Con la medida de cuentas no hay conciliación que mostrar: lo que se explica es el gasto por compra.

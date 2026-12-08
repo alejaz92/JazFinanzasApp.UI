@@ -12,6 +12,7 @@ export interface DashboardThermometer {
     projectedMonthEndAmount: number;
     daysElapsed: number;
     daysInMonth: number;
+    coveredByFunds?: number;
 }
 
 // Corrección 2026-09-08: se sacó 'PendingReimbursement' — un reintegro ya acreditado (lo único que
@@ -80,6 +81,8 @@ export interface DashboardMonth {
     monthExpense: number;
     monthExpenseAverage: number;
     thermometer: DashboardThermometer;
+    // Lo que pagaron los fondos; con "descontarlo" ya viene restado del resultado y del gasto.
+    coveredByFunds?: number;
 }
 
 export interface DashboardCommitments {

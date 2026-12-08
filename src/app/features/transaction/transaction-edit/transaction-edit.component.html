@@ -84,6 +84,12 @@
             </div>
         </form>
 
+        <ng-container *ngIf="canBeCovered">
+            <hr>
+            <h5>Pagar con un fondo</h5>
+            <app-fund-cover-panel class="d-block mb-3" targetKind="TRANSACTION" [targetId]="numericId"></app-fund-cover-panel>
+        </ng-container>
+
         <!-- Sección Gasto Compartido (solo para egresos) -->
         <ng-container *ngIf="transaction.movementType === 'Egreso' && sharedExpenseLoaded">
             <hr>

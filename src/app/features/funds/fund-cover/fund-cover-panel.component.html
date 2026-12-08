@@ -1,0 +1,26 @@
+<div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+<ng-container *ngIf="loaded">
+    <ng-container *ngIf="coverage && !editing">
+        <p class="mb-2">
+            Lo paga <strong>{{ coverage.fundName }}</strong><span *ngIf="coverage.amountUsd != null">, hasta USD {{ coverage.amountUsd | currencyFiatFormat }}</span>.
+            <span class="d-block small text-muted">
+                Usado: USD {{ coverage.consumedUsd | currencyFiatFormat }}
+                <span *ngIf="coverage.committedUsd > 0"> · comprometido en lo que falta: USD {{ coverage.committedUsd | currencyFiatFormat }}</span>
+            </span>
+        </p>
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" [disabled]="saving" (click)="edit()">Cambiar</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="saving" (click)="remove()">Quitar</button>
+    </ng-container>
+
+    <ng-container *ngIf="editing">
+        <app-fund-cover-fields [selection]="selection" label="Lo paga el fondo…"></app-fund-cover-fields>
+        <div class="d-flex flex-wrap gap-2 mt-2" *ngIf="selection.fundId != null">
+            <app-submit-button type="button" [loading]="saving" label="Pagar con el fondo" loadingLabel="Guardando..."
+                btnClass="btn btn-sm btn-primary" (click)="save()"></app-submit-button>
+            <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="error && fallbackUsd > 0" [disabled]="saving" (click)="save(fallbackUsd)">
+                Cubrir lo disponible (USD {{ fallbackUsd | currencyFiatFormat }})
+            </button>
+        </div>
+    </ng-container>
+</ng-container>

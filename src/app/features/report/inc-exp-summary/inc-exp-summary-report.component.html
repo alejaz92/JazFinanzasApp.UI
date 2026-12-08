@@ -51,6 +51,9 @@
         </div>
     </div>
 
+    <app-covered-toggle *ngIf="waterfall.coveredByFunds" [amount]="waterfall.coveredByFunds | currencyFiatFormat" [excluded]="excludeCovered"
+        (toggled)="setExcludeCovered($event)"></app-covered-toggle>
+
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2">
         Cómo cerró el mes

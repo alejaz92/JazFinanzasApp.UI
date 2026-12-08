@@ -119,6 +119,13 @@
                         </a>
                         <button *ngIf="!cardTransaction.recurringExpenseId"
                                 type="button"
+                                class="btn-icon bg-primary me-1"
+                                title="Pagar con un fondo"
+                                (click)="purchaseToCover = cardTransaction">
+                            <i class="bi-piggy-bank"></i>
+                        </button>
+                        <button *ngIf="!cardTransaction.recurringExpenseId"
+                                type="button"
                                 class="btn-icon bg-secondary"
                                 title="Pasar a una cuenta (si en realidad no se pagó con la tarjeta)"
                                 (click)="openMoveModal(cardTransaction)">
@@ -138,6 +145,23 @@
         </div>
     </ng-template>
 </div>
+<!-- Modal: con qué fondo se paga la compra -->
+<div class="modal-backdrop-custom" *ngIf="purchaseToCover">
+    <div class="modal-dialog-custom">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pagar con un fondo</h5>
+                <button type="button" class="btn-close" aria-label="Cerrar" (click)="purchaseToCover = null"></button>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>{{ purchaseToCover!.detail }}</strong> — {{ purchaseToCover!.totalAmount | currencyFiatFormat }}</p>
+                <p class="text-muted small">El fondo baja cuota por cuota; lo que falta queda comprometido.</p>
+                <app-fund-cover-panel targetKind="CARD_PURCHASE" [targetId]="purchaseToCover!.id"></app-fund-cover-panel>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal: pasar a una cuenta una compra que no se pagó con la tarjeta -->
 <div class="modal-backdrop-custom" *ngIf="purchaseToMove">
     <div class="modal-dialog-custom">

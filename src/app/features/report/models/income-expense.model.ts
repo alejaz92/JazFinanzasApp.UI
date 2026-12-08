@@ -16,6 +16,8 @@ export interface IncExpWaterfall {
      * tarjeta de este mes falta. Con la medida de compra va en falso.
      */
     cardStatementMissing: boolean;
+    // Lo que pagaron los fondos, solo con la medida de compra; con "descontarlo" ya viene restado.
+    coveredByFunds?: number;
 }
 
 /** Una moneda de la conciliación: statementAmount - othersShare - discounts - notCounted - rounding = spending. */

@@ -165,6 +165,9 @@
             </div>
         </div>
 
+        <app-covered-toggle *ngIf="monthState === 'ready' && month?.coveredByFunds" [amount]="fmt(month!.coveredByFunds!)"
+            [excluded]="excludeCovered" (toggled)="setExcludeCovered($event)"></app-covered-toggle>
+
         <!-- Asistente: devolución más reciente (plan-devoluciones-llm, Fase 12). Solo aparece si está habilitado. -->
         <app-assistant-card [hideAmounts]="amountsHidden"></app-assistant-card>
 
