@@ -50,6 +50,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
+    path: 'management/fund/organize',
+    loadComponent: () => import('./features/funds/fund-organize/fund-organize.component').then(m => m.FundOrganizeComponent),
+    canActivate: [AuthGuard]
+  },
+  {
     path: 'management/fund/:id',
     loadComponent: () => import('./features/funds/fund-edit/fund-edit.component').then(m => m.FundEditComponent),
     canActivate: [AuthGuard]

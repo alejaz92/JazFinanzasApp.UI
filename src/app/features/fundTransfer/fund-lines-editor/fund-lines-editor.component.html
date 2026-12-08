@@ -1,0 +1,68 @@
+<h2 class="h5 mt-3">Inversiones</h2>
+
+<div class="border rounded p-2 mb-2" *ngFor="let line of investments; let i = index">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+            <strong>{{ holdingOf(line)?.symbol }}</strong> · {{ holdingOf(line)?.accountName }}
+            <div class="small text-muted">
+                Sale de {{ fundName(line.fromFundId) }}, que tiene {{ holdingOf(line)?.quantity ?? 0 | currencyInvestmentFormat }}
+            </div>
+        </div>
+        <div class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-link" title="Dividir en dos fondos" (click)="split(i)"><i class="bi-plus-slash-minus"></i></button>
+            <button type="button" class="btn btn-sm btn-link text-danger" title="Quitar" (click)="removeInvestment(i)"><i class="bi-x-lg"></i></button>
+        </div>
+    </div>
+    <div class="row g-2">
+        <div class="col-6">
+            <label class="form-label small mb-0" [for]="'quantity' + i">Cantidad</label>
+            <input type="number" min="0" step="any" inputmode="decimal" class="form-control" [id]="'quantity' + i" [name]="'quantity' + i"
+                [(ngModel)]="line.quantity" (ngModelChange)="changed.emit()">
+        </div>
+        <div class="col-6">
+            <label class="form-label small mb-0" [for]="'to' + i">Va a</label>
+            <select class="form-select" [id]="'to' + i" [name]="'to' + i" [(ngModel)]="line.toFundId" (ngModelChange)="changed.emit()">
+                <option [ngValue]="null" disabled>Seleccione</option>
+                <option *ngFor="let fund of funds" [ngValue]="fund.id" [disabled]="fund.id === line.fromFundId">{{ fund.name }}</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<select #addSelect class="form-select" aria-label="Agregar una inversión" (change)="addInvestment(addSelect.value); addSelect.value = ''">
+    <option value="">+ Agregar una inversión</option>
+    <option *ngFor="let option of options" [value]="option.key">{{ option.label }}</option>
+</select>
+
+<h2 class="h5 mt-4">Efectivo apartado (USD)</h2>
+
+<div class="border rounded p-2 mb-2" *ngFor="let line of cash; let i = index">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-4">
+            <label class="form-label small mb-0" [for]="'cashFrom' + i">Sale de</label>
+            <select class="form-select" [id]="'cashFrom' + i" [name]="'cashFrom' + i" [(ngModel)]="line.fromFundId" (ngModelChange)="changed.emit()">
+                <option *ngFor="let fund of funds" [ngValue]="fund.id">{{ fund.name }}</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4">
+            <label class="form-label small mb-0" [for]="'cashTo' + i">Va a</label>
+            <select class="form-select" [id]="'cashTo' + i" [name]="'cashTo' + i" [(ngModel)]="line.toFundId" (ngModelChange)="changed.emit()">
+                <option [ngValue]="null" disabled>Seleccione</option>
+                <option *ngFor="let fund of funds" [ngValue]="fund.id" [disabled]="fund.id === line.fromFundId">{{ fund.name }}</option>
+            </select>
+        </div>
+        <div class="col-10 col-md-3">
+            <label class="form-label small mb-0" [for]="'amount' + i">Monto</label>
+            <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control" [id]="'amount' + i" [name]="'amount' + i"
+                [(ngModel)]="line.amountUsd" (ngModelChange)="changed.emit()">
+        </div>
+        <div class="col-2 col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-link text-danger" title="Quitar" (click)="removeCash(i)"><i class="bi-x-lg"></i></button>
+        </div>
+    </div>
+    <div class="small text-muted" *ngIf="availableOf(line.fromFundId) !== null">
+        {{ fundName(line.fromFundId) }} tiene disponibles USD {{ availableOf(line.fromFundId)! | currencyFiatFormat }}
+    </div>
+</div>
+
+<button type="button" class="btn btn-sm btn-outline-secondary" (click)="addCash()">+ Agregar efectivo</button>

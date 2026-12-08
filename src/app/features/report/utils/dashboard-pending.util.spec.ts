@@ -33,6 +33,11 @@ describe('dashboard-pending.util', () => {
         expect(pendingIcon('RecurringExpenseMissing')).toBe('bi-calendar-x');
     });
 
+    it('el apartado sin respaldo lleva a mover entre fondos', () => {
+        expect(pendingRoute(item('FundReservesUnbacked'))).toEqual(['/fundTransfer/add']);
+        expect(pendingAction('FundReservesUnbacked')).toBe('Mover entre fondos');
+    });
+
     // plan-gastos-recurrentes.md, Fase 18
     it('la suba de un fijo y el cobro sin resolver llevan a su ficha', () => {
         expect(pendingRoute({ ...item('RecurringPriceRise'), linkId: 3 })).toEqual(['/recurring-expenses', '3']);

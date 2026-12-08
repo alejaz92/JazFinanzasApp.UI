@@ -4,25 +4,12 @@
         <h1 class="mb-0">Editar Fondo</h1>
         <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
     </div>
-    <ng-container *ngIf="fund;else notFound">
-
-        <form #form="ngForm" (ngSubmit)="onFormSubmit()">
-            <div class="mt-2">
-                <div class="mt-3">
-                    <label class="form-label" for="fundName">Nombre</label>
-                    <input type="text" class="form-control" id="fundName" [(ngModel)]="fund.name"
-                    name="accountName">
-                </div>
-                <div class="text-end mt-3">
-                    <app-submit-button [loading]="isSubmitting" label="Guardar" loadingLabel="Guardando..." btnClass="btn btn-primary m-1"></app-submit-button>
-                </div>
-            </div>
-        </form>
-    </ng-container>
+    <app-fund-form *ngIf="fund && model; else notFound" [model]="model" [isDefault]="fund.isDefault" [capUsd]="fund.capUsd"
+        [submitting]="isSubmitting" (save)="onFormSubmit()"></app-fund-form>
 
     <ng-template #notFound>
         <div class="alert alert-warning" role="alert">
             El fondo no ha sido encontrado.
-          </div>
+        </div>
     </ng-template>
 </div>

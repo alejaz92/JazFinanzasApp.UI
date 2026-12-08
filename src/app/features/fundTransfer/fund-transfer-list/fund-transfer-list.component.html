@@ -6,39 +6,41 @@
         <h1 class="mb-0">Movimientos entre fondos</h1>
         <a class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center"
            [routerLink]="['/fundTransfer/add']"
-           title="Nuevo Intercambio"
+           title="Nuevo movimiento"
            style="width: 44px; height: 44px; font-size: 1.2rem;">
             <i class="bi-plus-lg text-white"></i>
         </a>
     </div>
 
-    <ng-container *ngIf="totalFundTransfers > 0; else emptyFundEx">
-    <!-- tabla de movimientos-->
+    <ng-container *ngIf="totalCount > 0; else empty">
     <div class="table-responsive">
         <table class="table table-striped table-bordered">
             <thead>
                 <tr>
                     <th>Fecha</th>
-                    <th>Activo</th>
-                    <th>Cuenta</th>
-                    <th class="text-center table-danger">Fondo Egreso</th>
-                    <th class="text-center table-success">Fondo Ingreso</th>
-                    <th class="text-end">Monto</th>
+                    <th>Qué se movió</th>
                     <th class="text-nowrap" style="width: 80px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let transaction of fundTransfers | paginate: { itemsPerPage: 20, currentPage: page, totalItems: totalFundTransfers}">
-                    <td>{{ transaction.date | date: 'dd/MM/yyyy' }}</td>
-                    <td>{{ transaction.expenseAsset ?? ''}}</td>
-                    <td>{{ transaction.expenseAccount ?? '' }}</td>
-                    <td class="text-center table-danger">{{ transaction.expenseFund ?? '' }}</td>
-                    <td class="text-center table-success">{{ transaction.incomeFund ?? '' }}</td>
-                    <td class="text-end">
-                        {{ transaction.incomeAmount != null ? (transaction.incomeAmount | currencyInvestmentFormat) : ''   }}
+                <tr *ngFor="let transfer of transfers | paginate: { itemsPerPage: 20, currentPage: page, totalItems: totalCount }">
+                    <td class="text-nowrap">{{ transfer.date | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                        <span class="badge bg-secondary" *ngIf="transfer.kind === 'REORGANIZATION'">Orden de fondos</span>
+                        <div class="small text-muted" *ngIf="transfer.note">{{ transfer.note }}</div>
+                        <div *ngFor="let line of transfer.investments">
+                            {{ line.quantity | currencyInvestmentFormat }} {{ line.symbol }} ({{ line.accountName }}):
+                            {{ line.fromFundName }} <i class="bi-arrow-right"></i> {{ line.toFundName }}
+                        </div>
+                        <div *ngFor="let line of transfer.cash">
+                            Efectivo de {{ line.fundName }}:
+                            <span [class.text-success]="line.amountUsd > 0" [class.text-danger]="line.amountUsd < 0">
+                                {{ line.amountUsd > 0 ? '+' : '' }}USD {{ line.amountUsd | currencyFiatFormat }}
+                            </span>
+                        </div>
                     </td>
                     <td class="text-center">
-                        <button title="Eliminar" class="btn-icon bg-danger" (click)="onDeleteExchange(transaction)">
+                        <button title="Eliminar" class="btn-icon bg-danger" (click)="onDelete(transfer.id)">
                             <i class="bi-trash"></i>
                         </button>
                     </td>
@@ -47,7 +49,6 @@
         </table>
     </div>
 
-    <!-- Paginacion-->
     <div class="d-flex justify-content-center">
         <pagination-controls
         (pageChange)="onPageChange($event)"
@@ -58,7 +59,7 @@
     </div>
     </ng-container>
 
-    <ng-template #emptyFundEx>
+    <ng-template #empty>
         <div class="text-center py-5 text-muted">
             <i class="bi bi-inbox fs-1 d-block mb-3"></i>
             <p class="mb-0">No hay movimientos entre fondos registrados.</p>
@@ -67,8 +68,8 @@
 </div>
 
 <app-confirm-modal #deleteModal
-    title="Eliminar Intercambio"
-    message="¿Estás seguro de eliminar el movimiento?"
+    title="Eliminar movimiento"
+    message="Se deshace el movimiento entero. ¿Estás seguro?"
     confirmLabel="Eliminar"
     (confirmed)="onDeleteConfirmed()">
 </app-confirm-modal>

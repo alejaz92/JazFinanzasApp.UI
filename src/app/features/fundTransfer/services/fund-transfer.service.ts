@@ -1,30 +1,38 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment.development';
-
 import { Observable } from 'rxjs';
-import { CurrencyExchange } from '../../CurrencyExchange/models/CurrencyExchange.model';
-import { FundTransferAdd } from '../models/FundTransferAdd.model';
-
-
+import { environment } from 'src/environments/environment.development';
+import { FundReorganization, FundReorganizationPreview, FundTransfer, FundTransferAdd } from '../models/fund-transfer.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FundTransferService {
+  private readonly url = `${environment.apiBaseURL}/api/FundTransfer`;
 
   constructor(private http: HttpClient) { }
 
-  getFundTransfers(page: number, itemsPerPage: number) {
-    return this.http.get<{transactionsDTO: CurrencyExchange[], totalCount: number}>(`${environment.apiBaseURL}/api/FundTransfer?page=${page}&pageSize=${itemsPerPage}`);
-  }
-  
-  createCurrencyExchange(fundTransfer: FundTransferAdd): Observable<FundTransferAdd> {
-    return this.http.post<FundTransferAdd>(`${environment.apiBaseURL}/api/FundTransfer`, fundTransfer);
+  getFundTransfers(page: number, pageSize: number): Observable<{ transfers: FundTransfer[]; totalCount: number }> {
+    return this.http.get<{ transfers: FundTransfer[]; totalCount: number }>(`${this.url}?page=${page}&pageSize=${pageSize}`);
   }
 
-  deleteCurrencyExchange(id: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiBaseURL}/api/FundTransfer/${id}`);
+  createFundTransfer(transfer: FundTransferAdd): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(this.url, transfer);
   }
 
+  deleteFundTransfer(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  getReorganization(): Observable<FundReorganization> {
+    return this.http.get<FundReorganization>(`${this.url}/reorganization`);
+  }
+
+  previewReorganization(transfer: FundTransferAdd): Observable<FundReorganizationPreview> {
+    return this.http.post<FundReorganizationPreview>(`${this.url}/reorganization/preview`, transfer);
+  }
+
+  applyReorganization(transfer: FundTransferAdd): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.url}/reorganization`, transfer);
+  }
 }

@@ -1,11 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgIf } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { FundTransferService } from '../services/fund-transfer.service';
-import { AccountService } from '../../account/services/account.service';
-import { AssetService } from '../../asset/services/asset.service';
 import { FundService } from '../../funds/services/fund.service';
-import { NgIf, NgFor } from '@angular/common';
-import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
+import { Fund, FundCash } from '../../funds/models/fund.model';
+import { activeFunds, sortFunds } from '../../funds/utils/fund-profile.util';
+import { FundHolding, FundTransferCashLine, FundTransferInvestmentLine } from '../models/fund-transfer.model';
+import { incompleteLines } from '../utils/fund-transfer.util';
+import { FundLinesEditorComponent } from '../fund-lines-editor/fund-lines-editor.component';
+import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackButtonComponent } from '../../../shared/components/back-button/back-button.component';
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
@@ -14,106 +19,78 @@ import { SubmitButtonComponent } from '../../../shared/components/submit-button/
     selector: 'app-fund-transfer-add',
     templateUrl: './fund-transfer-add.component.html',
     styleUrls: ['./fund-transfer-add.component.css'],
-    imports: [NgIf, FormsModule, ReactiveFormsModule, NgFor, InvestmentInputDirective, BackButtonComponent, SubmitButtonComponent]
+    imports: [NgIf, FormsModule, LoadingComponent, BackButtonComponent, SubmitButtonComponent, FundLinesEditorComponent]
 })
-export class FundTransferAddComponent implements  OnInit {
-  fundTransferForm: any;
-  accounts: any[] = [];
-  assets: any[] = [];
-  assetTypes: any[] = [];
-  funds: any[] = [];
-  formattedAmount: string = '';
-  selectedAssetType: string = '';
+export class FundTransferAddComponent implements OnInit {
+  isLoading = true;
   isSubmitting = false;
+  funds: Fund[] = [];
+  holdings: FundHolding[] = [];
+  fundCash: FundCash[] = [];
+  date = today();
+  note = '';
+  investments: FundTransferInvestmentLine[] = [];
+  cash: FundTransferCashLine[] = [];
 
   constructor(
-    private fb: FormBuilder,
     private fundTransferService: FundTransferService,
-    private accountService: AccountService,
-    private assetService: AssetService,
     private fundService: FundService,
+    private router: Router,
     private toastService: ToastService
   ) { }
-  
+
   ngOnInit(): void {
-    this.fundTransferForm = this.fb.group({
-      date: ['', Validators.required],
-      assetType: ['', Validators.required],
-      account: ['', Validators.required],
-      asset: ['', Validators.required],
-      amount: ['', Validators.required],
-      expenseFund: ['', Validators.required],
-      incomeFund: ['', Validators.required]
-    });
-
-   
-    this.loadAssetTypes();
-    this.loadFunds();
-
-  }
-
-  loadAccounts() {
-
-    this.accountService.getAccountByTypeId(Number(this.selectedAssetType)).subscribe((data: any) => {
-      this.accounts = data;
+    forkJoin({
+      funds: this.fundService.getAllFunds(),
+      reorganization: this.fundTransferService.getReorganization(),
+      fundCash: this.fundService.getFundCash(),
+    }).subscribe({
+      next: ({ funds, reorganization, fundCash }) => {
+        this.funds = sortFunds(activeFunds(funds));
+        this.holdings = reorganization.holdings;
+        this.fundCash = fundCash;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.toastService.error('No se pudieron cargar los fondos');
+      }
     });
   }
 
-  loadAssetTypes() {
-    this.assetService.getAssetTypes().subscribe((data: any) => {
-      
-      this.assetTypes = data;
-    });
-  }
-
-  loadFunds() {
-    this.fundService.getAllFunds().subscribe((data: any) => {
-      this.funds = data;
-    });
-  }
-
-  loadAssets() {
-    const selectedAssetType = this.fundTransferForm.get('assetType').value;
-    this.assetService.getAssignedAssets(Number(this.selectedAssetType)).subscribe((data: any) => {
-      this.assets = data;
-    });
-  }
-
-  onAssetTypeChange(event: any) {
-    //console.log(event.target.value);
-    this.selectedAssetType = event.target.value;
-    this.loadAssets();
-    this.loadAccounts();
-  }
-
-
-  onSubmit() {
+  onSubmit(): void {
     if (this.isSubmitting) return;
 
-    if (this.fundTransferForm.valid) {
-      const fundTransfer = {
-        date: this.fundTransferForm.get('date').value,
-        accountId: this.fundTransferForm.get('account').value,
-        assetId: this.fundTransferForm.get('asset').value,
-        amount: this.fundTransferForm.get('amount').value,
-        expenseFundId: this.fundTransferForm.get('expenseFund').value,
-        incomeFundId: this.fundTransferForm.get('incomeFund').value
-      };
-
-      this.isSubmitting = true;
-      this.fundTransferService.createCurrencyExchange(fundTransfer).subscribe(
-        (response) => {
-          this.isSubmitting = false;
-          this.toastService.success('Intercambio creado exitosamente');
-          this.fundTransferForm.reset();
-        },
-        (error) => {
-          this.isSubmitting = false;
-          this.toastService.error('Error al crear el intercambio');
-        }
-      );
-    } else {
-      this.toastService.error('Por favor, completa todos los campos requeridos.');
+    const problem = !this.date ? 'Falta la fecha.'
+      : this.investments.length + this.cash.length === 0 ? 'Agregá al menos una inversión o un monto.'
+      : incompleteLines(this.investments, this.cash);
+    if (problem) {
+      this.toastService.error(problem);
+      return;
     }
+
+    this.isSubmitting = true;
+    this.fundTransferService.createFundTransfer({
+      date: this.date,
+      note: this.note.trim() || null,
+      investments: this.investments,
+      cash: this.cash,
+    }).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.toastService.success('Movimiento guardado');
+        this.router.navigate(['/fundTransfer']);
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        this.toastService.error(error?.error?.message || 'No se pudo guardar el movimiento');
+      }
+    });
   }
+}
+
+// La fecha de hoy en hora local, como la espera un input de fecha.
+function today(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }

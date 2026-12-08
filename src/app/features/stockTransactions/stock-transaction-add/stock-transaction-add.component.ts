@@ -6,6 +6,7 @@ import { AssetService } from '../../asset/services/asset.service';
 import { AssetTypeService } from '../../assetType/services/asset-type.service';
 import { Fund } from '../../funds/models/fund.model';
 import { FundService } from '../../funds/services/fund.service';
+import { activeFunds } from '../../funds/utils/fund-profile.util';
 import { NgIf, NgFor } from '@angular/common';
 import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
 import { ToastService } from '../../../core/services/toast.service';
@@ -81,8 +82,8 @@ export class StockTransactionAddComponent implements OnInit{
 
   loadFunds() {    
     this.fundService.getAllFunds().subscribe((data: any) => {
-      this.funds = data;
-      this.defaultFund = this.funds.find((fund: Fund) => fund.idDefault);
+      this.funds = activeFunds(data);
+      this.defaultFund = this.funds.find((fund: Fund) => fund.isDefault);
     });
   }
   

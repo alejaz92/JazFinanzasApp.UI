@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Fund } from '../models/fund.model';
+import { Fund, FundCash } from '../models/fund.model';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 import { FundAddRequest } from '../models/fund-add-request.model';
@@ -33,6 +33,11 @@ export class FundService {
     // get default fund
     getDefaultFund(): Observable<Fund> {
       return this.http.get<Fund>(`${environment.apiBaseURL}/api/Fund/default`);
+    }
+
+    // efectivo apartado y disponible de cada fondo
+    getFundCash(): Observable<FundCash[]> {
+      return this.http.get<FundCash[]>(`${environment.apiBaseURL}/api/FundCoverage/funds`);
     }
 
     // valor actual/original de cada fondo del usuario (docs/plans/activos/portfolios-estadisticas.md)

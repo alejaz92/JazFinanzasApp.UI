@@ -1,53 +1,45 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { FundAddRequest } from '../models/fund-add-request.model';
 import { FundService } from '../services/fund.service';
-import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FundFormComponent } from '../fund-form/fund-form.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackButtonComponent } from '../../../shared/components/back-button/back-button.component';
-import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 
 @Component({
     selector: 'app-fund-add',
     templateUrl: './fund-add.component.html',
     styleUrls: ['./fund-add.component.css'],
-    imports: [FormsModule, BackButtonComponent, SubmitButtonComponent]
+    imports: [BackButtonComponent, FundFormComponent]
 })
-export class FundAddComponent implements OnDestroy {
-
-  model: FundAddRequest;
+export class FundAddComponent {
+  model: FundAddRequest = { name: '', purpose: 'OTHER', horizon: 'MEDIUM', capKind: 'NONE', capValue: null };
   isSubmitting = false;
-  private addFundsubscription?: any;
 
   constructor(
     private fundService: FundService,
     private router: Router,
     private toastService: ToastService
-  ) {
-    this.model = {
-      name: ''
-    };
-  }
+  ) { }
 
   onFormSubmit() {
     if (this.isSubmitting) return;
+    if (!this.model.name.trim()) {
+      this.toastService.error('El fondo necesita un nombre.');
+      return;
+    }
     this.isSubmitting = true;
 
-    this.addFundsubscription = this.fundService.addFund(this.model)
-      .subscribe({
-        next: (response) => {
-          this.isSubmitting = false;
-          this.toastService.success('Fondo creado correctamente');
-          this.router.navigate(['/management/fund']);
-        },
-        error: (error) => {
-          this.isSubmitting = false;
-          this.toastService.error('Error al crear el fondo');
-        }
-      })
+    this.fundService.addFund(this.model).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.toastService.success('Fondo creado correctamente');
+        this.router.navigate(['/management/fund']);
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        this.toastService.error(error?.error?.message || 'Error al crear el fondo');
+      }
+    });
   }
-  ngOnDestroy(): void {
-    this.addFundsubscription?.unsubscribe();
-  }
-
 }

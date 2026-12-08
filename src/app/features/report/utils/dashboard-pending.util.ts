@@ -28,6 +28,8 @@ const PENDING_META: Record<DashboardPendingKind, { icon: string; action: string 
     // Fase 18: una suba de un fijo o suscripción, y un cobro que no vino y sigue sin resolver.
     RecurringPriceRise: { icon: 'bi-arrow-up-right-circle', action: 'Ver ficha' },
     RecurringChargePending: { icon: 'bi-question-circle', action: 'Resolver' },
+    // plan-carteras-como-fondos, D3: se resuelve pasando plata apartada de vuelta al día a día.
+    FundReservesUnbacked: { icon: 'bi-piggy-bank', action: 'Mover entre fondos' },
 };
 
 // Ícono/acción por default para un `kind` que el frontend todavía no conoce — evita que la bandeja
@@ -103,6 +105,7 @@ export function pendingRoute(item: DashboardPendingItem): string[] | null {
         case 'RecurringExpenseMissing':
         case 'RecurringPriceRise':
         case 'RecurringChargePending': return ['/recurring-expenses', String(item.linkId)];
+        case 'FundReservesUnbacked': return ['/fundTransfer/add'];
         case 'CategorySpike':
         case 'LargeMovement': return ['/report/inc-exp-by-category'];
         case 'MissingIncome': return ['/report/inc-income'];

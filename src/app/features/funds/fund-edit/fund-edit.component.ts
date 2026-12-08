@@ -1,29 +1,27 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FundAddRequest } from '../models/fund-add-request.model';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FundService } from '../services/fund.service';
-import { Subscription } from 'rxjs';
-import { Fund } from '../models/fund.model';
-import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { NgIf } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { FundService } from '../services/fund.service';
+import { Fund } from '../models/fund.model';
+import { FundAddRequest } from '../models/fund-add-request.model';
+import { FundFormComponent } from '../fund-form/fund-form.component';
+import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackButtonComponent } from '../../../shared/components/back-button/back-button.component';
-import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 
 @Component({
     selector: 'app-fund-edit',
     templateUrl: './fund-edit.component.html',
     styleUrls: ['./fund-edit.component.css'],
-    imports: [LoadingComponent, NgIf, FormsModule, BackButtonComponent, SubmitButtonComponent]
+    imports: [LoadingComponent, NgIf, BackButtonComponent, FundFormComponent]
 })
 export class FundEditComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
   isSubmitting: boolean = false;
-  id: string | null = null;
-  paramsSubscription?: Subscription;
-  editFundSubscription?: Subscription;
   fund?: Fund;
+  model?: FundAddRequest;
+  private paramsSubscription?: Subscription;
 
   constructor(
     private router: Router,
@@ -33,57 +31,44 @@ export class FundEditComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-      this.paramsSubscription = this.route.paramMap.subscribe({
-        next: (params) => {
-          this.id = params.get('id');
-
-          if (this.id) {
-            // Get data from server
-
-            this.fundService.getFundById(Number(this.id)).subscribe({
-              next: (response) => {
-                this.fund = response;
-
-                this.isLoading = false;
-              },
-              error: () => {
-                this.isLoading = false;
-              }
-            });
-          }
+    this.paramsSubscription = this.route.paramMap.subscribe((params) => {
+      this.fundService.getFundById(Number(params.get('id'))).subscribe({
+        next: (fund) => {
+          this.fund = fund;
+          this.model = { name: fund.name, purpose: fund.purpose, horizon: fund.horizon, capKind: fund.capKind, capValue: fund.capValue };
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
         }
       });
+    });
+  }
+
+  onFormSubmit(): void {
+    if (this.isSubmitting || !this.fund || !this.model) return;
+    if (!this.model.name.trim()) {
+      this.toastService.error('El fondo necesita un nombre.');
+      return;
     }
 
+    const request: FundAddRequest = this.fund.isDefault ? { name: this.model.name } : this.model;
 
-    onFormSubmit(): void {
-      if (this.isSubmitting) return;
-
-      const accountUpdateRequest: FundAddRequest = {
-        name: this.fund?.name ?? ''
-      };
-
-      if (this.id) {
-        this.isSubmitting = true;
-        this.editFundSubscription = this.fundService.updateFund(Number(this.id),
-        accountUpdateRequest).subscribe({
-          next: (response) => {
-            this.isSubmitting = false;
-            this.toastService.success('Fondo actualizado correctamente');
-            this.router.navigateByUrl('/management/fund');
-          },
-          error: () => {
-            this.isSubmitting = false;
-            this.toastService.error('Error al actualizar el fondo');
-          }
-        });
+    this.isSubmitting = true;
+    this.fundService.updateFund(this.fund.id, request).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.toastService.success('Fondo actualizado correctamente');
+        this.router.navigateByUrl('/management/fund');
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        this.toastService.error(error?.error?.message || 'Error al actualizar el fondo');
       }
-    }
+    });
+  }
 
-
-    ngOnDestroy(): void {
-      this.paramsSubscription?.unsubscribe();
-      this.editFundSubscription?.unsubscribe();
-    }
-
+  ngOnDestroy(): void {
+    this.paramsSubscription?.unsubscribe();
+  }
 }

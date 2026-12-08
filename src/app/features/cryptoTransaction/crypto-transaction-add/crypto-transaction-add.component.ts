@@ -4,6 +4,7 @@ import { CryptoTransactionService } from '../services/crypto-transaction.service
 import { AccountService } from '../../account/services/account.service';
 import { AssetService } from '../../asset/services/asset.service';
 import { FundService } from '../../funds/services/fund.service';
+import { activeFunds } from '../../funds/utils/fund-profile.util';
 import { Fund } from '../../funds/models/fund.model';
 import { NgIf, NgFor } from '@angular/common';
 import { InvestmentInputDirective } from '../../../shared/directives/investment-input.directive';
@@ -68,7 +69,7 @@ export class CryptoTransactionAddComponent implements OnInit {
 
   loadFunds() {
     this.fundService.getAllFunds().subscribe((data: any) => {
-      this.funds = data;
+      this.funds = activeFunds(data);
       this.defaultFund = this.funds.find((fund: any) => fund.isDefault);
     });
   }

@@ -10,6 +10,7 @@ import { AssetType } from '../../account/models/assetType.model';
 import { CardService } from '../../card/services/card.service';
 import { Card } from '../../card/models/card.model';
 import { FundService } from '../../funds/services/fund.service';
+import { activeFunds } from '../../funds/utils/fund-profile.util';
 import { Fund } from '../../funds/models/fund.model';
 import { TripService } from '../../trips/services/trip.service';
 import { Trip } from '../../trips/models/trip.model';
@@ -309,7 +310,7 @@ export class ReportsShellComponent implements OnInit {
         });
 
         this.fundService.getAllFunds().subscribe(funds => {
-            this.funds.set(funds);
+            this.funds.set(activeFunds(funds));
             this.ensureFundSelected();
         });
 
