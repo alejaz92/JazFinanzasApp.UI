@@ -1,7 +1,7 @@
 // Contrato de api/RecurringExpense (plan-gastos-recurrentes.md, Fases 5 y 6). Los meses y las fechas viajan como "2026-11-01T00:00:00".
 
 export type RecurringSource = 'CARD' | 'ACCOUNT';
-export type RecurringFrequency = 'MONTHLY' | 'BIMONTHLY' | 'NONE';
+export type RecurringFrequency = 'MONTHLY' | 'BIMONTHLY';
 export type RecurringMonthState = 'Paid' | 'Estimated' | 'NoCharge' | 'NotCharged' | 'Unpaid';
 export type RecurringMonthMark = 'DEFERRED' | 'NO_CHARGE' | 'PENDING';
 
