@@ -53,8 +53,7 @@ export function parseAmount(value: unknown): number {
 
 export const FREQUENCY_LABELS: Record<RecurringFrequency, string> = {
   MONTHLY: 'Todos los meses',
-  BIMONTHLY: 'Cada dos meses',
-  NONE: 'Sin frecuencia fija'
+  BIMONTHLY: 'Cada dos meses'
 };
 
 export const STATE_LABELS: Record<RecurringMonthState, string> = {
