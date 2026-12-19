@@ -22,14 +22,13 @@ import { SubmitButtonComponent } from '../../../shared/components/submit-button/
 import { TagPickerComponent } from '../../../shared/components/tag-picker/tag-picker.component';
 import { TagService } from '../../tag/services/tag.service';
 import { forkJoin, of } from 'rxjs';
-import { FundCoverPanelComponent } from '../../funds/fund-cover/fund-cover-panel.component';
 import { switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'app-transaction-edit',
     templateUrl: './transaction-edit.component.html',
     styleUrls: ['./transaction-edit.component.css'],
-    imports: [LoadingComponent, NgIf, FormsModule, NgFor, CurrencyInputDirective, SharedExpenseFormComponent, DecimalPipe, DatePipe, BackButtonComponent, ConfirmModalComponent, SubmitButtonComponent, TagPickerComponent, FundCoverPanelComponent]
+    imports: [LoadingComponent, NgIf, FormsModule, NgFor, CurrencyInputDirective, SharedExpenseFormComponent, DecimalPipe, DatePipe, BackButtonComponent, ConfirmModalComponent, SubmitButtonComponent, TagPickerComponent]
 })
 export class TransactionEditComponent implements OnInit, OnDestroy {
   transactionForm!: FormGroup;
@@ -176,11 +175,6 @@ export class TransactionEditComponent implements OnInit, OnDestroy {
 
   get numericId(): number {
     return Number(this.id);
-  }
-
-  // Una cuota de tarjeta se paga con un fondo desde la compra.
-  get canBeCovered(): boolean {
-    return this.transaction?.movementType === 'Egreso' && !this.transaction.detail?.startsWith('(Tarjeta |');
   }
 
   get transactionAmountForForm(): number {

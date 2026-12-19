@@ -15,14 +15,11 @@ export interface FundSummary {
     // En el día a día, lo que queda después de lo que apartaron los otros.
     cashUsd: number;
     reserveUsd: number;
-    committedUsd: number;
-    availableUsd: number;
     holdings: { assetName: string; symbol: string; accountName: string; group: FundSummaryGroup; quantity: number; valueUsd: number }[];
     composition: { group: FundSummaryGroup; valueUsd: number; pct: number }[];
     deviations: string[];
     referenceNote: string | null;
     receivedThisYearUsd: number;
-    usedThisYearUsd: number;
     // Lo que sacó hacia el día a día este año (plan-carteras-como-fondos-v2, D4).
     withdrawnThisYearUsd: number;
     monthlyPaceUsd: number;

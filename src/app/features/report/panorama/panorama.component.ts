@@ -25,13 +25,11 @@ import { InfoButtonComponent } from '../../../shared/components/info-button/info
 // mes dependen de la moneda elegida arriba (se vuelven a pedir al cambiarla); compromisos y pendientes no, así que se piden una sola vez.
 // El bloque de patrimonio trae también los totales por moneda de referencia (antes `General`) y la serie mensual (antes `Monthly`).
 
-import { CoveredToggleComponent } from '../../funds/covered-toggle/covered-toggle.component';
-import { readExcludeCovered, saveExcludeCovered } from '../../funds/covered-toggle/covered.util';
 
 @Component({
     selector: 'app-panorama',
     standalone: true,
-    imports: [NgIf, NgFor, NgClass, NgTemplateOutlet, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, DatePipe, CurrencyFiatFormatPipe, ContrastTextPipe, ChartComponent, InfoButtonComponent, CoveredToggleComponent],
+    imports: [NgIf, NgFor, NgClass, NgTemplateOutlet, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, DatePipe, CurrencyFiatFormatPipe, ContrastTextPipe, ChartComponent, InfoButtonComponent],
     templateUrl: './panorama.component.html',
     styleUrl: './panorama.component.css'
 })
@@ -48,7 +46,6 @@ export class PanoramaComponent {
 
     netWorth: DashboardNetWorth | null = null;
     month: DashboardMonth | null = null;
-    excludeCovered = readExcludeCovered();
     commitments: DashboardCommitments | null = null;
     pending: DashboardPendingItem[] = [];
 
@@ -99,15 +96,9 @@ export class PanoramaComponent {
         });
     }
 
-    setExcludeCovered(value: boolean): void {
-        this.excludeCovered = value;
-        saveExcludeCovered(value);
-        this.retryMonth();
-    }
-
     private loadMonth(assetId: number): void {
         this.monthState = 'loading';
-        this.dashboardService.getMonth(assetId, this.excludeCovered).subscribe({
+        this.dashboardService.getMonth(assetId).subscribe({
             next: data => {
                 if (!this.isCurrent(assetId)) return;
                 this.month = data;

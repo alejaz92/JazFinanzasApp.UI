@@ -26,16 +26,12 @@ import { TagPickerComponent } from '../../../shared/components/tag-picker/tag-pi
 import { TagService } from 'src/app/features/tag/services/tag.service';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { FundCoverageService } from '../../funds/services/fund-coverage.service';
-import { FundCoverSelection, noCover } from '../../funds/models/fund-coverage.model';
-import { FundCoverFieldsComponent } from '../../funds/fund-cover/fund-cover-fields.component';
-import { FundCoverPanelComponent } from '../../funds/fund-cover/fund-cover-panel.component';
 
 @Component({
     selector: 'app-card-transactions-add',
     templateUrl: './card-transactions-add.component.html',
     styleUrls: ['./card-transactions-add.component.css'],
-    imports: [LoadingComponent, NgIf, FormsModule, ReactiveFormsModule, NgFor, CurrencyInputDirective, BankPromotionFormComponent, SharedExpenseFormComponent, BackButtonComponent, DecimalPipe, SubmitButtonComponent, TagPickerComponent, RouterLink, FundCoverFieldsComponent, FundCoverPanelComponent]
+    imports: [LoadingComponent, NgIf, FormsModule, ReactiveFormsModule, NgFor, CurrencyInputDirective, BankPromotionFormComponent, SharedExpenseFormComponent, BackButtonComponent, DecimalPipe, SubmitButtonComponent, TagPickerComponent, RouterLink]
 })
 export class CardTransactionsAddComponent implements OnInit {
   isLoading: boolean = true;
@@ -54,8 +50,6 @@ export class CardTransactionsAddComponent implements OnInit {
   bankPromotionError: string = '';
   selectedTagIds: number[] = [];
   // Con qué fondo se paga la compra que se está cargando, y la que se guardó pero el fondo no pudo tomar.
-  cover: FundCoverSelection = noCover();
-  uncovered: { id: number; selection: FundCoverSelection; error: string } | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -67,7 +61,6 @@ export class CardTransactionsAddComponent implements OnInit {
     private cardTransactionDiscountService: CardTransactionDiscountService,
     private tripService: TripService,
     private tagService: TagService,
-    private fundCoverageService: FundCoverageService,
     private http: HttpClient,
     private toastService: ToastService
   ) {}
@@ -127,19 +120,6 @@ export class CardTransactionsAddComponent implements OnInit {
   get totalAmountForPersons(): number {
     const promoAmount = this.bankPromotionActive && this.bankPromotionData ? this.bankPromotionData.amount : 0;
     return this.totalAmountForSharedExpense - promoAmount;
-  }
-
-  // Solo se conoce el monto en dólares de una compra en dólares.
-  get coverEstimateUsd(): number | null {
-    const asset = this.assets.find(a => a.id === Number(this.cardTransactionForm?.get('asset')?.value));
-    return asset?.name === 'Dolar Estadounidense' ? this.totalAmountForSharedExpense : null;
-  }
-
-  private coverPurchase(id: number, selection: FundCoverSelection): void {
-    if (selection.fundId == null) return;
-    this.fundCoverageService.save({ fundId: selection.fundId, targetKind: 'CARD_PURCHASE', targetId: id, amountUsd: selection.amountUsd }).subscribe({
-      error: err => this.uncovered = { id, selection, error: err?.error?.message || 'No se pudo pagar con el fondo.' }
-    });
   }
 
   onBankPromotionToggle(): void {
@@ -234,8 +214,6 @@ export class CardTransactionsAddComponent implements OnInit {
     const sharedExpenseNotes = this.sharedExpenseData?.notes ?? '';
     const bankPromotionData = this.bankPromotionData;
 
-    const cover = { ...this.cover };
-    this.uncovered = null;
     this.isSubmitting = true;
     this.cardTransactionService.addCardTransaction(cardTransactionAdd).subscribe({
       next: (response) => {
@@ -268,8 +246,7 @@ export class CardTransactionsAddComponent implements OnInit {
           })));
         }
 
-        // El fondo va después del reparto y la promoción: paga tu parte.
-        (extras.length ? forkJoin(extras) : of([])).subscribe(() => this.coverPurchase(response.id, cover));
+        if (extras.length) forkJoin(extras).subscribe();
 
         // Etiquetas: recurso independiente igual que gasto compartido y promoción bancaria,
         // un error acá no debe bloquear el alta ya confirmada del consumo.
@@ -290,7 +267,6 @@ export class CardTransactionsAddComponent implements OnInit {
         this.sharedExpenseError = '';
         this.bankPromotionError = '';
         this.selectedTagIds = [];
-        this.cover = noCover();
         this.toastService.success('Gasto Tarjeta agregado correctamente');
       },
       error: (err) => {

@@ -10,9 +10,9 @@ import { FundSummary, capProgress } from '../models/fund-summary.model';
 
 const fund = (fundId: number, fundName: string, overrides: Partial<FundSummary> = {}): FundSummary => ({
     fundId, fundName, isDefault: false, purpose: 'RETIREMENT', horizon: 'LONG', priority: 1, totalUsd: 500, investmentsUsd: 300,
-    cashUsd: 200, reserveUsd: 200, committedUsd: 0, availableUsd: 200, holdings: [],
+    cashUsd: 200, reserveUsd: 200, holdings: [],
     composition: [{ group: 'STOCKS', valueUsd: 300, pct: 60 }], deviations: ['60 % en acciones y CEDEARs; referencia, nada.'],
-    referenceNote: null, receivedThisYearUsd: 100, usedThisYearUsd: 0, withdrawnThisYearUsd: 40, monthlyPaceUsd: 50, capUsd: 1000, missingToCapUsd: 500,
+    referenceNote: null, receivedThisYearUsd: 100, withdrawnThisYearUsd: 40, monthlyPaceUsd: 50, capUsd: 1000, missingToCapUsd: 500,
     monthsToCap: 10, ...overrides,
 });
 

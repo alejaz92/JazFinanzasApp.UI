@@ -25,11 +25,9 @@ export interface Fund {
     capUsd?: number | null;
 }
 
-// Lo que tiene de efectivo apartado cada fondo (`GET api/FundCoverage/funds`).
+// Lo que tiene de efectivo apartado cada fondo (`GET api/Fund/cash`).
 export interface FundCash {
     fundId: number;
     fundName: string;
     cashUsd: number;
-    committedUsd: number;
-    availableUsd: number;
 }
