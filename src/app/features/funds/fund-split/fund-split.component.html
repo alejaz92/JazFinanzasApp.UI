@@ -3,6 +3,8 @@
         <div class="col-7">
             <label [for]="'split' + allocation.id + '-' + row.fundId">{{ row.name }}</label>
             <div class="small text-muted">Sugerido: USD {{ row.suggested | currencyFiatFormat }}</div>
+            <div class="small text-muted" *ngIf="row.extraordinary > 0">Incluye USD {{ row.extraordinary | currencyFiatFormat }} de ingresos extraordinarios.</div>
+            <div class="small fst-italic" *ngIf="row.reason">{{ row.reason }}</div>
         </div>
         <div class="col-5">
             <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control text-end" [id]="'split' + allocation.id + '-' + row.fundId"
@@ -10,6 +12,10 @@
         </div>
     </div>
 
+    <div class="alert alert-info py-2" *ngIf="manualExtraordinaryUsd > 0">
+        Por repartir de los ingresos extraordinarios: <strong>USD {{ manualExtraordinaryUsd | currencyFiatFormat }}</strong>.
+        Los asignás vos a los fondos en los montos de arriba; lo que no asignes queda en el día a día.
+    </div>
     <p class="mb-1">Apartás <strong>USD {{ total | currencyFiatFormat }}</strong>.</p>
     <p class="mb-1" *ngIf="allocation.kind === 'EXTRAORDINARY'">
         Queda en el día a día: <strong>USD {{ allocation.targetUsd - total | currencyFiatFormat }}</strong>.

@@ -10,7 +10,7 @@
     </div>
 
     <ng-container *ngIf="!loadFailed">
-        <!-- Ingresos extraordinarios -->
+        <!-- Ingresos extraordinarios: solo se contesta si lo son; el confirmado entra en la propuesta del mes -->
         <section *ngIf="incomes.length" class="mb-4">
             <h2 class="h5">Ingresos que no son de todos los meses</h2>
             <div class="border rounded p-3 mb-2" *ngFor="let income of incomes">
@@ -22,19 +22,13 @@
                     <strong class="text-nowrap">USD {{ income.amountUsd | currencyFiatFormat }}</strong>
                 </div>
 
-                <div class="d-flex flex-wrap justify-content-end gap-2 mt-2" *ngIf="openIncomeId !== income.id">
-                    <ng-container *ngIf="income.status === 'PENDING'; else accepted">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="isSaving" (click)="reject(income)">No, es común</button>
-                        <button type="button" class="btn btn-primary btn-sm" [disabled]="isSaving" (click)="openExtraordinary(income)">Sí, es extraordinario</button>
-                    </ng-container>
-                    <ng-template #accepted>
-                        <button type="button" class="btn btn-primary btn-sm" [disabled]="isSaving" (click)="openExtraordinary(income)">Repartirlo</button>
-                    </ng-template>
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-2" *ngIf="income.status === 'PENDING'">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="isSaving" (click)="decide(income, false)">No, es común</button>
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="isSaving" (click)="decide(income, true)">Sí, es extraordinario</button>
                 </div>
-
-                <app-fund-split class="d-block mt-3" *ngIf="openIncomeId === income.id && openAllocation" [allocation]="openAllocation" [funds]="funds"
-                    [saving]="isSaving" skipLabel="Dejar todo en el día a día" (confirm)="confirmExtraordinary(income.id, $event)"
-                    (skip)="skipExtraordinary(income.id)"></app-fund-split>
+                <div class="small text-success mt-2" *ngIf="noteOf(income) as note">
+                    <i class="bi-check-circle me-1"></i>{{ note }}
+                </div>
             </div>
         </section>
 
@@ -46,17 +40,50 @@
         <section *ngIf="current">
             <h2 class="h5 text-capitalize">{{ monthLabel(current.month) }}</h2>
 
-            <table class="table table-sm">
+            <!-- La propuesta todavía no está -->
+            <ng-container *ngIf="current.status === 'PREPARING'">
+                <ng-container [ngSwitch]="preparation">
+                    <div *ngSwitchCase="'waiting'" class="alert alert-warning" id="waitingBox">
+                        <p class="mb-2">{{ waitText }}</p>
+                        <button type="button" class="btn btn-primary btn-sm" id="rulesButton" [disabled]="isSaving" (click)="proposeByRules()">Propuesta por reglas</button>
+                        <div class="small text-muted mt-2">Usa la regla de cada fondo tal cual, sin tener en cuenta cómo viene el mes.</div>
+                    </div>
+                    <div *ngSwitchCase="'generating'" class="alert alert-info" id="generatingBox">
+                        <ng-container *ngIf="!pollTimedOut; else slow">
+                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Claude está armando la propuesta de {{ monthLabel(current.month) }}. Tarda un par de minutos.
+                        </ng-container>
+                        <ng-template #slow>
+                            Está tardando más de lo normal. Se sigue intentando de madrugada.
+                            <button type="button" class="btn btn-outline-primary btn-sm ms-2" (click)="reload()">Consultar de nuevo</button>
+                        </ng-template>
+                    </div>
+                    <div *ngSwitchDefault class="alert alert-info" id="overnightBox">
+                        La propuesta de {{ monthLabel(current.month) }} se prepara de madrugada.
+                        <div class="small mt-1" *ngIf="current.lastError">El último intento no salió: {{ current.lastError }} Se vuelve a intentar esta noche.</div>
+                    </div>
+                </ng-container>
+            </ng-container>
+
+            <ng-container *ngIf="current.status !== 'PREPARING'">
+                <p class="mb-2" *ngIf="sourceLabel as label">
+                    <span class="badge" [class.bg-primary]="current.source === 'CLAUDE'" [class.bg-secondary]="current.source !== 'CLAUDE'" id="sourceBadge">{{ label }}</span>
+                </p>
+                <p *ngIf="current.explanation" id="explanation">{{ current.explanation }}</p>
+                <div class="alert alert-warning" *ngIf="current.warning" id="warningBox">{{ current.warning }}</div>
+            </ng-container>
+
+            <table class="table table-sm" *ngIf="current.status !== 'PREPARING'">
                 <tbody>
                     <tr><td>Ingreso esperado</td><td class="text-end">{{ current.incomeOverrideUsd ?? current.expectedIncomeUsd | currencyFiatFormat }}</td></tr>
                     <tr><td>Ya comprometido (cuotas y fijos)</td><td class="text-end">−{{ current.committedUsd | currencyFiatFormat }}</td></tr>
                     <tr><td>Gasto variable de un mes normal</td><td class="text-end">−{{ current.expectedVariableUsd | currencyFiatFormat }}</td></tr>
                     <tr class="table-active"><th>Margen (USD)</th><th class="text-end">{{ current.marginUsd | currencyFiatFormat }}</th></tr>
-                    <tr><th>Sugerido para apartar</th><th class="text-end">{{ current.targetUsd | currencyFiatFormat }}</th></tr>
+                    <tr><th>{{ current.source === 'CLAUDE' ? 'Propuesto para apartar' : 'Sugerido para apartar' }}</th><th class="text-end">{{ current.targetUsd | currencyFiatFormat }}</th></tr>
+                    <tr *ngIf="current.extraordinaryUsd"><td>Más ingresos extraordinarios</td><td class="text-end">{{ current.extraordinaryUsd | currencyFiatFormat }}</td></tr>
                 </tbody>
             </table>
 
-            <div class="alert alert-warning" *ngIf="current.gapUsd > 0">
+            <div class="alert alert-warning" *ngIf="current.status !== 'PREPARING' && showsGap" id="gapBox">
                 Al margen le faltan USD {{ current.gapUsd | currencyFiatFormat }} para apartar eso.
                 <ng-container *ngIf="current.gapCategories.length">
                     El mes pasado gastaste más de lo habitual en:
@@ -64,19 +91,19 @@
                 </ng-container>
             </div>
 
-            <ng-container *ngIf="current.status === 'SUGGESTED'; else decided">
+            <ng-container *ngIf="current.status === 'SUGGESTED'">
                 <div class="input-group mb-3">
                     <span class="input-group-text">Este mes cobro (USD)</span>
                     <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control" aria-label="Ingreso de este mes"
                         [placeholder]="current.expectedIncomeUsd" [(ngModel)]="incomeOverride">
-                    <button type="button" class="btn btn-outline-primary" [disabled]="isSaving" (click)="recalculate()">Recalcular</button>
+                    <button type="button" class="btn btn-outline-primary" id="recalculateButton" [disabled]="isSaving" (click)="askRecalculate()">Recalcular</button>
                 </div>
 
-                <app-fund-split [allocation]="current" [funds]="funds" [saving]="isSaving" skipLabel="Saltear el mes" (confirm)="confirm($event)"
-                    (skip)="skip()"></app-fund-split>
+                <app-fund-split [allocation]="current" [funds]="funds" [saving]="isSaving" [manualExtraordinaryUsd]="manualExtraordinaryUsd"
+                    skipLabel="Saltear el mes" (confirm)="confirm($event)" (skip)="skip()"></app-fund-split>
             </ng-container>
 
-            <ng-template #decided>
+            <ng-container *ngIf="current.status === 'CONFIRMED' || current.status === 'SKIPPED'">
                 <p class="mb-2">
                     <span class="badge" [class.bg-success]="current.status === 'CONFIRMED'" [class.bg-secondary]="current.status === 'SKIPPED'">
                         {{ statusLabels[current.status] }}
@@ -86,14 +113,14 @@
                     <thead><tr><th>Fondo</th><th class="text-end">Sugerido</th><th class="text-end">Apartado</th></tr></thead>
                     <tbody>
                         <tr *ngFor="let line of current.lines">
-                            <td>{{ line.fundName }}</td>
+                            <td>{{ line.fundName }}<div class="small text-muted fst-italic" *ngIf="line.reason">{{ line.reason }}</div></td>
                             <td class="text-end">{{ line.suggestedUsd | currencyFiatFormat }}</td>
                             <td class="text-end">{{ line.confirmedUsd ?? 0 | currencyFiatFormat }}</td>
                         </tr>
                     </tbody>
                 </table>
                 <p class="small text-muted">Para cambiarlo, pasá la plata con un <a [routerLink]="['/fundTransfer/add']">movimiento entre fondos</a>.</p>
-            </ng-template>
+            </ng-container>
         </section>
 
         <!-- Historia -->
@@ -154,3 +181,7 @@
         </section>
     </ng-container>
 </div>
+
+<app-confirm-modal #recalculateModal title="Recalcular la propuesta"
+    message="Vuelve a pedirle la propuesta a Claude (cuesta unos US$ 0,50). Mientras la arma, la propuesta actual no se puede confirmar."
+    confirmLabel="Recalcular" (confirmed)="recalculate()"></app-confirm-modal>

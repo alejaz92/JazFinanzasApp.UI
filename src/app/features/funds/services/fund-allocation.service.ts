@@ -18,6 +18,11 @@ export class FundAllocationService {
     return this.http.get<FundAllocation | null>(`${this.url}/current`);
   }
 
+  // La propuesta con la regla de cada fondo tal cual, para cuando Claude no puede o no se quiere esperar.
+  proposeByRules(): Observable<FundAllocation> {
+    return this.http.post<FundAllocation>(`${this.url}/current/rules`, {});
+  }
+
   recalculate(incomeOverrideUsd: number | null): Observable<FundAllocation> {
     return this.http.post<FundAllocation>(`${this.url}/current/recalculate`, { incomeOverrideUsd });
   }
@@ -32,6 +37,11 @@ export class FundAllocationService {
 
   getExtraordinary(): Observable<ExtraordinaryIncome[]> {
     return this.http.get<ExtraordinaryIncome[]>(`${this.url}/extraordinary`);
+  }
+
+  // Solo registra la respuesta: un extraordinario confirmado entra en la propuesta del mes, no abre un reparto aparte.
+  decideExtraordinary(id: number, isExtraordinary: boolean): Observable<ExtraordinaryIncome> {
+    return this.http.put<ExtraordinaryIncome>(`${this.url}/extraordinary/${id}/decision`, { isExtraordinary });
   }
 
   // Repetirlo sobre uno ya aceptado devuelve su reparto.

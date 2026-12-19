@@ -18,6 +18,8 @@ export class FundSplitComponent implements OnChanges {
     @Input({ required: true }) funds: Fund[] = [];
     @Input() saving = false;
     @Input() skipLabel = 'Saltear';
+    // Con los extraordinarios "a mano": lo que entró y todavía hay que repartir entre los fondos.
+    @Input() manualExtraordinaryUsd = 0;
     @Output() confirm = new EventEmitter<FundAllocationAmount[]>();
     @Output() skip = new EventEmitter<void>();
 
