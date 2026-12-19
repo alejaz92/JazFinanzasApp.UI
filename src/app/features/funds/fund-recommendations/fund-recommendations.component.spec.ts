@@ -22,7 +22,7 @@ const recommendation = (overrides: Partial<FundRecommendation> = {}): FundRecomm
 
 describe('recomendaciones de los fondos', () => {
     let service: jasmine.SpyObj<FundRecommendationService>;
-    const data = (items: FundRecommendation[], enabled = true) => of({ enabled, monthlyBudgetUsd: 2, spentUsd: 0.54, items });
+    const data = (items: FundRecommendation[], enabled = true, unavailable: 'NO_CREDIT' | 'BUDGET_REACHED' | null = null) => of({ enabled, monthlyBudgetUsd: 2, spentUsd: 0.54, unavailable, items });
 
     const create = () => {
         const fixture = TestBed.createComponent(FundRecommendationsComponent);
@@ -49,6 +49,24 @@ describe('recomendaciones de los fondos', () => {
         expect(text).toContain('Nota');
         expect(text).toContain('A 3 meses');
         expect(text).not.toContain('Día a día');
+    });
+
+    it('avisa que no hay saldo para Claude y no deja pedir', () => {
+        service.get.and.returnValue(data([], true, 'NO_CREDIT'));
+        const fixture = create();
+
+        expect(fixture.nativeElement.textContent).toContain('No hay saldo para Claude');
+        const ask: HTMLButtonElement = fixture.nativeElement.querySelector('button.btn-outline-primary');
+        expect(ask.disabled).toBeTrue();
+    });
+
+    it('avisa que se llegó al tope del mes', () => {
+        service.get.and.returnValue(data([], true, 'BUDGET_REACHED'));
+        expect(create().nativeElement.textContent).toContain('tope de gasto del mes');
+    });
+
+    it('sin avisos cuando se puede pedir', () => {
+        expect(create().nativeElement.textContent).not.toContain('No hay saldo para Claude');
     });
 
     it('al pedir vuelve a preguntar hasta que sale', fakeAsync(() => {

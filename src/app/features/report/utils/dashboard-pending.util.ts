@@ -29,7 +29,7 @@ const PENDING_META: Record<DashboardPendingKind, { icon: string; action: string 
     RecurringPriceRise: { icon: 'bi-arrow-up-right-circle', action: 'Ver ficha' },
     RecurringChargePending: { icon: 'bi-question-circle', action: 'Resolver' },
     // plan-carteras-como-fondos, D3: se resuelve pasando plata apartada de vuelta al día a día.
-    FundReservesUnbacked: { icon: 'bi-piggy-bank', action: 'Mover entre fondos' },
+    FundReservesUnbacked: { icon: 'bi-piggy-bank', action: 'Sacar de un fondo' },
     FundAllocationPending: { icon: 'bi-pie-chart', action: 'Ver reparto' },
     ExtraordinaryIncomePending: { icon: 'bi-gift', action: 'Revisar' },
 };
@@ -95,6 +95,11 @@ export function pendingIconClass(item: DashboardPendingItem): string {
 //
 // `null` (StaleQuote, o cualquier `kind` que este frontend todavía no conoce) significa "no hay
 // adonde ir": la fila se dibuja sin link ni badge de acción (ver los templates de Inicio y Panorama).
+// Parámetros de la ruta de la fila: "Sacar de un fondo" abre el movimiento con el día a día como destino.
+export function pendingQueryParams(item: DashboardPendingItem): Record<string, string> | null {
+    return item.kind === 'FundReservesUnbacked' ? { to: 'daily' } : null;
+}
+
 export function pendingRoute(item: DashboardPendingItem): string[] | null {
     switch (item.kind) {
         case 'CardDue': return ['/cardTransactions/pay'];

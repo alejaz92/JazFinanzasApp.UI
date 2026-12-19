@@ -11,3 +11,23 @@ export function incompleteLines(investments: FundTransferInvestmentLine[], cash:
     if (lines.some(l => !(Number(l.amount) > 0))) return 'En alguna línea falta la cantidad o el monto.';
     return null;
 }
+
+// "Sacar" (plan-carteras-como-fondos-v2, Flujo 1): la línea de efectivo con la que arranca el movimiento, de un fondo al día a día y sin monto.
+// `from` es el fondo del que se saca; sin él (el aviso de Inicio) se toma el de ahorro con más efectivo apartado.
+// null si no hay de dónde sacar o el fondo no existe, y el movimiento arranca vacío como siempre.
+export function withdrawalPrefill(
+    funds: { id: number; isDefault: boolean }[],
+    fundCash: { fundId: number; cashUsd: number }[],
+    from: number | null,
+): FundTransferCashLine | null {
+    const daily = funds.find(f => f.isDefault);
+    if (!daily) return null;
+    let source: number | null = null;
+    if (from != null) {
+        source = funds.some(f => f.id === from && !f.isDefault) ? from : null;
+    } else {
+        const withCash = fundCash.filter(c => c.cashUsd > 0 && funds.some(f => f.id === c.fundId && !f.isDefault));
+        source = withCash.sort((a, b) => b.cashUsd - a.cashUsd)[0]?.fundId ?? null;
+    }
+    return source == null ? null : { fromFundId: source, toFundId: daily.id, amountUsd: null };
+}

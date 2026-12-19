@@ -6,7 +6,7 @@ import type { EChartsOption } from 'echarts';
 import { DashboardService } from '../services/dashboard.service';
 import { BlockState, DashboardCommitments, DashboardMonth, DashboardNetWorth, DashboardPendingItem } from '../models/dashboard.model';
 import { NetWorthTotal, NetWorthMonthlyPoint } from '../models/net-worth.model';
-import { pendingIcon, pendingAction, pendingRoute, pendingBadgeClass, pendingIconClass } from '../utils/dashboard-pending.util';
+import { pendingIcon, pendingAction, pendingRoute, pendingQueryParams, pendingBadgeClass, pendingIconClass } from '../utils/dashboard-pending.util';
 import { ReportContextService } from '../../../shared/services/report-context.service';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
 import { ChartThemeService } from '../../../shared/services/chart-theme.service';
@@ -216,6 +216,7 @@ export class PanoramaComponent {
     protected readonly pendingIcon = pendingIcon;
     protected readonly pendingAction = pendingAction;
     protected readonly pendingRoute = pendingRoute;
+    protected readonly pendingQueryParams = pendingQueryParams;
     protected readonly pendingBadgeClass = pendingBadgeClass;
     protected readonly pendingIconClass = pendingIconClass;
 

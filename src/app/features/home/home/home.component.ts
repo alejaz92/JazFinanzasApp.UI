@@ -8,7 +8,7 @@ import { AssetService } from '../../asset/services/asset.service';
 import { DashboardService } from '../../report/services/dashboard.service';
 import { BlockState, DashboardCommitments, DashboardMonth, DashboardNetWorth, DashboardPendingItem } from '../../report/models/dashboard.model';
 import { NetWorthMonthlyPoint } from '../../report/models/net-worth.model';
-import { pendingIcon, pendingAction, pendingRoute, pendingBadgeClass, pendingIconClass, pendingSummary, pendingSeverityBadgeClass } from '../../report/utils/dashboard-pending.util';
+import { pendingIcon, pendingAction, pendingRoute, pendingQueryParams, pendingBadgeClass, pendingIconClass, pendingSummary, pendingSeverityBadgeClass } from '../../report/utils/dashboard-pending.util';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
 import { ChartThemeService } from '../../../shared/services/chart-theme.service';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
@@ -76,6 +76,7 @@ export class HomeComponent implements OnInit {
     protected readonly pendingIcon = pendingIcon;
     protected readonly pendingAction = pendingAction;
     protected readonly pendingRoute = pendingRoute;
+    protected readonly pendingQueryParams = pendingQueryParams;
     protected readonly pendingBadgeClass = pendingBadgeClass;
     protected readonly pendingIconClass = pendingIconClass;
 

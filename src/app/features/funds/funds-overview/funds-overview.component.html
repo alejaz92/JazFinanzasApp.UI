@@ -32,14 +32,10 @@
                             <dt class="col-7 fw-normal">{{ fund.isDefault ? 'Efectivo libre' : 'Efectivo apartado' }}</dt>
                             <dd class="col-5 text-end mb-0">{{ fund.cashUsd | currencyFiatFormat }}</dd>
                             <ng-container *ngIf="!fund.isDefault">
-                                <dt class="col-7 fw-normal" *ngIf="fund.committedUsd">Comprometido</dt>
-                                <dd class="col-5 text-end mb-0" *ngIf="fund.committedUsd">{{ fund.committedUsd | currencyFiatFormat }}</dd>
-                                <dt class="col-7">Disponible</dt>
-                                <dd class="col-5 text-end mb-0 fw-semibold">{{ fund.availableUsd | currencyFiatFormat }}</dd>
                                 <dt class="col-7 fw-normal">Recibido este año</dt>
                                 <dd class="col-5 text-end mb-0">{{ fund.receivedThisYearUsd | currencyFiatFormat }}</dd>
-                                <dt class="col-7 fw-normal">Usado este año</dt>
-                                <dd class="col-5 text-end mb-0">{{ fund.usedThisYearUsd | currencyFiatFormat }}</dd>
+                                <dt class="col-7 fw-normal">Sacado este año</dt>
+                                <dd class="col-5 text-end mb-0">{{ fund.withdrawnThisYearUsd | currencyFiatFormat }}</dd>
                                 <dt class="col-7 fw-normal">Ritmo por mes</dt>
                                 <dd class="col-5 text-end mb-0">{{ fund.monthlyPaceUsd | currencyFiatFormat }}</dd>
                             </ng-container>
@@ -61,7 +57,8 @@
 
                         <div class="alert alert-warning py-1 px-2 small mb-1" *ngFor="let deviation of fund.deviations">{{ deviation }}</div>
                     </div>
-                    <div class="card-footer text-end">
+                    <div class="card-footer d-flex justify-content-end gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" *ngIf="!fund.isDefault" [routerLink]="['/fundTransfer/add']" [queryParams]="{ from: fund.fundId }">Sacar</a>
                         <a class="btn btn-sm btn-outline-primary" [routerLink]="['/funds', fund.fundId]">Ver detalle</a>
                     </div>
                 </div>

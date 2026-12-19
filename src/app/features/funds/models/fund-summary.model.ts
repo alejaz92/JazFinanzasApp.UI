@@ -23,6 +23,8 @@ export interface FundSummary {
     referenceNote: string | null;
     receivedThisYearUsd: number;
     usedThisYearUsd: number;
+    // Lo que sacó hacia el día a día este año (plan-carteras-como-fondos-v2, D4).
+    withdrawnThisYearUsd: number;
     monthlyPaceUsd: number;
     capUsd: number | null;
     missingToCapUsd: number | null;

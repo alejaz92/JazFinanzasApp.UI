@@ -192,7 +192,7 @@
             <div id="home-pending-list" class="card-body p-0" *ngIf="pendingOpen && canTogglePending">
                 <div class="list-group list-group-flush">
                     <ng-container *ngFor="let item of pending">
-                        <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route">
+                        <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
                             <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
                             <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
                         </a>

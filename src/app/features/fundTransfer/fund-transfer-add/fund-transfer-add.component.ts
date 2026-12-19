@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { FundTransferService } from '../services/fund-transfer.service';
 import { FundService } from '../../funds/services/fund.service';
 import { Fund, FundCash } from '../../funds/models/fund.model';
 import { activeFunds, sortFunds } from '../../funds/utils/fund-profile.util';
 import { FundHolding, FundTransferCashLine, FundTransferInvestmentLine } from '../models/fund-transfer.model';
-import { incompleteLines } from '../utils/fund-transfer.util';
+import { incompleteLines, withdrawalPrefill } from '../utils/fund-transfer.util';
 import { FundLinesEditorComponent } from '../fund-lines-editor/fund-lines-editor.component';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ToastService } from '../../../core/services/toast.service';
@@ -36,6 +36,7 @@ export class FundTransferAddComponent implements OnInit {
     private fundTransferService: FundTransferService,
     private fundService: FundService,
     private router: Router,
+    private route: ActivatedRoute,
     private toastService: ToastService
   ) { }
 
@@ -49,6 +50,13 @@ export class FundTransferAddComponent implements OnInit {
         this.funds = sortFunds(activeFunds(funds));
         this.holdings = reorganization.holdings;
         this.fundCash = fundCash;
+        // "Sacar": ?from=<fondo> o, desde el aviso de Inicio, ?to=daily (plan-carteras-como-fondos-v2, Flujo 1).
+        const params = this.route.snapshot.queryParamMap;
+        const from = params.get('from');
+        if (from || params.get('to') === 'daily') {
+          const line = withdrawalPrefill(this.funds.map(f => ({ id: f.id, isDefault: f.isDefault })), fundCash, from ? Number(from) : null);
+          if (line) this.cash = [line];
+        }
         this.isLoading = false;
       },
       error: () => {

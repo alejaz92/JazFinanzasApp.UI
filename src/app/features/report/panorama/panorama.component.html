@@ -286,7 +286,7 @@
             <p class="text-body-secondary p-3 mb-0" *ngIf="pendingState === 'ready' && pending.length === 0">Todo al día.</p>
             <div class="list-group list-group-flush" *ngIf="pendingState === 'ready' && pending.length > 0">
                 <ng-container *ngFor="let item of pending">
-                    <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route">
+                    <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
                         <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
                         <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
                     </a>

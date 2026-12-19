@@ -4,6 +4,8 @@ export interface FundRecommendations {
     enabled: boolean;
     monthlyBudgetUsd: number;
     spentUsd: number;
+    // Por qué no se puede pedir ahora (plan-carteras-como-fondos-v2, D13); null si se puede.
+    unavailable: 'NO_CREDIT' | 'BUDGET_REACHED' | null;
     // De la más nueva a la más vieja.
     items: FundRecommendation[];
 }
