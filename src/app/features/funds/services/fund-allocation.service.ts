@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
+import { FundAllocationSettings } from '../models/fund-allocation-settings.model';
 import { ExtraordinaryIncome, FundAllocation, FundAllocationAmount, FundAllocationHistory } from '../models/fund-allocation.model';
 
 @Injectable({
@@ -48,6 +49,15 @@ export class FundAllocationService {
 
   skipExtraordinary(id: number): Observable<void> {
     return this.http.post<void>(`${this.url}/extraordinary/${id}/skip`, {});
+  }
+
+  // Los ajustes del reparto; hasta el primer guardado rigen los valores por defecto.
+  getSettings(): Observable<FundAllocationSettings> {
+    return this.http.get<FundAllocationSettings>(`${this.url}/settings`);
+  }
+
+  updateSettings(settings: FundAllocationSettings): Observable<FundAllocationSettings> {
+    return this.http.put<FundAllocationSettings>(`${this.url}/settings`, settings);
   }
 
   getHistory(): Observable<FundAllocationHistory> {

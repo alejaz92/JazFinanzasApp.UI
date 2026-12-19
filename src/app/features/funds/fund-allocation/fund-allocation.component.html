@@ -5,6 +5,9 @@
         <h1 class="mb-0">Reparto entre fondos</h1>
         <app-back-button [defaultUrl]="['/management/fund']"></app-back-button>
     </div>
+    <div class="mb-3">
+        <a class="btn btn-outline-primary btn-sm" [routerLink]="['/management/fund/allocation/settings']"><i class="bi-sliders me-1"></i>Configurar el reparto</a>
+    </div>
 
     <ng-container *ngIf="!loadFailed">
         <!-- Ingresos extraordinarios -->
