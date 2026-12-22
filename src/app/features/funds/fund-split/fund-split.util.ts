@@ -7,6 +7,9 @@ export interface SplitRow {
     name: string;
     suggested: number;
     amount: number | null;
+    // Por qué ese monto y cuánto de él viene de extraordinarios (la propuesta del mes).
+    reason: string | null;
+    extraordinary: number;
 }
 
 // Una fila por cada fondo que puede recibir (todos los activos menos el del día a día), con lo sugerido ya puesto.
@@ -14,8 +17,9 @@ export function splitRows(allocation: FundAllocation, funds: Fund[]): SplitRow[]
     return sortFunds(activeFunds(funds))
         .filter(f => !f.isDefault)
         .map(f => {
-            const suggested = allocation.lines.find(l => l.fundId === f.id)?.suggestedUsd ?? 0;
-            return { fundId: f.id, name: f.name, suggested, amount: suggested };
+            const line = allocation.lines.find(l => l.fundId === f.id);
+            const suggested = line?.suggestedUsd ?? 0;
+            return { fundId: f.id, name: f.name, suggested, amount: suggested, reason: line?.reason ?? null, extraordinary: line?.extraordinaryUsd ?? 0 };
         });
 }
 

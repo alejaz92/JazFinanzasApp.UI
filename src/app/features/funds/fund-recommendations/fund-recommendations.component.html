@@ -2,7 +2,7 @@
     <div class="card-header d-flex flex-wrap justify-content-between gap-2">
         <span>Recomendaciones de inversión</span>
         <span class="small text-muted" *ngIf="data?.enabled">
-            Gasto del mes: US$ {{ data!.spentUsd | number: '1.2-2' }} de {{ data!.monthlyBudgetUsd | number: '1.2-2' }}
+            Gasto de Claude del mes: US$ {{ data!.spentUsd | number: '1.2-2' }} de {{ data!.monthlyBudgetUsd | number: '1.2-2' }}
         </span>
     </div>
     <div class="card-body">
@@ -14,6 +14,7 @@
         <div class="alert alert-danger" *ngIf="failed">
             No se pudieron cargar. <button type="button" class="btn btn-link p-0 align-baseline" (click)="load()">Reintentar</button>
         </div>
+        <div class="alert alert-warning py-2" *ngIf="unavailableText as warning">{{ warning }}</div>
         <div class="alert alert-warning py-2" *ngIf="error">{{ error }}</div>
         <p class="text-muted mb-0" *ngIf="data && !data.enabled">Las recomendaciones no están habilitadas.</p>
         <p class="text-muted mb-0" *ngIf="data?.enabled && !blocks.length">Se hacen sobre los fondos de ahorro: todavía no hay ninguno.</p>
@@ -23,7 +24,7 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <h2 class="h5 mb-0 me-auto">{{ block.fundName }}</h2>
                     <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="data.enabled" (click)="ask(block.fundId)"
-                        [disabled]="isRunning(block) || asking !== null">
+                        [disabled]="isRunning(block) || asking !== null || !!data.unavailable">
                         <i class="bi-search me-1"></i>{{ block.current ? 'Pedir de nuevo' : 'Pedir opciones' }}
                     </button>
                 </div>

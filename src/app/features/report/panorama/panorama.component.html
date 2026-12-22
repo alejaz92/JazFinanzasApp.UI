@@ -170,9 +170,6 @@
         </div>
     </div>
 
-    <app-covered-toggle *ngIf="monthState === 'ready' && month?.coveredByFunds" [amount]="month!.coveredByFunds! | currencyFiatFormat"
-        [excluded]="excludeCovered" (toggled)="setExcludeCovered($event)"></app-covered-toggle>
-
     <!-- Termómetro del mes (llega con el bloque del mes) -->
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2">
@@ -207,9 +204,6 @@
                             <span>Llevo gastado: <strong class="text-body">{{ thermometer.monthToDateAmount | currencyFiatFormat }}</strong> (día {{ thermometer.daysElapsed }} de {{ thermometer.daysInMonth }})</span>
                             <span>Mismo día mes pasado: <strong class="text-body">{{ thermometer.previousMonthSameDayAmount | currencyFiatFormat }}</strong></span>
                             <span>Proyección de cierre: <strong class="text-body">{{ thermometer.projectedMonthEndAmount | currencyFiatFormat }}</strong></span>
-                        </div>
-                        <div class="small text-body-secondary mt-1" *ngIf="thermometer.coveredByFunds">
-                            De lo gastado hasta hoy, los fondos cubren {{ thermometer.coveredByFunds | currencyFiatFormat }}{{ excludeCovered ? ' (ya descontado)' : '' }}.
                         </div>
                     </ng-container>
                 </ng-container>
@@ -286,7 +280,7 @@
             <p class="text-body-secondary p-3 mb-0" *ngIf="pendingState === 'ready' && pending.length === 0">Todo al día.</p>
             <div class="list-group list-group-flush" *ngIf="pendingState === 'ready' && pending.length > 0">
                 <ng-container *ngFor="let item of pending">
-                    <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route">
+                    <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
                         <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
                         <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
                     </a>

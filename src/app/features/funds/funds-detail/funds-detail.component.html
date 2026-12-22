@@ -49,22 +49,25 @@
         </div>
 
         <ng-container *ngIf="!fund.isDefault">
-            <h2 class="h5 mt-4">Lo que pagó</h2>
-            <p class="text-muted" *ngIf="!coverages.length">Todavía no pagó nada.</p>
-            <div class="table-responsive" *ngIf="coverages.length">
+            <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                <h2 class="h5 mb-0">Lo que sacaste</h2>
+                <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/fundTransfer/add']" [queryParams]="{ from: fund.fundId }">Sacar</a>
+            </div>
+            <p class="text-muted" *ngIf="!withdrawals.length">Todavía no sacaste nada este año.</p>
+            <div class="table-responsive" *ngIf="withdrawals.length">
                 <table class="table table-sm table-hover">
                     <thead>
-                        <tr><th>Gasto</th><th class="text-end">Usado (USD)</th><th class="text-end">Comprometido</th></tr>
+                        <tr><th>Fecha</th><th>Qué</th><th class="text-end">USD</th><th>Nota</th></tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let coverage of coverages">
-                            <td [ngSwitch]="coverage.targetKind">
-                                <a *ngSwitchCase="'TRANSACTION'" [routerLink]="['/transactions', coverage.targetId]">{{ coverage.description || 'Egreso' }}</a>
-                                <a *ngSwitchCase="'TRIP'" [routerLink]="['/management/trips', coverage.targetId, 'detail']">Viaje: {{ coverage.description }}</a>
-                                <span *ngSwitchDefault>{{ coverage.description || 'Compra' }} (tarjeta)</span>
+                        <tr *ngFor="let w of withdrawals">
+                            <td>{{ w.date | date: 'dd/MM/yyyy' }}</td>
+                            <td>
+                                <ng-container *ngIf="w.kind === 'CASH'">Efectivo</ng-container>
+                                <ng-container *ngIf="w.kind === 'INVESTMENT'">{{ w.symbol || w.assetName }}<span class="small text-muted" *ngIf="w.quantity"> · {{ w.quantity | currencyInvestmentFormat }}</span><span class="small text-warning" *ngIf="!w.valued"> · sin cotización</span></ng-container>
                             </td>
-                            <td class="text-end">{{ coverage.consumedUsd | currencyFiatFormat }}</td>
-                            <td class="text-end">{{ coverage.committedUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ w.amountUsd | currencyFiatFormat }}</td>
+                            <td>{{ w.note }}</td>
                         </tr>
                     </tbody>
                 </table>

@@ -4,6 +4,7 @@ import { Fund, FundCash } from '../models/fund.model';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 import { FundAddRequest } from '../models/fund-add-request.model';
+import { FundWithdrawal } from '../models/fund-withdrawal.model';
 import { FundSummary } from '../models/fund-summary.model';
 import { FundStatsDTO, FundDetailStatsDTO, FundValueByDateDTO } from '../models/fund-stats.model';
 
@@ -41,9 +42,15 @@ export class FundService {
       return this.http.get<FundSummary[]>(`${environment.apiBaseURL}/api/Fund/summary`);
     }
 
+    // lo que se sacó de los fondos hacia el día a día (plan-carteras-como-fondos-v2, D4); por defecto, este año
+    getWithdrawals(fundId?: number): Observable<FundWithdrawal[]> {
+      const query = fundId ? `?fundId=${fundId}` : '';
+      return this.http.get<FundWithdrawal[]>(`${environment.apiBaseURL}/api/Fund/withdrawals${query}`);
+    }
+
     // efectivo apartado y disponible de cada fondo
     getFundCash(): Observable<FundCash[]> {
-      return this.http.get<FundCash[]>(`${environment.apiBaseURL}/api/FundCoverage/funds`);
+      return this.http.get<FundCash[]>(`${environment.apiBaseURL}/api/Fund/cash`);
     }
 
     // valor actual/original de cada fondo del usuario (docs/plans/activos/portfolios-estadisticas.md)

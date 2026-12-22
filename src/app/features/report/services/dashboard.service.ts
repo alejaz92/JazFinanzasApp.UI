@@ -16,9 +16,8 @@ export class DashboardService {
     return this.http.get<DashboardNetWorth>(`${environment.apiBaseURL}/api/dashboard/${assetId}/net-worth`);
   }
 
-  getMonth(assetId: number, excludeCovered = false): Observable<DashboardMonth> {
-    const query = excludeCovered ? '?excludeCovered=true' : '';
-    return this.http.get<DashboardMonth>(`${environment.apiBaseURL}/api/dashboard/${assetId}/month${query}`);
+  getMonth(assetId: number): Observable<DashboardMonth> {
+    return this.http.get<DashboardMonth>(`${environment.apiBaseURL}/api/dashboard/${assetId}/month`);
   }
 
   getCommitments(): Observable<DashboardCommitments> {

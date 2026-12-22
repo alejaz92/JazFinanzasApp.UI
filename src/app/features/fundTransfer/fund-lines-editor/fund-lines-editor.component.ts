@@ -48,7 +48,7 @@ export class FundLinesEditorComponent implements OnChanges {
 
     availableOf(fundId: number): number | null {
         if (this.funds.find(f => f.id === fundId)?.isDefault) return null;
-        return this.fundCash.find(c => c.fundId === fundId)?.availableUsd ?? null;
+        return this.fundCash.find(c => c.fundId === fundId)?.cashUsd ?? null;
     }
 
     addInvestment(key: string): void {

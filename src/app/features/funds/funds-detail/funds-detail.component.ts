@@ -1,12 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
+import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import type { EChartsOption } from 'echarts';
 import { FundService } from '../services/fund.service';
-import { FundCoverageService } from '../services/fund-coverage.service';
 import { FundSummary, SUMMARY_GROUP_LABELS } from '../models/fund-summary.model';
-import { FundCoverage } from '../models/fund-coverage.model';
+import { FundWithdrawal } from '../models/fund-withdrawal.model';
 import { FundValueByDateDTO } from '../models/fund-stats.model';
 import { AssetService } from '../../asset/services/asset.service';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
@@ -16,16 +15,15 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
 import { CurrencyInvestmentFormatPipe } from '../../../shared/pipes/currencyInvestmentFormat/currency-investment-format.pipe';
 
-// Un fondo (Flujo 6): cómo está invertido contra su referencia, su evolución y lo que pagó.
+// Un fondo (Flujo 6): cómo está invertido contra su referencia, su evolución y lo que sacó.
 @Component({
     selector: 'app-funds-detail',
     templateUrl: './funds-detail.component.html',
-    imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, LoadingComponent, ChartComponent, BackButtonComponent, CurrencyFiatFormatPipe, CurrencyInvestmentFormatPipe]
+    imports: [NgIf, NgFor, DatePipe, RouterLink, LoadingComponent, ChartComponent, BackButtonComponent, CurrencyFiatFormatPipe, CurrencyInvestmentFormatPipe]
 })
 export class FundsDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly fundService = inject(FundService);
-  private readonly coverageService = inject(FundCoverageService);
   private readonly assetService = inject(AssetService);
   private readonly chartTheme = inject(ChartThemeService);
 
@@ -34,7 +32,7 @@ export class FundsDetailComponent implements OnInit {
   isLoading = true;
   failed = false;
   fund: FundSummary | null = null;
-  coverages: FundCoverage[] = [];
+  withdrawals: FundWithdrawal[] = [];
   evolutionOptions: EChartsOption | null = null;
   // La serie de evolución viene en la moneda de referencia principal, no necesariamente en dólares.
   referenceSymbol = '';
@@ -42,10 +40,10 @@ export class FundsDetailComponent implements OnInit {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    forkJoin({ funds: this.fundService.getSummary(), coverages: this.coverageService.getByFund(id) }).subscribe({
-      next: ({ funds, coverages }) => {
+    forkJoin({ funds: this.fundService.getSummary(), withdrawals: this.fundService.getWithdrawals(id) }).subscribe({
+      next: ({ funds, withdrawals }) => {
         this.fund = funds.find(f => f.fundId === id) ?? null;
-        this.coverages = coverages;
+        this.withdrawals = withdrawals;
         this.isLoading = false;
       },
       error: () => {

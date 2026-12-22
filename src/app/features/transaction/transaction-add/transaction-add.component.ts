@@ -21,18 +21,13 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 import { TagPickerComponent } from '../../../shared/components/tag-picker/tag-picker.component';
 import { TagService } from '../../tag/services/tag.service';
-import { catchError } from 'rxjs/operators';
-import { FundCoverageService } from '../../funds/services/fund-coverage.service';
-import { FundCoverSelection, noCover } from '../../funds/models/fund-coverage.model';
-import { FundCoverFieldsComponent } from '../../funds/fund-cover/fund-cover-fields.component';
-import { FundCoverPanelComponent } from '../../funds/fund-cover/fund-cover-panel.component';
 
 
 @Component({
     selector: 'app-transaction-add',
     templateUrl: './transaction-add.component.html',
     styleUrls: ['./transaction-add.component.css'],
-    imports: [LoadingComponent, NgIf, FormsModule, ReactiveFormsModule, NgFor, CurrencyInputDirective, SharedExpenseFormComponent, BackButtonComponent, SubmitButtonComponent, TagPickerComponent, FundCoverFieldsComponent, FundCoverPanelComponent]
+    imports: [LoadingComponent, NgIf, FormsModule, ReactiveFormsModule, NgFor, CurrencyInputDirective, SharedExpenseFormComponent, BackButtonComponent, SubmitButtonComponent, TagPickerComponent]
 })
 export class TransactionAddComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
@@ -52,8 +47,6 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
   selectedTagIds: number[] = [];
 
   // Con qué fondo se paga el egreso que se está cargando, y el que se guardó pero el fondo no pudo tomar.
-  cover: FundCoverSelection = noCover();
-  uncovered: { id: number; selection: FundCoverSelection; error: string } | null = null;
 
   private amountSub?: Subscription;
 
@@ -67,7 +60,6 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
     private sharedExpenseService: SharedExpenseService,
     private tripService: TripService,
     private tagService: TagService,
-    private fundCoverageService: FundCoverageService,
     private toastService: ToastService
   ) { }
 
@@ -153,23 +145,6 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
   onSharedExpenseChange(data: SharedExpenseFormData | null): void {
     this.sharedExpenseData = data;
     this.sharedExpenseError = '';
-  }
-
-  // Solo se conoce el monto en dólares de un gasto en dólares.
-  get coverEstimateUsd(): number | null {
-    const asset = this.assets.find(a => a.id === Number(this.transactionForm.get('asset')?.value));
-    return asset?.name === 'Dolar Estadounidense' ? this.transactionAmountForForm : null;
-  }
-
-  // Va después del gasto compartido: el fondo paga tu parte.
-  private coverExpense(id: number, selection: FundCoverSelection) {
-    if (selection.fundId == null) return of(null);
-    return this.fundCoverageService.save({ fundId: selection.fundId, targetKind: 'TRANSACTION', targetId: id, amountUsd: selection.amountUsd }).pipe(
-      catchError(err => {
-        this.uncovered = { id, selection, error: err?.error?.message || 'No se pudo pagar con el fondo.' };
-        return of(null);
-      })
-    );
   }
 
   private parseFormAmount(value: any): number {
@@ -262,8 +237,6 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
       && formValues.movementType === 'E'
       && this.sharedExpenseData !== null;
 
-    const cover = formValues.movementType === 'E' ? { ...this.cover } : noCover();
-    this.uncovered = null;
     this.isSubmitting = true;
     this.transactionService.createTransaction(transactionAdd).pipe(
       switchMap(response => {
@@ -277,7 +250,7 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
         }
         this.selectedTagIds.forEach(tagId => chores.push(this.tagService.assignToTransaction(tagId, response.id)));
         const saved: Observable<unknown> = chores.length ? forkJoin(chores) : of(null);
-        return saved.pipe(switchMap(() => this.coverExpense(response.id, cover)));
+        return saved;
       })
     ).subscribe({
       next: () => {
@@ -289,7 +262,6 @@ export class TransactionAddComponent implements OnInit, OnDestroy {
         this.sharedExpenseError = '';
         this.transactionAmountForForm = 0;
         this.selectedTagIds = [];
-        this.cover = noCover();
         this.toastService.success('Movimiento creado con éxito');
       },
       error: (err) => {

@@ -1,5 +1,5 @@
 import { DashboardPendingItem } from '../models/dashboard.model';
-import { pendingAction, pendingIcon, pendingRoute, pendingSeverityBadgeClass, pendingSummary } from './dashboard-pending.util';
+import { pendingAction, pendingIcon, pendingQueryParams, pendingRoute, pendingSeverityBadgeClass, pendingSummary } from './dashboard-pending.util';
 
 function item(kind: DashboardPendingItem['kind']): DashboardPendingItem {
     return { kind, title: 'AL30', detail: null, amount: null, assetSymbol: null, date: null, linkId: null, findingId: null, severity: 'warning' };
@@ -35,7 +35,9 @@ describe('dashboard-pending.util', () => {
 
     it('el apartado sin respaldo lleva a mover entre fondos', () => {
         expect(pendingRoute(item('FundReservesUnbacked'))).toEqual(['/fundTransfer/add']);
-        expect(pendingAction('FundReservesUnbacked')).toBe('Mover entre fondos');
+        expect(pendingQueryParams(item('FundReservesUnbacked'))).toEqual({ to: 'daily' });
+        expect(pendingQueryParams(item('CardDue'))).toBeNull();
+        expect(pendingAction('FundReservesUnbacked')).toBe('Sacar de un fondo');
     });
 
     it('el reparto pendiente y el ingreso extraordinario llevan a la pantalla del reparto', () => {
