@@ -1,21 +1,12 @@
 import { Fund } from '../models/fund.model';
-import { activeFunds, capLabel, capState, defaultCap, defaultHorizon, sortFunds } from './fund-profile.util';
+import { activeFunds, capLabel, capState, sortFunds } from './fund-profile.util';
 
 const fund = (id: number, overrides: Partial<Fund> = {}): Fund => ({
-    id, name: `Fondo ${id}`, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: null,
+    id, name: `Fondo ${id}`, isDefault: false, horizon: 'MEDIUM', priority: null,
     capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING', isArchived: false, ...overrides,
 });
 
 describe('fund-profile.util', () => {
-    it('proposes horizon and cap from the purpose', () => {
-        expect(defaultHorizon('EMERGENCY')).toBe('ANYTIME');
-        expect(defaultHorizon('TRAVEL')).toBe('SHORT');
-        expect(defaultHorizon('HOME')).toBe('MEDIUM');
-        expect(defaultHorizon('RETIREMENT')).toBe('LONG');
-        expect(defaultCap('EMERGENCY')).toEqual({ capKind: 'MONTHS_OF_SPENDING', capValue: 3 });
-        expect(defaultCap('TRAVEL')).toEqual({ capKind: 'NONE', capValue: null });
-    });
-
     it('describes the cap', () => {
         expect(capLabel({ capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING' })).toBe('Sin objetivo');
         expect(capLabel({ capKind: 'AMOUNT', capValue: 500, capBehavior: 'KEEP_RECEIVING' })).toBe('USD 500');

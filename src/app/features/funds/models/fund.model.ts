@@ -1,4 +1,3 @@
-export type FundPurpose = 'DAILY' | 'EMERGENCY' | 'TRAVEL' | 'HOME' | 'RETIREMENT' | 'OTHER';
 export type FundHorizon = 'ANYTIME' | 'SHORT' | 'MEDIUM' | 'LONG';
 export type FundCapKind = 'NONE' | 'AMOUNT' | 'MONTHS_OF_SPENDING';
 // Qué pasa al llegar al objetivo (plan-carteras-como-fondos-v3): una meta sigue recibiendo, con menos prioridad; un tope deja de recibir.
@@ -11,7 +10,6 @@ export interface Fund {
     id: number;
     name: string;
     isDefault: boolean;
-    purpose: FundPurpose;
     horizon: FundHorizon;
     // 1 es el primero; null en el fondo del día a día y en los archivados.
     priority: number | null;

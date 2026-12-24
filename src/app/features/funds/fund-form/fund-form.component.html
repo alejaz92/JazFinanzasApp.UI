@@ -11,20 +11,11 @@
     <ng-container *ngIf="!isDefault">
         <div class="row">
             <div class="col-md-6 mt-3">
-                <label class="form-label" for="purpose">¿Para qué es?</label>
-                <select class="form-select" id="purpose" name="purpose" [(ngModel)]="model.purpose" (ngModelChange)="onPurposeChange($event)">
-                    <option *ngFor="let purpose of purposes" [value]="purpose.value">{{ purpose.label }}</option>
-                </select>
-            </div>
-            <div class="col-md-6 mt-3">
                 <label class="form-label" for="horizon">¿Cuándo vas a usar la plata?</label>
                 <select class="form-select" id="horizon" name="horizon" [(ngModel)]="model.horizon">
                     <option *ngFor="let horizon of horizons" [value]="horizon.value">{{ horizon.label }}</option>
                 </select>
             </div>
-        </div>
-
-        <div class="row">
             <div class="col-md-6 mt-3">
                 <label class="form-label" for="capKind">Objetivo</label>
                 <select class="form-select" id="capKind" name="capKind" [(ngModel)]="model.capKind">
