@@ -5,7 +5,7 @@ import { forkJoin } from 'rxjs';
 import { FundService } from '../services/fund.service';
 import { Fund } from '../models/fund.model';
 import { FundAddRequest } from '../models/fund-add-request.model';
-import { HORIZON_LABELS, PURPOSE_LABELS, activeFunds, capLabel, sortFunds } from '../utils/fund-profile.util';
+import { HORIZON_LABELS, activeFunds, capLabel, sortFunds } from '../utils/fund-profile.util';
 import { AssetService } from '../../asset/services/asset.service';
 import { Asset } from '../../asset/models/asset.model';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
@@ -16,7 +16,6 @@ import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/
 export interface FundRow {
   fund: Fund;
   value: number;
-  purpose: string;
   horizon: string;
   cap: string;
 }
@@ -60,7 +59,6 @@ export class FundListComponent implements OnInit {
         const toRow = (fund: Fund): FundRow => ({
           fund,
           value: values.get(fund.id) ?? 0,
-          purpose: PURPOSE_LABELS[fund.purpose],
           horizon: HORIZON_LABELS[fund.horizon],
           cap: fund.isDefault ? '' : capLabel(fund),
         });

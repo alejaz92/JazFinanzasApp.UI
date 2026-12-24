@@ -3,7 +3,7 @@ import { FundAllocation } from '../models/fund-allocation.model';
 import { splitAmounts, splitProblem, splitRows, splitTotal } from './fund-split.util';
 
 const fund = (id: number, overrides: Partial<Fund> = {}): Fund => ({
-    id, name: `Fondo ${id}`, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: id,
+    id, name: `Fondo ${id}`, isDefault: false, horizon: 'MEDIUM', priority: id,
     capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING', isArchived: false, ...overrides,
 });
 

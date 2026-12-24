@@ -1,13 +1,4 @@
-import { Fund, FundCapBehavior, FundCapKind, FundHorizon, FundPurpose } from '../models/fund.model';
-
-export const PURPOSE_LABELS: Record<FundPurpose, string> = {
-    DAILY: 'Día a día',
-    EMERGENCY: 'Emergencia',
-    TRAVEL: 'Viajes',
-    HOME: 'Casa',
-    RETIREMENT: 'Jubilación',
-    OTHER: 'Otro',
-};
+import { Fund, FundCapBehavior, FundHorizon } from '../models/fund.model';
 
 export const HORIZON_LABELS: Record<FundHorizon, string> = {
     ANYTIME: 'En cualquier momento',
@@ -15,21 +6,6 @@ export const HORIZON_LABELS: Record<FundHorizon, string> = {
     MEDIUM: 'En unos años (2 a 5)',
     LONG: 'A largo plazo (más de 5 años)',
 };
-
-// Mismos valores que propone `FundProfileRules` en el backend.
-export function defaultHorizon(purpose: FundPurpose): FundHorizon {
-    switch (purpose) {
-        case 'DAILY':
-        case 'EMERGENCY': return 'ANYTIME';
-        case 'TRAVEL': return 'SHORT';
-        case 'RETIREMENT': return 'LONG';
-        default: return 'MEDIUM';
-    }
-}
-
-export function defaultCap(purpose: FundPurpose): { capKind: FundCapKind; capValue: number | null } {
-    return purpose === 'EMERGENCY' ? { capKind: 'MONTHS_OF_SPENDING', capValue: 3 } : { capKind: 'NONE', capValue: null };
-}
 
 // El objetivo de un fondo; con "Deja de recibir" (un tope) lo aclara.
 export function capLabel(fund: Pick<Fund, 'capKind' | 'capValue' | 'capBehavior'>): string {

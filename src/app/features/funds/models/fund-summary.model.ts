@@ -1,4 +1,4 @@
-import { FundCapBehavior, FundHorizon, FundPurpose } from './fund.model';
+import { FundCapBehavior, FundHorizon } from './fund.model';
 
 // `GET api/Fund/summary` (plan-carteras-como-fondos, D11): todo en dólares y a la cotización de hoy.
 export type FundSummaryGroup = 'CASH' | 'CRYPTO_STABLE' | 'FCI' | 'BONDS' | 'STOCKS' | 'CRYPTO_VOLATILE';
@@ -7,7 +7,6 @@ export interface FundSummary {
     fundId: number;
     fundName: string;
     isDefault: boolean;
-    purpose: FundPurpose | null;
     horizon: FundHorizon | null;
     priority: number | null;
     totalUsd: number;

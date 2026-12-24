@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
 import { FundAddRequest } from '../models/fund-add-request.model';
-import { FundCapBehavior, FundPurpose, FundSplitRuleKind } from '../models/fund.model';
-import { CAP_BEHAVIOR_HELP, CAP_BEHAVIOR_LABELS, HORIZON_LABELS, PURPOSE_LABELS, defaultCap, defaultHorizon } from '../utils/fund-profile.util';
+import { FundCapBehavior, FundSplitRuleKind } from '../models/fund.model';
+import { CAP_BEHAVIOR_HELP, CAP_BEHAVIOR_LABELS, HORIZON_LABELS } from '../utils/fund-profile.util';
 import { SPLIT_RULE_LABELS, fractionToPercent, percentToFraction, validateRule } from '../utils/fund-split-rule.util';
 
 // La ficha de un fondo (plan-carteras-como-fondos, D2), para el alta y la edición. La prioridad se cambia en la lista.
@@ -34,9 +34,6 @@ export class FundFormComponent implements OnInit {
     readonly capBehaviors = Object.entries(CAP_BEHAVIOR_LABELS).map(([value, label]) => ({ value: value as FundCapBehavior, label }));
     readonly capBehaviorHelp = CAP_BEHAVIOR_HELP;
 
-    readonly purposes = Object.entries(PURPOSE_LABELS)
-        .filter(([value]) => value !== 'DAILY')
-        .map(([value, label]) => ({ value, label }));
     readonly horizons = Object.entries(HORIZON_LABELS).map(([value, label]) => ({ value, label }));
 
     ngOnInit(): void {
@@ -68,13 +65,5 @@ export class FundFormComponent implements OnInit {
         this.syncRule();
         if (this.ruleError) return;
         this.save.emit();
-    }
-
-    // El destino propone plazo y objetivo; después se pueden cambiar. Un objetivo ya puesto no se pisa.
-    onPurposeChange(purpose: FundPurpose): void {
-        this.model.horizon = defaultHorizon(purpose);
-        if (!this.model.capKind || this.model.capKind === 'NONE') {
-            Object.assign(this.model, defaultCap(purpose));
-        }
     }
 }

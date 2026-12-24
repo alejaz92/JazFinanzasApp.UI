@@ -1,9 +1,8 @@
-import { FundCapBehavior, FundCapKind, FundHorizon, FundPurpose, FundSplitRuleKind } from './fund.model';
+import { FundCapBehavior, FundCapKind, FundHorizon, FundSplitRuleKind } from './fund.model';
 
-// En el alta y en la edición, lo que no se manda conserva su valor (o toma el que propone el destino).
+// En el alta y en la edición, lo que no se manda conserva su valor (o toma el valor por defecto).
 export interface FundAddRequest {
     name: string;
-    purpose?: FundPurpose;
     horizon?: FundHorizon;
     capKind?: FundCapKind;
     capValue?: number | null;

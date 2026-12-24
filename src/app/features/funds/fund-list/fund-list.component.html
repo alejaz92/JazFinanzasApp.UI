@@ -43,7 +43,6 @@
                     </td>
                     <td class="align-middle">
                         {{ row.fund.name }}
-                        <div class="small text-muted">{{ row.purpose }}</div>
                     </td>
                     <td class="align-middle d-none d-md-table-cell">{{ row.horizon }}</td>
                     <td class="align-middle d-none d-md-table-cell">{{ row.cap }}</td>
@@ -64,7 +63,6 @@
                     <tr *ngFor="let row of archived">
                         <td class="align-middle">
                             {{ row.fund.name }}
-                            <div class="small text-muted">{{ row.purpose }}</div>
                         </td>
                         <td class="align-middle" style="width: 150px;">
                             <ng-container *ngTemplateOutlet="actions; context: { row: row }"></ng-container>

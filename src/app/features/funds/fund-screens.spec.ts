@@ -12,13 +12,13 @@ import { ToastService } from '../../core/services/toast.service';
 import { Fund } from './models/fund.model';
 
 const fund = (id: number, name: string, overrides: Partial<Fund> = {}): Fund => ({
-    id, name, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: 1,
+    id, name, isDefault: false, horizon: 'MEDIUM', priority: 1,
     capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING', isArchived: false, ...overrides,
 });
 
 const funds = [
-    fund(1, 'Día a día', { isDefault: true, purpose: 'DAILY', horizon: 'ANYTIME', priority: null }),
-    fund(2, 'Jubilación', { purpose: 'RETIREMENT', horizon: 'LONG' }),
+    fund(1, 'Día a día', { isDefault: true, horizon: 'ANYTIME', priority: null }),
+    fund(2, 'Jubilación', { horizon: 'LONG' }),
     fund(3, 'Viejo', { isArchived: true, priority: null }),
 ];
 
