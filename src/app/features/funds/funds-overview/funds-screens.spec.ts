@@ -12,7 +12,7 @@ const fund = (fundId: number, fundName: string, overrides: Partial<FundSummary> 
     fundId, fundName, isDefault: false, purpose: 'RETIREMENT', horizon: 'LONG', priority: 1, totalUsd: 500, investmentsUsd: 300,
     cashUsd: 200, reserveUsd: 200, holdings: [],
     composition: [{ group: 'STOCKS', valueUsd: 300, pct: 60 }], deviations: ['60 % en acciones y CEDEARs; referencia, nada.'],
-    referenceNote: null, receivedThisYearUsd: 100, withdrawnThisYearUsd: 40, monthlyPaceUsd: 50, capUsd: 1000, missingToCapUsd: 500,
+    referenceNote: null, receivedThisYearUsd: 100, withdrawnThisYearUsd: 40, monthlyPaceUsd: 50, capUsd: 1000, capBehavior: 'KEEP_RECEIVING', missingToCapUsd: 500,
     monthsToCap: 10, ...overrides,
 });
 
@@ -69,5 +69,49 @@ describe('pantalla de fondos', () => {
     it('calcula el avance hacia el tope', () => {
         expect(capProgress({ capUsd: 1000, missingToCapUsd: 250 })).toBe(75);
         expect(capProgress({ capUsd: null, missingToCapUsd: null })).toBeNull();
+    });
+});
+
+// plan-carteras-como-fondos-v3, Flujo 5: los cuatro textos de un fondo con objetivo.
+describe('pantalla de fondos: objetivo con meta o tope', () => {
+    const textOf = (summary: FundSummary[]): string => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([]),
+                { provide: FundService, useValue: { getSummary: () => of(summary) } },
+                { provide: FundRecommendationService, useValue: { get: () => of({ enabled: true, monthlyBudgetUsd: 2, spentUsd: 0, unavailable: null, items: [] }) } },
+                { provide: AssetService, useValue: { getReferenceAssets: () => of([]) } },
+            ]
+        });
+        const fixture = TestBed.createComponent(FundsOverviewComponent);
+        fixture.detectChanges();
+        return fixture.nativeElement.textContent;
+    };
+
+    it('una meta sin alcanzar dice "Objetivo" y lo que falta', () => {
+        const text = textOf([fund(2, 'Casa', { capBehavior: 'KEEP_RECEIVING', missingToCapUsd: 500, monthsToCap: 10 })]);
+        expect(text).toContain('Objetivo USD');
+        expect(text).toContain('faltan');
+        expect(text).toContain('10 meses a este ritmo');
+        expect(text).not.toContain('Tope USD');
+    });
+
+    it('una meta alcanzada sigue recibiendo, con menos prioridad', () => {
+        const text = textOf([fund(2, 'Emergencias', { capBehavior: 'KEEP_RECEIVING', missingToCapUsd: 0, monthsToCap: null })]);
+        expect(text).toContain('Llegó a su objetivo: sigue recibiendo, con menos prioridad');
+        expect(text).not.toContain('faltan');
+    });
+
+    it('un tope sin alcanzar dice "Tope" y lo que falta', () => {
+        const text = textOf([fund(2, 'Vacaciones', { capBehavior: 'STOP', missingToCapUsd: 700, monthsToCap: 7 })]);
+        expect(text).toContain('Tope USD');
+        expect(text).toContain('faltan');
+        expect(text).not.toContain('Objetivo USD');
+    });
+
+    it('un tope alcanzado está completo y ya no recibe', () => {
+        const text = textOf([fund(2, 'Mudanza', { capBehavior: 'STOP', missingToCapUsd: 0, monthsToCap: null })]);
+        expect(text).toContain('Completo: ya no recibe');
+        expect(text).not.toContain('Llegó a su objetivo');
     });
 });

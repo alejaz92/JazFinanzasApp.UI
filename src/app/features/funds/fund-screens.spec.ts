@@ -13,7 +13,7 @@ import { Fund } from './models/fund.model';
 
 const fund = (id: number, name: string, overrides: Partial<Fund> = {}): Fund => ({
     id, name, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: 1,
-    capKind: 'NONE', capValue: null, isArchived: false, ...overrides,
+    capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING', isArchived: false, ...overrides,
 });
 
 const funds = [

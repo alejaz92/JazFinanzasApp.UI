@@ -44,21 +44,8 @@ export class FundAllocationService {
     return this.http.put<ExtraordinaryIncome>(`${this.url}/extraordinary/${id}/decision`, { isExtraordinary });
   }
 
-  // Repetirlo sobre uno ya aceptado devuelve su reparto.
-  acceptExtraordinary(id: number): Observable<FundAllocation> {
-    return this.http.post<FundAllocation>(`${this.url}/extraordinary/${id}/accept`, {});
-  }
-
   rejectExtraordinary(id: number): Observable<void> {
     return this.http.post<void>(`${this.url}/extraordinary/${id}/reject`, {});
-  }
-
-  confirmExtraordinary(id: number, lines: FundAllocationAmount[]): Observable<FundAllocation> {
-    return this.http.post<FundAllocation>(`${this.url}/extraordinary/${id}/confirm`, { lines });
-  }
-
-  skipExtraordinary(id: number): Observable<void> {
-    return this.http.post<void>(`${this.url}/extraordinary/${id}/skip`, {});
   }
 
   // Los ajustes del reparto; hasta el primer guardado rigen los valores por defecto.

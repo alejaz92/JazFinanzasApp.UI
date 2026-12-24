@@ -1,4 +1,4 @@
-import { FundHorizon, FundPurpose } from './fund.model';
+import { FundCapBehavior, FundHorizon, FundPurpose } from './fund.model';
 
 // `GET api/Fund/summary` (plan-carteras-como-fondos, D11): todo en dólares y a la cotización de hoy.
 export type FundSummaryGroup = 'CASH' | 'CRYPTO_STABLE' | 'FCI' | 'BONDS' | 'STOCKS' | 'CRYPTO_VOLATILE';
@@ -24,6 +24,7 @@ export interface FundSummary {
     withdrawnThisYearUsd: number;
     monthlyPaceUsd: number;
     capUsd: number | null;
+    capBehavior: FundCapBehavior;
     missingToCapUsd: number | null;
     monthsToCap: number | null;
 }
@@ -37,7 +38,7 @@ export const SUMMARY_GROUP_LABELS: Record<FundSummaryGroup, string> = {
     CRYPTO_VOLATILE: 'Cripto volátil',
 };
 
-// Qué parte del tope ya está juntada, de 0 a 100; null sin tope.
+// Qué parte del objetivo ya está juntada, de 0 a 100; null sin objetivo.
 export function capProgress(fund: Pick<FundSummary, 'capUsd' | 'missingToCapUsd'>): number | null {
     if (!fund.capUsd || fund.missingToCapUsd == null) return null;
     return Math.round(Math.max(0, Math.min(100, (1 - fund.missingToCapUsd / fund.capUsd) * 100)));

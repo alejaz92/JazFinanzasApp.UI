@@ -4,7 +4,7 @@ import { splitAmounts, splitProblem, splitRows, splitTotal } from './fund-split.
 
 const fund = (id: number, overrides: Partial<Fund> = {}): Fund => ({
     id, name: `Fondo ${id}`, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: id,
-    capKind: 'NONE', capValue: null, isArchived: false, ...overrides,
+    capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING', isArchived: false, ...overrides,
 });
 
 const allocation = (overrides: Partial<FundAllocation> = {}): FundAllocation => ({
