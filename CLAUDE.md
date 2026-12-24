@@ -102,7 +102,7 @@ El asistente habla solo en dólares (decisión del 2026-12-07). Todo texto de un
 
 Karma + Jasmine. Los specs siguen el patrón `*.spec.ts` junto al archivo que prueban (ver `app-initializer.service.spec.ts` como referencia).
 
-**Fondos (ex carteras):** en código son `Fund` / `funds` / `fundTransfer`; en pantalla, "fondo" y "Movimientos entre fondos". Los fondos comunes de inversión se escriben "FCI" para no confundirlos. En `app.routes.ts` y `report.routes.ts` quedan redirecciones desde las direcciones viejas (`portfolio…`).
+**Fondos (ex carteras):** en código son `Fund` / `funds` / `fundTransfer`; en pantalla, "fondo" y "Movimientos entre fondos". Los fondos comunes de inversión se escriben "FCI" para no confundirlos. El objetivo de un fondo se llama "Objetivo" en pantalla (no "Tope"): con `capBehavior` `KEEP_RECEIVING` es una meta ("sigue recibiendo, con menos prioridad") y con `STOP` un tope ("deja de recibir", se escribe "Tope" y "· tope"); los cuatro textos del estado salen de `capState` en `utils/fund-profile.util.ts`. En `app.routes.ts` y `report.routes.ts` quedan redirecciones desde las direcciones viejas (`portfolio…`).
 
 ## Deploy
 

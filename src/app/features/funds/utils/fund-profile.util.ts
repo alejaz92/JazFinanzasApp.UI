@@ -1,4 +1,4 @@
-import { Fund, FundCapKind, FundHorizon, FundPurpose } from '../models/fund.model';
+import { Fund, FundCapBehavior, FundCapKind, FundHorizon, FundPurpose } from '../models/fund.model';
 
 export const PURPOSE_LABELS: Record<FundPurpose, string> = {
     DAILY: 'Día a día',
@@ -31,11 +31,30 @@ export function defaultCap(purpose: FundPurpose): { capKind: FundCapKind; capVal
     return purpose === 'EMERGENCY' ? { capKind: 'MONTHS_OF_SPENDING', capValue: 3 } : { capKind: 'NONE', capValue: null };
 }
 
-export function capLabel(fund: Pick<Fund, 'capKind' | 'capValue'>): string {
-    if (fund.capKind === 'NONE' || fund.capValue == null) return 'Sin tope';
+// El objetivo de un fondo; con "Deja de recibir" (un tope) lo aclara.
+export function capLabel(fund: Pick<Fund, 'capKind' | 'capValue' | 'capBehavior'>): string {
+    if (fund.capKind === 'NONE' || fund.capValue == null) return 'Sin objetivo';
     const value = fund.capValue.toLocaleString('es-AR');
-    if (fund.capKind === 'AMOUNT') return `USD ${value}`;
-    return fund.capValue === 1 ? '1 mes de gasto' : `${value} meses de gasto`;
+    const label = fund.capKind === 'AMOUNT' ? `USD ${value}` : fund.capValue === 1 ? '1 mes de gasto' : `${value} meses de gasto`;
+    return fund.capBehavior === 'STOP' ? `${label} · tope` : label;
+}
+
+export const CAP_BEHAVIOR_LABELS: Record<FundCapBehavior, string> = {
+    KEEP_RECEIVING: 'Sigue recibiendo, con menos prioridad',
+    STOP: 'Deja de recibir',
+};
+
+export const CAP_BEHAVIOR_HELP: Record<FundCapBehavior, string> = {
+    KEEP_RECEIVING: 'Cuando llega, su regla sigue y en lo que se reparte por prioridad pasa al final de la fila. Si la plata baja del objetivo, recupera su lugar.',
+    STOP: 'Para algo con un monto justo, como una mudanza: se completa, se usa y se archiva.',
+};
+
+// Los cuatro estados de un fondo con objetivo (plan-carteras-como-fondos-v3, Flujo 5). `reached`: su plata llegó al objetivo.
+export type CapState = 'GOAL_PENDING' | 'GOAL_REACHED' | 'CEILING_PENDING' | 'CEILING_FULL';
+
+export function capState(capBehavior: FundCapBehavior, reached: boolean): CapState {
+    if (capBehavior === 'STOP') return reached ? 'CEILING_FULL' : 'CEILING_PENDING';
+    return reached ? 'GOAL_REACHED' : 'GOAL_PENDING';
 }
 
 // Los fondos que se ofrecen en los selectores: los archivados no.

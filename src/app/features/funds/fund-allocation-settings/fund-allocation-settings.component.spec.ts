@@ -13,7 +13,7 @@ const settings: FundAllocationSettings = {
     extraordinarySplit: 'PRIORITY', commonAmountUsd: null
 };
 const fund = (id: number, overrides: Partial<Fund> = {}): Fund => ({
-    id, name: `Fondo ${id}`, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: id, capKind: 'NONE', capValue: null,
+    id, name: `Fondo ${id}`, isDefault: false, purpose: 'OTHER', horizon: 'MEDIUM', priority: id, capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING',
     isArchived: false, splitRuleKind: 'NONE', splitRuleValue: null, extraordinaryPct: null, ...overrides
 });
 

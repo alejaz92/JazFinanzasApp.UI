@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { SubmitButtonComponent } from '../../../shared/components/submit-button/submit-button.component';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
 import { FundAddRequest } from '../models/fund-add-request.model';
-import { FundPurpose, FundSplitRuleKind } from '../models/fund.model';
-import { HORIZON_LABELS, PURPOSE_LABELS, defaultCap, defaultHorizon } from '../utils/fund-profile.util';
+import { FundCapBehavior, FundPurpose, FundSplitRuleKind } from '../models/fund.model';
+import { CAP_BEHAVIOR_HELP, CAP_BEHAVIOR_LABELS, HORIZON_LABELS, PURPOSE_LABELS, defaultCap, defaultHorizon } from '../utils/fund-profile.util';
 import { SPLIT_RULE_LABELS, fractionToPercent, percentToFraction, validateRule } from '../utils/fund-split-rule.util';
 
 // La ficha de un fondo (plan-carteras-como-fondos, D2), para el alta y la edición. La prioridad se cambia en la lista.
@@ -29,6 +29,10 @@ export class FundFormComponent implements OnInit {
     // Dólares con un monto fijo; porcentaje con "lo que cobrás".
     ruleValue: number | null = null;
     extraordinaryPercent: number | null = null;
+
+    // Qué pasa al llegar al objetivo (plan-carteras-como-fondos-v3, Flujo 1): sigue recibiendo, por defecto, o deja de recibir.
+    readonly capBehaviors = Object.entries(CAP_BEHAVIOR_LABELS).map(([value, label]) => ({ value: value as FundCapBehavior, label }));
+    readonly capBehaviorHelp = CAP_BEHAVIOR_HELP;
 
     readonly purposes = Object.entries(PURPOSE_LABELS)
         .filter(([value]) => value !== 'DAILY')
@@ -66,7 +70,7 @@ export class FundFormComponent implements OnInit {
         this.save.emit();
     }
 
-    // El destino propone plazo y tope; después se pueden cambiar. Un tope ya puesto no se pisa.
+    // El destino propone plazo y objetivo; después se pueden cambiar. Un objetivo ya puesto no se pisa.
     onPurposeChange(purpose: FundPurpose): void {
         this.model.horizon = defaultHorizon(purpose);
         if (!this.model.capKind || this.model.capKind === 'NONE') {

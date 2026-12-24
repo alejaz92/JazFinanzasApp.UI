@@ -42,16 +42,19 @@
                         </dl>
 
                         <div class="mb-2" *ngIf="capProgress(fund) !== null">
-                            <div class="progress" style="height: 8px;" role="progressbar" aria-label="Avance hacia el tope"
+                            <div class="progress" style="height: 8px;" role="progressbar" aria-label="Avance hacia el objetivo"
                                 [attr.aria-valuenow]="capProgress(fund)" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar" [style.width.%]="capProgress(fund)"></div>
                             </div>
                             <div class="small text-muted">
-                                Tope USD {{ fund.capUsd! | currencyFiatFormat }}:
-                                <ng-container *ngIf="fund.missingToCapUsd; else full">
-                                    faltan {{ fund.missingToCapUsd | currencyFiatFormat }}<span *ngIf="fund.monthsToCap"> ({{ fund.monthsToCap }} meses a este ritmo)</span>
+                                <ng-container [ngSwitch]="capState(fund.capBehavior, !fund.missingToCapUsd)">
+                                    <ng-container *ngSwitchCase="'GOAL_REACHED'">Llegó a su objetivo: sigue recibiendo, con menos prioridad</ng-container>
+                                    <ng-container *ngSwitchCase="'CEILING_FULL'">Completo: ya no recibe</ng-container>
+                                    <ng-container *ngSwitchDefault>
+                                        {{ fund.capBehavior === 'STOP' ? 'Tope' : 'Objetivo' }} USD {{ fund.capUsd! | currencyFiatFormat }}:
+                                        faltan {{ fund.missingToCapUsd! | currencyFiatFormat }}<span *ngIf="fund.monthsToCap"> ({{ fund.monthsToCap }} meses a este ritmo)</span>
+                                    </ng-container>
                                 </ng-container>
-                                <ng-template #full>completo</ng-template>
                             </div>
                         </div>
 

@@ -1,4 +1,6 @@
 // Contratos de `api/FundAllocation` (plan-carteras-como-fondos, D7 y D8). Todo en dólares.
+import { FundCapBehavior } from './fund.model';
+
 // PREPARING: el mes ya tiene su foto pero la propuesta todavía no está (se prepara de madrugada o espera un motivo).
 export type FundAllocationStatus = 'PREPARING' | 'SUGGESTED' | 'CONFIRMED' | 'SKIPPED';
 // Quién armó la propuesta; null en los repartos de antes del plan.
@@ -82,6 +84,7 @@ export interface FundAllocationHistory {
         monthlyUsd: number;
         yearlyUsd: number;
         capUsd: number | null;
+        capBehavior: FundCapBehavior;
         valueUsd: number;
         monthsToCap: number | null;
     }[];

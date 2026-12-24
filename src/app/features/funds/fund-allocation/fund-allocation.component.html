@@ -129,7 +129,7 @@
             <div class="table-responsive">
                 <table class="table table-sm table-bordered">
                     <thead>
-                        <tr><th>Fondo</th><th class="text-end">Tiene</th><th class="text-end">Por mes</th><th class="text-end">En un año</th><th class="text-end">Tope</th></tr>
+                        <tr><th>Fondo</th><th class="text-end">Tiene</th><th class="text-end">Por mes</th><th class="text-end">En un año</th><th class="text-end">Objetivo</th></tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let fund of history.funds">
@@ -139,9 +139,11 @@
                             <td class="text-end">{{ fund.yearlyUsd | currencyFiatFormat }}</td>
                             <td class="text-end">
                                 <ng-container *ngIf="fund.capUsd != null; else noCap">
-                                    {{ fund.capUsd | currencyFiatFormat }}
+                                    {{ fund.capUsd | currencyFiatFormat }}<span class="small text-muted" *ngIf="fund.capBehavior === 'STOP'"> · tope</span>
                                     <div class="small text-muted" *ngIf="fund.monthsToCap">en {{ fund.monthsToCap }} meses</div>
-                                    <div class="small text-success" *ngIf="fund.valueUsd >= fund.capUsd">completo</div>
+                                    <div class="small text-success" *ngIf="fund.valueUsd >= fund.capUsd">
+                                        {{ fund.capBehavior === 'STOP' ? 'Completo: ya no recibe' : 'Llegó: sigue recibiendo, con menos prioridad' }}
+                                    </div>
                                 </ng-container>
                                 <ng-template #noCap>—</ng-template>
                             </td>

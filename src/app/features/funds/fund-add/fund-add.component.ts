@@ -13,7 +13,7 @@ import { BackButtonComponent } from '../../../shared/components/back-button/back
     imports: [BackButtonComponent, FundFormComponent]
 })
 export class FundAddComponent {
-  model: FundAddRequest = { name: '', purpose: 'OTHER', horizon: 'MEDIUM', capKind: 'NONE', capValue: null,
+  model: FundAddRequest = { name: '', purpose: 'OTHER', horizon: 'MEDIUM', capKind: 'NONE', capValue: null, capBehavior: 'KEEP_RECEIVING',
     splitRuleKind: 'NONE', splitRuleValue: null, extraordinaryPct: null };
   isSubmitting = false;
 
