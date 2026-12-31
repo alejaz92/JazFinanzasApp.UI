@@ -46,7 +46,7 @@
                     </td>
                     <td class="align-middle d-none d-md-table-cell">{{ row.horizon }}</td>
                     <td class="align-middle d-none d-md-table-cell">{{ row.cap }}</td>
-                    <td class="align-middle text-end">{{ row.value | currencyFiatFormat }}</td>
+                    <td class="align-middle text-end">{{ row.value | currencyFiatFormat: mainReference?.symbol }}</td>
                     <td class="align-middle">
                         <ng-container *ngTemplateOutlet="actions; context: { row: row }"></ng-container>
                     </td>

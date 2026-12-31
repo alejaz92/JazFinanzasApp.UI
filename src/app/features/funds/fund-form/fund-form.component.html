@@ -29,7 +29,7 @@
                 <input type="number" min="0" step="any" inputmode="decimal" class="form-control" id="capValue" name="capValue"
                     [(ngModel)]="model.capValue">
                 <div class="form-text" *ngIf="model.capKind === 'MONTHS_OF_SPENDING' && capUsd != null">
-                    El objetivo guardado equivale hoy a USD {{ capUsd | currencyFiatFormat }}.
+                    El objetivo guardado equivale hoy a {{ capUsd | currencyFiatFormat: 'USD' }}.
                 </div>
             </div>
             <div class="col-md-6 mt-3" *ngIf="model.capKind !== 'NONE'">
