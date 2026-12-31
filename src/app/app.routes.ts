@@ -61,7 +61,7 @@ export const routes: Routes = [
   },
   {
     path: 'management/fund/allocation',
-    loadComponent: () => import('./features/funds/fund-allocation/fund-allocation.component').then(m => m.FundAllocationComponent),
+    loadComponent: () => import('./features/funds/fund-split-page/fund-split-page.component').then(m => m.FundSplitPageComponent),
     canActivate: [AuthGuard]
   },
   {
