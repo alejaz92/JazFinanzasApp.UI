@@ -11,11 +11,19 @@
     </div>
 
     <ng-container *ngIf="!loadFailed">
+        <div class="d-flex align-items-center gap-2 mb-3" id="currency">
+            <span class="small">Ver totales en</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Moneda de los totales">
+                <button type="button" class="btn" *ngFor="let option of currencies" [id]="'currency-' + option" [attr.aria-pressed]="currency === option"
+                    [class.btn-primary]="currency === option" [class.btn-outline-primary]="currency !== option" (click)="setCurrency(option)">{{ option }}</button>
+            </div>
+        </div>
+
         <!-- 1. La cuenta -->
         <section *ngIf="!split && account" id="account">
             <p class="text-muted">
                 Lo que hay hoy, {{ account.date | date: 'dd/MM' }}, menos lo que ya tiene destino. Podés corregir cualquier renglón.
-                Los pesos van a dólares a {{ account.pesosPerUsd | currencyFiatFormat }}.
+                1 USD = {{ account.pesosPerUsd | currencyFiatFormat: 'ARS' }}.
             </p>
 
             <div class="mb-3 small" id="payDay">
@@ -41,7 +49,7 @@
                     <span>
                         <i [class]="section.open ? 'bi-chevron-down me-2' : 'bi-chevron-right me-2'"></i>{{ section.title }}
                     </span>
-                    <strong class="text-nowrap">{{ section.sign * section.totalUsd | currencyFiatFormat: 'US$' }}</strong>
+                    <strong class="text-nowrap">{{ sectionTotal(section) | currencyFiatFormat: currency }}</strong>
                 </button>
 
                 <ul class="list-group list-group-flush" *ngIf="section.open">
@@ -57,35 +65,35 @@
                                     Vence el {{ edit.row.dueDate | date: 'dd/MM' }}{{ edit.row.dueDateEstimated ? ' (fecha estimada)' : '' }}
                                 </div>
                                 <div class="small text-muted" *ngIf="edit.row.lastPaid != null">
-                                    Pagaste {{ edit.row.lastPaid | currencyFiatFormat }}{{ edit.row.reason ? '; ' + edit.row.reason : '' }}
+                                    Pagaste {{ edit.row.lastPaid | currencyFiatFormat: 'ARS' }}{{ edit.row.reason ? '; ' + edit.row.reason : '' }}
                                 </div>
                                 <div class="small text-muted" *ngIf="edit.row.lastPaid == null && edit.row.reason">{{ edit.row.reason }}</div>
                                 <details class="small text-muted" *ngIf="edit.row.detail.length">
                                     <summary>De qué está hecho</summary>
                                     <div *ngFor="let part of edit.row.detail">
                                         {{ part.label }}:
-                                        <span *ngIf="part.pesos">{{ part.pesos | currencyFiatFormat }}</span>
-                                        <span *ngIf="part.dollars"> {{ part.dollars | currencyFiatFormat: 'US$' }}</span>
+                                        <span *ngIf="part.pesos">{{ part.pesos | currencyFiatFormat: 'ARS' }}</span>
+                                        <span *ngIf="part.dollars"> {{ part.dollars | currencyFiatFormat: 'USD' }}</span>
                                         <span class="fst-italic" *ngIf="part.reason"> ({{ part.reason }})</span>
                                     </div>
                                 </details>
                             </div>
 
                             <ng-container *ngIf="edit.row.kind !== 'RESERVED'; else reserved">
-                                <div class="col-8 col-md-4">
+                                <div class="col-7 col-md-4">
                                     <div class="input-group input-group-sm mb-1" *ngIf="edit.showPesos">
-                                        <span class="input-group-text">$</span>
+                                        <span class="input-group-text">ARS</span>
                                         <input type="number" step="0.01" inputmode="decimal" class="form-control text-end" [name]="edit.row.key + '-pesos'"
                                             [attr.aria-label]="'Pesos de ' + edit.row.label" [disabled]="edit.exclude" [(ngModel)]="edit.pesos" (ngModelChange)="refresh()">
                                     </div>
                                     <div class="input-group input-group-sm" *ngIf="edit.showDollars">
-                                        <span class="input-group-text">US$</span>
+                                        <span class="input-group-text">USD</span>
                                         <input type="number" step="0.01" inputmode="decimal" class="form-control text-end" [name]="edit.row.key + '-dollars'"
                                             [attr.aria-label]="'Dólares de ' + edit.row.label" [disabled]="edit.exclude" [(ngModel)]="edit.dollars" (ngModelChange)="refresh()">
                                     </div>
                                 </div>
-                                <div class="col-4 col-md-2 text-end">
-                                    <div class="small text-nowrap">{{ usdOf(edit) | currencyFiatFormat: 'US$' }}</div>
+                                <div class="col-5 col-md-2 text-end">
+                                    <div class="small text-nowrap text-muted" *ngIf="showsValue(edit)">= {{ valueOf(edit) | currencyFiatFormat: currency }}</div>
                                     <div class="form-check form-check-inline me-0 small">
                                         <input class="form-check-input" type="checkbox" [id]="'exclude-' + edit.row.key" [name]="'exclude-' + edit.row.key"
                                             [(ngModel)]="edit.exclude" (ngModelChange)="refresh()">
@@ -94,7 +102,7 @@
                                 </div>
                             </ng-container>
                             <ng-template #reserved>
-                                <div class="col-12 col-md-6 text-end small">{{ edit.dollars ?? 0 | currencyFiatFormat: 'US$' }}</div>
+                                <div class="col-12 col-md-6 text-end">{{ valueOf(edit) | currencyFiatFormat: currency }}</div>
                             </ng-template>
                         </div>
                     </li>
@@ -104,8 +112,8 @@
             <div class="alert alert-warning" id="nextMonth" *ngIf="account.nextMonth.shortfallUsd > 0">
                 <div>
                     El mes que viene no alcanza con lo que cobrás habitualmente: faltarían unos
-                    <strong>{{ account.nextMonth.shortfallUsd | currencyFiatFormat: 'US$' }}</strong>
-                    ({{ account.nextMonth.shortfallPesos | currencyFiatFormat }}).
+                    <strong>{{ account.nextMonth.shortfallUsd | currencyFiatFormat: 'USD' }}</strong>
+                    ({{ account.nextMonth.shortfallPesos | currencyFiatFormat: 'ARS' }}).
                 </div>
                 <div class="form-check mt-1">
                     <input class="form-check-input" type="checkbox" id="keepNextMonth" name="keepNextMonth" [(ngModel)]="keepNextMonth" (ngModelChange)="refresh()">
@@ -113,9 +121,14 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-2">
-                <span class="h5 mb-0">Para repartir</span>
-                <span class="h4 mb-0" id="total">{{ total | currencyFiatFormat: 'US$' }}</span>
+            <div class="border-top pt-3 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="h5 mb-0">Para repartir</span>
+                    <span class="h4 mb-0" id="total">{{ totalValue | currencyFiatFormat: currency }}</span>
+                </div>
+                <div class="small text-muted text-end" *ngIf="currency === 'ARS'" id="totalUsd">
+                    A los fondos va en dólares enteros: {{ total | currencyFiatFormat: 'USD' }}.
+                </div>
             </div>
 
             <div class="alert alert-info" id="nothingToSplit" *ngIf="total <= 0">
@@ -130,24 +143,25 @@
             </div>
             <div class="small text-muted text-end mt-1" id="claudeNote">
                 <ng-container *ngIf="claudeUnavailableText; else cost">{{ claudeUnavailableText }} Podés usar las reglas.</ng-container>
-                <ng-template #cost>Pedirle la propuesta a Claude cuesta hasta {{ account.claudeCostUsd | currencyFiatFormat: 'US$' }}.</ng-template>
+                <ng-template #cost>Pedirle la propuesta a Claude cuesta hasta {{ account.claudeCostUsd | currencyFiatFormat: 'USD' }}.</ng-template>
             </div>
         </section>
 
         <!-- 2. La propuesta -->
         <section *ngIf="split" id="proposal">
             <p class="mb-2">
-                Para repartir: <strong>{{ split.amountUsd | currencyFiatFormat: 'US$' }}</strong>
+                Para repartir: <strong>{{ split.amountUsd | currencyFiatFormat: 'USD' }}</strong>
+                <span class="text-muted" *ngIf="currency === 'ARS' && split.account">({{ inView(split.amountUsd) | currencyFiatFormat: 'ARS' }})</span>
                 <span class="badge ms-2" id="sourceBadge" *ngIf="sourceLabel" [class.bg-primary]="split.source === 'CLAUDE'"
                     [class.bg-secondary]="split.source !== 'CLAUDE'">{{ sourceLabel }}</span>
             </p>
             <details class="small text-muted mb-3" *ngIf="split.account as from">
                 <summary>De dónde sale</summary>
-                <div>Plata libre: {{ from.freeCash.totalUsd | currencyFiatFormat: 'US$' }}</div>
-                <div>Faltaba pagar: {{ from.unpaid.totalUsd | currencyFiatFormat: 'US$' }}</div>
-                <div>Día a día: {{ from.daily.totalUsd | currencyFiatFormat: 'US$' }}</div>
-                <div>Vence antes de cobrar: {{ from.beforeIncome.totalUsd | currencyFiatFormat: 'US$' }}</div>
-                <div *ngIf="from.nextMonth.keep">Guardado para el mes que viene: {{ from.nextMonth.shortfallUsd | currencyFiatFormat: 'US$' }}</div>
+                <div>Plata libre: {{ inView(from.freeCash.totalUsd) | currencyFiatFormat: currency }}</div>
+                <div>Faltaba pagar: {{ inView(from.unpaid.totalUsd) | currencyFiatFormat: currency }}</div>
+                <div>Día a día: {{ inView(from.daily.totalUsd) | currencyFiatFormat: currency }}</div>
+                <div>Vence antes de cobrar: {{ inView(from.beforeIncome.totalUsd) | currencyFiatFormat: currency }}</div>
+                <div *ngIf="from.nextMonth.keep">Guardado para el mes que viene: {{ inView(from.nextMonth.shortfallUsd) | currencyFiatFormat: currency }}</div>
             </details>
 
             <ng-container *ngIf="split.status === 'PREPARING'">
@@ -176,18 +190,21 @@
                 <div class="row g-2 align-items-center mb-2" *ngFor="let line of lines">
                     <div class="col-7">
                         <label [for]="'line-' + line.fundId">{{ line.name }}</label>
-                        <div class="small text-muted">Sugerido: {{ line.suggested | currencyFiatFormat: 'US$' }}</div>
+                        <div class="small text-muted">Sugerido: {{ line.suggested | currencyFiatFormat: 'USD' }}</div>
                         <div class="small fst-italic" *ngIf="line.reason">{{ line.reason }}</div>
                     </div>
                     <div class="col-5">
-                        <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control text-end" [id]="'line-' + line.fundId"
-                            [name]="'line-' + line.fundId" [(ngModel)]="line.amount" (ngModelChange)="refreshLines()">
+                        <div class="input-group">
+                            <span class="input-group-text">USD</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control text-end" [id]="'line-' + line.fundId"
+                                [name]="'line-' + line.fundId" [(ngModel)]="line.amount" (ngModelChange)="refreshLines()">
+                        </div>
                     </div>
                 </div>
 
-                <p class="mb-1" id="linesTotal">Apartás <strong>{{ linesTotal | currencyFiatFormat: 'US$' }}</strong>.</p>
+                <p class="mb-1" id="linesTotal">Apartás <strong>{{ linesTotal | currencyFiatFormat: 'USD' }}</strong>.</p>
                 <p class="small text-muted mb-2">
-                    Efectivo del día a día sin apartar: {{ split.freeCashUsd | currencyFiatFormat: 'US$' }}. No se mueve plata entre cuentas.
+                    Efectivo del día a día sin apartar: {{ split.freeCashUsd | currencyFiatFormat: 'USD' }}. No se mueve plata entre cuentas.
                 </p>
                 <div class="alert alert-warning py-2" id="problemBox" *ngIf="problem">{{ problem }}</div>
                 <div class="d-flex justify-content-end gap-2">
@@ -206,14 +223,14 @@
         <div class="border rounded p-2 mb-2" *ngFor="let done of history.splits">
             <div class="d-flex justify-content-between">
                 <span>{{ done.confirmedAt | date: 'dd/MM/yyyy' }}</span>
-                <strong>{{ totalOf(done) | currencyFiatFormat: 'US$' }}</strong>
+                <strong>{{ totalOf(done) | currencyFiatFormat: 'USD' }}</strong>
             </div>
-            <div class="small text-muted" *ngFor="let line of received(done)">{{ line.fundName }}: {{ line.confirmedUsd ?? 0 | currencyFiatFormat: 'US$' }}</div>
+            <div class="small text-muted" *ngFor="let line of received(done)">{{ line.fundName }}: {{ line.confirmedUsd ?? 0 | currencyFiatFormat: 'USD' }}</div>
         </div>
     </section>
 
     <section class="mt-4" id="pace" *ngIf="history && history.funds.length">
-        <h2 class="h5">A este ritmo (US$)</h2>
+        <h2 class="h5">A este ritmo (USD)</h2>
         <div class="table-responsive">
             <table class="table table-sm table-bordered">
                 <thead>
@@ -222,12 +239,12 @@
                 <tbody>
                     <tr *ngFor="let fund of history.funds">
                         <td>{{ fund.fundName }}</td>
-                        <td class="text-end">{{ fund.valueUsd | currencyFiatFormat: 'US$' }}</td>
-                        <td class="text-end">{{ fund.monthlyUsd | currencyFiatFormat: 'US$' }}</td>
-                        <td class="text-end">{{ fund.yearlyUsd | currencyFiatFormat: 'US$' }}</td>
+                        <td class="text-end">{{ fund.valueUsd | currencyFiatFormat: 'USD' }}</td>
+                        <td class="text-end">{{ fund.monthlyUsd | currencyFiatFormat: 'USD' }}</td>
+                        <td class="text-end">{{ fund.yearlyUsd | currencyFiatFormat: 'USD' }}</td>
                         <td class="text-end">
                             <ng-container *ngIf="fund.capUsd != null; else noCap">
-                                {{ fund.capUsd | currencyFiatFormat: 'US$' }}<span class="small text-muted" *ngIf="fund.capBehavior === 'STOP'"> · tope</span>
+                                {{ fund.capUsd | currencyFiatFormat: 'USD' }}<span class="small text-muted" *ngIf="fund.capBehavior === 'STOP'"> · tope</span>
                                 <div class="small text-muted" *ngIf="fund.monthsToCap">en {{ fund.monthsToCap }} meses</div>
                                 <div class="small text-success" *ngIf="fund.valueUsd >= fund.capUsd">
                                     {{ fund.capBehavior === 'STOP' ? 'Completo: ya no recibe' : 'Llegó: sigue recibiendo, con menos prioridad' }}
