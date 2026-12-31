@@ -36,7 +36,7 @@ export class FundEditComponent implements OnInit, OnDestroy {
         next: (fund) => {
           this.fund = fund;
           this.model = { name: fund.name, horizon: fund.horizon, capKind: fund.capKind, capValue: fund.capValue, capBehavior: fund.capBehavior,
-            splitRuleKind: fund.splitRuleKind ?? 'NONE', splitRuleValue: fund.splitRuleValue ?? null, extraordinaryPct: fund.extraordinaryPct ?? null };
+            splitRuleKind: fund.splitRuleKind ?? 'NONE', splitRuleValue: fund.splitRuleValue ?? null };
           this.isLoading = false;
         },
         error: () => {

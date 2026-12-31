@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
-import { FundAllocationAmount } from '../models/fund-allocation.model';
-import { FundSplit, FundSplitHistory, FundSplitMode, SplitAccount, SplitCorrections } from '../models/fund-split.model';
+import { FundSplit, FundSplitAmount, FundSplitHistory, FundSplitMode, FundSplitSettings, SplitAccount, SplitCorrections } from '../models/fund-split.model';
 
 @Injectable({
   providedIn: 'root'
@@ -35,7 +34,7 @@ export class FundSplitService {
     return this.http.post<FundSplit>(`${this.url}/${id}/rules`, {});
   }
 
-  confirm(id: number, lines: FundAllocationAmount[]): Observable<FundSplit> {
+  confirm(id: number, lines: FundSplitAmount[]): Observable<FundSplit> {
     return this.http.post<FundSplit>(`${this.url}/${id}/confirm`, { lines });
   }
 
@@ -45,5 +44,13 @@ export class FundSplitService {
 
   getHistory(): Observable<FundSplitHistory> {
     return this.http.get<FundSplitHistory>(`${this.url}/history`);
+  }
+
+  getSettings(): Observable<FundSplitSettings> {
+    return this.http.get<FundSplitSettings>(`${this.url}/settings`);
+  }
+
+  updateSettings(settings: FundSplitSettings): Observable<FundSplitSettings> {
+    return this.http.put<FundSplitSettings>(`${this.url}/settings`, settings);
   }
 }

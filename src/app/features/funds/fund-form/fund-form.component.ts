@@ -26,9 +26,8 @@ export class FundFormComponent implements OnInit {
     // La regla del reparto (plan-carteras-como-fondos-v2, D2). En pantalla los porcentajes se escriben como 3; el modelo lleva 0,03.
     readonly ruleKinds = Object.entries(SPLIT_RULE_LABELS).map(([value, label]) => ({ value: value as FundSplitRuleKind, label }));
     ruleKind: FundSplitRuleKind = 'NONE';
-    // Dólares con un monto fijo; porcentaje con "lo que cobrás".
+    // Dólares con un monto fijo; porcentaje con "lo que se reparte".
     ruleValue: number | null = null;
-    extraordinaryPercent: number | null = null;
 
     // Qué pasa al llegar al objetivo (plan-carteras-como-fondos-v3, Flujo 1): sigue recibiendo, por defecto, o deja de recibir.
     readonly capBehaviors = Object.entries(CAP_BEHAVIOR_LABELS).map(([value, label]) => ({ value: value as FundCapBehavior, label }));
@@ -37,9 +36,9 @@ export class FundFormComponent implements OnInit {
     readonly horizons = Object.entries(HORIZON_LABELS).map(([value, label]) => ({ value, label }));
 
     ngOnInit(): void {
-        this.ruleKind = this.model.splitRuleKind ?? 'NONE';
-        this.ruleValue = this.ruleKind === 'INCOME_PCT' ? fractionToPercent(this.model.splitRuleValue) : this.model.splitRuleValue ?? null;
-        this.extraordinaryPercent = fractionToPercent(this.model.extraordinaryPct) || null;
+        const kind = this.model.splitRuleKind ?? 'NONE';
+        this.ruleKind = kind === 'INCOME_PCT' ? 'SPLIT_PCT' : kind;
+        this.ruleValue = this.ruleKind === 'SPLIT_PCT' ? fractionToPercent(this.model.splitRuleValue) : this.model.splitRuleValue ?? null;
         this.syncRule();
     }
 
@@ -50,15 +49,13 @@ export class FundFormComponent implements OnInit {
 
     // El mensaje que impide guardar, o null.
     get ruleError(): string | null {
-        return this.isDefault ? null : validateRule(this.ruleKind, this.ruleValue, this.extraordinaryPercent);
+        return this.isDefault ? null : validateRule(this.ruleKind, this.ruleValue);
     }
 
     syncRule(): void {
         this.model.splitRuleKind = this.ruleKind;
         this.model.splitRuleValue = this.ruleKind === 'FIXED_USD' ? this.ruleValue
-            : this.ruleKind === 'INCOME_PCT' ? percentToFraction(this.ruleValue) : null;
-        // Sin porcentaje se manda 0: es la forma de borrar el que había.
-        this.model.extraordinaryPct = percentToFraction(this.extraordinaryPercent) ?? 0;
+            : this.ruleKind === 'SPLIT_PCT' ? percentToFraction(this.ruleValue) : null;
     }
 
     onSubmit(): void {

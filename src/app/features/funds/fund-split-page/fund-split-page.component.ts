@@ -5,9 +5,9 @@ import { RouterLink } from '@angular/router';
 import { Observable, forkJoin } from 'rxjs';
 import { FundSplitService } from '../services/fund-split.service';
 import { FundSplit, FundSplitHistory, FundSplitMode, SplitAccount } from '../models/fund-split.model';
-import { SOURCE_LABELS } from '../utils/fund-allocation.util';
+import { claudeUnavailableText } from '../utils/claude-unavailable.util';
 import {
-  CLAUDE_UNAVAILABLE_TEXTS, EditSection, LineRow, SPLIT_POLL_MS, confirmProblem, corrections, editSections, linesTotal, recalculate, rowUsd
+  EditSection, LineRow, SOURCE_LABELS, SPLIT_POLL_MS, confirmProblem, corrections, editSections, linesTotal, reapply, recalculate, rowUsd
 } from './fund-split-page.util';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ToastService } from '../../../core/services/toast.service';
@@ -32,6 +32,10 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
   sections: EditSection[] = [];
   keepNextMonth = false;
   total = 0;
+
+  // El día de cobro, mientras se cambia; null para que lo calcule la app.
+  editingPayDay = false;
+  payDay: number | null = null;
 
   lines: LineRow[] = [];
   linesTotal = 0;
@@ -65,8 +69,7 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
   }
 
   get claudeUnavailableText(): string | null {
-    const reason = this.split ? this.split.claudeUnavailable : this.account?.claudeUnavailable;
-    return reason ? CLAUDE_UNAVAILABLE_TEXTS[reason] : null;
+    return claudeUnavailableText(this.split ? this.split.claudeUnavailable : this.account?.claudeUnavailable);
   }
 
   get sourceLabel(): string | null {
@@ -84,6 +87,28 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
   refreshLines(): void {
     this.linesTotal = linesTotal(this.lines);
     this.problem = this.split ? confirmProblem(this.lines, this.split.freeCashUsd) : null;
+  }
+
+  editPayDay(): void {
+    this.splitService.getSettings().subscribe({
+      next: settings => {
+        this.payDay = settings.salaryDay;
+        this.editingPayDay = true;
+      },
+      error: error => this.toastService.error(error?.error?.message || 'No se pudo cargar el día de cobro')
+    });
+  }
+
+  savePayDay(): void {
+    const salaryDay = this.payDay || null;
+    if (salaryDay != null && !(Number.isInteger(salaryDay) && salaryDay >= 1 && salaryDay <= 28)) {
+      this.toastService.error('El día de cobro va del 1 al 28.');
+      return;
+    }
+    this.save(this.splitService.updateSettings({ salaryDay }), 'Día de cobro guardado', () => {
+      this.editingPayDay = false;
+      this.reloadAccount();
+    });
   }
 
   start(mode: FundSplitMode): void {
@@ -135,6 +160,21 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
       }
     });
     this.loadHistory();
+  }
+
+  // Vuelve a pedir la cuenta sin perder lo que se había corregido.
+  private reloadAccount(): void {
+    this.splitService.getAccount().subscribe({
+      next: account => {
+        const previous = this.sections;
+        const keep = this.keepNextMonth;
+        this.showAccount(account);
+        this.keepNextMonth = keep;
+        reapply(this.sections, previous);
+        this.refresh();
+      },
+      error: error => this.toastService.error(error?.error?.message || 'No se pudo actualizar la cuenta')
+    });
   }
 
   private showAccount(account: SplitAccount): void {

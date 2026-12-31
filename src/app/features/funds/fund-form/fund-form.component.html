@@ -42,16 +42,16 @@
         </div>
 
         <h2 class="h5 mt-4">Reparto</h2>
-        <p class="text-muted small mb-0">Cuánto le toca a este fondo cada mes cuando se reparte la plata. La propuesta del mes parte de acá.</p>
+        <p class="text-muted small mb-0">Cuánto le toca a este fondo cada vez que se reparte. La propuesta parte de acá.</p>
         <div class="row">
             <div class="col-md-6 mt-3">
-                <label class="form-label" for="ruleKind">Cuánto le toca por mes</label>
+                <label class="form-label" for="ruleKind">Cuánto le toca</label>
                 <select class="form-select" id="ruleKind" name="ruleKind" [(ngModel)]="ruleKind" (ngModelChange)="onRuleKindChange()">
                     <option *ngFor="let kind of ruleKinds" [value]="kind.value">{{ kind.label }}</option>
                 </select>
             </div>
-            <div class="col-md-6 mt-3" *ngIf="ruleKind === 'FIXED_USD' || ruleKind === 'INCOME_PCT'">
-                <label class="form-label" for="ruleValue">{{ ruleKind === 'FIXED_USD' ? 'Dólares por mes' : 'Porcentaje de lo que cobrás' }}</label>
+            <div class="col-md-6 mt-3" *ngIf="ruleKind === 'FIXED_USD' || ruleKind === 'SPLIT_PCT'">
+                <label class="form-label" for="ruleValue">{{ ruleKind === 'FIXED_USD' ? 'Dólares' : 'Porcentaje de lo que se reparte' }}</label>
                 <div class="input-group">
                     <input type="number" min="0" step="any" inputmode="decimal" class="form-control" id="ruleValue" name="ruleValue"
                         [(ngModel)]="ruleValue" (ngModelChange)="syncRule()">
@@ -59,18 +59,7 @@
                 </div>
             </div>
             <div class="col-md-6 mt-3" *ngIf="ruleKind === 'COMMON_SHARE'">
-                <p class="form-text mb-0 mt-md-4">Se queda con una parte del monto común, que se pone una vez en "Configurar el reparto" y se divide por prioridad.</p>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-6 mt-3">
-                <label class="form-label" for="extraordinaryPercent">Porcentaje de los extraordinarios</label>
-                <div class="input-group">
-                    <input type="number" min="0" max="100" step="any" inputmode="decimal" class="form-control" id="extraordinaryPercent"
-                        name="extraordinaryPercent" [(ngModel)]="extraordinaryPercent" (ngModelChange)="syncRule()">
-                    <span class="input-group-text">%</span>
-                </div>
-                <div class="form-text">Solo se usa si los extraordinarios se dividen por porcentaje. Lo que ningún fondo se lleva queda en el día a día.</div>
+                <p class="form-text mb-0 mt-md-4">Se queda con una parte de lo que queda después de los montos fijos y los porcentajes, por prioridad.</p>
             </div>
         </div>
         <div class="alert alert-danger mt-3 mb-0" role="alert" *ngIf="ruleError">{{ ruleError }}</div>

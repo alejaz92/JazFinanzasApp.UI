@@ -1,14 +1,11 @@
-import { FundAllocationWaitReason } from '../models/fund-allocation.model';
-import { SplitAccount, SplitAccountRow, SplitAccountSection, SplitCorrections } from '../models/fund-split.model';
+import { FundSplitSource, SplitAccount, SplitAccountRow, SplitAccountSection, SplitCorrections } from '../models/fund-split.model';
 
 // Cada cuánto se consulta una propuesta que Claude está armando. El backend la da por cortada a los 10 minutos.
 export const SPLIT_POLL_MS = 5_000;
 
-export const CLAUDE_UNAVAILABLE_TEXTS: Record<FundAllocationWaitReason, string> = {
-    ASSISTANT_DISABLED: 'Tu usuario no tiene el asistente habilitado.',
-    NO_CREDIT: 'No hay saldo para Claude.',
-    BUDGET_REACHED: 'Llegaste al tope de gasto del mes para Claude. Se renueva el día 1.',
-    MONTH_NOT_READY: 'Claude no puede armar la propuesta por ahora.',
+export const SOURCE_LABELS: Record<FundSplitSource, string> = {
+    CLAUDE: 'Propuesta de Claude',
+    RULES: 'Propuesta por reglas: no tiene en cuenta cómo viene el mes',
 };
 
 // Un renglón de la cuenta mientras se corrige.
@@ -86,6 +83,18 @@ export function recalculate(sections: EditSection[], account: SplitAccount, keep
     }
     if (keepNextMonth) total -= account.nextMonth.shortfallUsd;
     return Math.floor(round2(total));
+}
+
+// Lo que se había escrito, sobre una cuenta recién pedida.
+export function reapply(sections: EditSection[], previous: EditSection[]): void {
+    const edited = new Map(previous.flatMap(s => s.rows).map(r => [r.row.key, r]));
+    for (const edit of sections.flatMap(s => s.rows)) {
+        const before = edited.get(edit.row.key);
+        if (!before || edit.row.kind === 'RESERVED') continue;
+        edit.exclude = before.exclude;
+        if (before.pesos !== before.row.calculatedPesos) edit.pesos = before.pesos;
+        if (before.dollars !== before.row.calculatedDollars) edit.dollars = before.dollars;
+    }
 }
 
 // Solo lo que se cambió respecto de lo calculado.

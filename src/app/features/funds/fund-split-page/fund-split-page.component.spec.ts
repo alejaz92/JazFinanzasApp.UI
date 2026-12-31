@@ -40,7 +40,7 @@ describe('FundSplitPageComponent', () => {
         accountValue = account();
         openValue = null;
         service = jasmine.createSpyObj<FundSplitService>('FundSplitService',
-            ['getAccount', 'getOpen', 'getHistory', 'start', 'retry', 'useRules', 'confirm', 'discard']);
+            ['getAccount', 'getOpen', 'getHistory', 'start', 'retry', 'useRules', 'confirm', 'discard', 'getSettings', 'updateSettings']);
         service.getAccount.and.callFake(() => of(accountValue));
         service.getOpen.and.callFake(() => of(openValue));
         service.getHistory.and.returnValue(of({ splits: [], funds: [] }));
@@ -49,6 +49,8 @@ describe('FundSplitPageComponent', () => {
         service.useRules.and.returnValue(of(split()));
         service.retry.and.returnValue(of(split({ status: 'PREPARING', generating: true, lines: [] })));
         service.discard.and.returnValue(of(undefined));
+        service.getSettings.and.returnValue(of({ salaryDay: null }));
+        service.updateSettings.and.callFake(settings => of(settings));
 
         TestBed.configureTestingModule({
             providers: [
@@ -182,6 +184,30 @@ describe('FundSplitPageComponent', () => {
         expect(service.getOpen).toHaveBeenCalledTimes(2);
         discardPeriodicTasks();
     }));
+
+    it('changes the pay day and keeps what had been corrected', () => {
+        const { component, edit, change, button } = create();
+        edit('card:3:2026-12').exclude = true;
+        change();
+
+        button('editPayDay').click();
+        component.payDay = 10;
+        component.savePayDay();
+
+        expect(service.updateSettings).toHaveBeenCalledWith({ salaryDay: 10 });
+        expect(service.getAccount).toHaveBeenCalledTimes(2);
+        expect(edit('card:3:2026-12').exclude).toBeTrue();
+        expect(component.total).toBe(800);
+    });
+
+    it('does not save a pay day that is not one', () => {
+        const { component } = create();
+
+        component.payDay = 31;
+        component.savePayDay();
+
+        expect(service.updateSettings).not.toHaveBeenCalled();
+    });
 
     it('says when the account cannot be loaded', () => {
         service.getAccount.and.returnValue(throwError(() => ({ error: { message: 'No hay cotización.' } })));

@@ -189,14 +189,20 @@
             <div id="home-pending-list" class="card-body p-0" *ngIf="pendingOpen && canTogglePending">
                 <div class="list-group list-group-flush">
                     <ng-container *ngFor="let item of pending">
-                        <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
-                            <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
-                            <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
-                        </a>
+                        <div *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex align-items-center">
+                            <a class="d-flex flex-grow-1 justify-content-between align-items-center text-reset text-decoration-none" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
+                                <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
+                                <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
+                            </a>
+                            <button type="button" class="btn-close ms-2" *ngIf="item.canDismiss" [attr.aria-label]="'Descartar: ' + item.title" title="Descartar hasta fin de mes"
+                                (click)="dismiss(item)"></button>
+                        </div>
                         <ng-template #pendingRow>
                             <div class="list-group-item">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
+                                    <button type="button" class="btn-close ms-2" *ngIf="item.canDismiss" [attr.aria-label]="'Descartar: ' + item.title" title="Descartar hasta fin de mes"
+                                        (click)="dismiss(item)"></button>
                                 </div>
                             </div>
                         </ng-template>

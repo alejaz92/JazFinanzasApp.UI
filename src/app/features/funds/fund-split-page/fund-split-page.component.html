@@ -18,6 +18,23 @@
                 Los pesos van a dólares a {{ account.pesosPerUsd | currencyFiatFormat }}.
             </p>
 
+            <div class="mb-3 small" id="payDay">
+                <ng-container *ngIf="!editingPayDay; else payDayForm">
+                    Calculado como que cobrás el día {{ account.payDay }}.
+                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="editPayDay" (click)="editPayDay()">Cambiar</button>
+                </ng-container>
+                <ng-template #payDayForm>
+                    <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="savePayDay()">
+                        <label for="payDayInput">Día de cobro</label>
+                        <input type="number" min="1" max="28" step="1" inputmode="numeric" class="form-control form-control-sm w-auto" id="payDayInput"
+                            name="payDayInput" [(ngModel)]="payDay">
+                        <button type="submit" class="btn btn-primary btn-sm" [disabled]="isSaving">Guardar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="editingPayDay = false">Cancelar</button>
+                        <span class="text-muted">Vacío, lo calcula la app.</span>
+                    </form>
+                </ng-template>
+            </div>
+
             <div class="card mb-2" *ngFor="let section of sections" [id]="'section-' + section.key">
                 <button type="button" class="btn card-header d-flex justify-content-between align-items-center w-100 text-start"
                     [attr.aria-expanded]="section.open" (click)="section.open = !section.open">

@@ -1,5 +1,6 @@
 // Contratos de `api/FundSplit` (plan-carteras-como-fondos-v4). Cada renglón en su moneda; `usd` es lo que pesa en el total.
-import { FundAllocationHistory, FundAllocationSource, FundAllocationWaitReason } from './fund-allocation.model';
+import { ClaudeUnavailableReason } from '../utils/claude-unavailable.util';
+import { FundCapBehavior } from './fund.model';
 
 export type SplitRowKind = 'CASH' | 'RESERVED' | 'CARD' | 'RECURRING' | 'DAILY';
 
@@ -39,7 +40,7 @@ export interface SplitAccount {
     nextMonth: { month: string; shortfallPesos: number; shortfallUsd: number; keep: boolean };
     // Dólares enteros; puede ser cero o negativo.
     totalUsd: number;
-    claudeUnavailable: FundAllocationWaitReason | null;
+    claudeUnavailable: ClaudeUnavailableReason | null;
     claudeCostUsd: number;
 }
 
@@ -58,6 +59,30 @@ export interface SplitCorrections {
 
 export type FundSplitStatus = 'PREPARING' | 'SUGGESTED' | 'CONFIRMED' | 'DISCARDED';
 export type FundSplitMode = 'RULES' | 'CLAUDE';
+// Quién armó la propuesta.
+export type FundSplitSource = 'CLAUDE' | 'RULES';
+
+export interface FundSplitAmount {
+    fundId: number;
+    amountUsd: number;
+}
+
+// El ritmo de un fondo.
+export interface FundPace {
+    fundId: number;
+    fundName: string;
+    monthlyUsd: number;
+    yearlyUsd: number;
+    capUsd: number | null;
+    capBehavior: FundCapBehavior;
+    valueUsd: number;
+    monthsToCap: number | null;
+}
+
+export interface FundSplitSettings {
+    // El día de cobro elegido (1 a 28); null para que lo calcule la app.
+    salaryDay: number | null;
+}
 
 export interface FundSplitLine {
     fundId: number;
@@ -73,7 +98,7 @@ export interface FundSplit {
     createdAt: string;
     confirmedAt: string | null;
     status: FundSplitStatus;
-    source: FundAllocationSource | null;
+    source: FundSplitSource | null;
     amountUsd: number;
     // Efectivo que todavía se puede apartar; solo en un reparto abierto.
     freeCashUsd: number;
@@ -81,7 +106,7 @@ export interface FundSplit {
     warning: string | null;
     generating: boolean;
     lastError: string | null;
-    claudeUnavailable: FundAllocationWaitReason | null;
+    claudeUnavailable: ClaudeUnavailableReason | null;
     // La cuenta de la que salió, como estaba entonces; null en la historia.
     account: SplitAccount | null;
     lines: FundSplitLine[];
@@ -89,5 +114,5 @@ export interface FundSplit {
 
 export interface FundSplitHistory {
     splits: FundSplit[];
-    funds: FundAllocationHistory['funds'];
+    funds: FundPace[];
 }

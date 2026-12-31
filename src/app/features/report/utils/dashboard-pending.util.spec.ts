@@ -40,10 +40,12 @@ describe('dashboard-pending.util', () => {
         expect(pendingAction('FundReservesUnbacked')).toBe('Sacar de un fondo');
     });
 
-    it('el reparto pendiente y el ingreso extraordinario llevan a la pantalla del reparto', () => {
-        expect(pendingRoute(item('FundAllocationPending'))).toEqual(['/management/fund/allocation']);
-        expect(pendingRoute(item('ExtraordinaryIncomePending'))).toEqual(['/management/fund/allocation']);
-        expect(pendingAction('FundAllocationPending')).toBe('Ver reparto');
+    it('los avisos del reparto llevan a la pantalla Repartir', () => {
+        for (const kind of ['FundSplitUnpaid', 'FundSplitReady', 'FundSplitReminder'] as const) {
+            expect(pendingRoute(item(kind))).toEqual(['/management/fund/allocation']);
+            expect(pendingIcon(kind)).not.toBe('bi-info-circle');
+        }
+        expect(pendingAction('FundSplitReady')).toBe('Repartir');
     });
 
     // plan-gastos-recurrentes.md, Fase 18
