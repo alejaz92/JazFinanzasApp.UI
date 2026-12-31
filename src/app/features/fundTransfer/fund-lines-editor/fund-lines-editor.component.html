@@ -61,7 +61,7 @@
         </div>
     </div>
     <div class="small text-muted" *ngIf="availableOf(line.fromFundId) !== null">
-        {{ fundName(line.fromFundId) }} tiene disponibles USD {{ availableOf(line.fromFundId)! | currencyFiatFormat }}
+        {{ fundName(line.fromFundId) }} tiene disponibles {{ availableOf(line.fromFundId)! | currencyFiatFormat: 'USD' }}
     </div>
 </div>
 

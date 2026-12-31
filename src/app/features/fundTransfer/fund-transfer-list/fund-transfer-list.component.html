@@ -35,7 +35,7 @@
                         <div *ngFor="let line of transfer.cash">
                             Efectivo de {{ line.fundName }}:
                             <span [class.text-success]="line.amountUsd > 0" [class.text-danger]="line.amountUsd < 0">
-                                {{ line.amountUsd > 0 ? '+' : '' }}USD {{ line.amountUsd | currencyFiatFormat }}
+                                {{ line.amountUsd > 0 ? '+' : '' }}{{ line.amountUsd | currencyFiatFormat: 'USD' }}
                             </span>
                         </div>
                     </td>

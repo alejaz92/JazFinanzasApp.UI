@@ -14,7 +14,7 @@
     </div>
 
     <ng-container *ngIf="!failed">
-        <p class="text-muted">Entre todos: <strong class="text-body">USD {{ totalUsd | currencyFiatFormat }}</strong></p>
+        <p class="text-muted">Entre todos: <strong class="text-body">{{ totalUsd | currencyFiatFormat: 'USD' }}</strong></p>
 
         <div class="row g-3">
             <div class="col-md-6 col-xl-4" *ngFor="let fund of funds">
@@ -23,20 +23,20 @@
                         <strong>{{ fund.fundName }}</strong>
                     </div>
                     <div class="card-body">
-                        <div class="fs-4 fw-semibold">USD {{ fund.totalUsd | currencyFiatFormat }}</div>
+                        <div class="fs-4 fw-semibold">{{ fund.totalUsd | currencyFiatFormat: 'USD' }}</div>
 
                         <dl class="row small mb-2">
                             <dt class="col-7 fw-normal">Invertido</dt>
-                            <dd class="col-5 text-end mb-0">{{ fund.investmentsUsd | currencyFiatFormat }}</dd>
+                            <dd class="col-5 text-end mb-0">{{ fund.investmentsUsd | currencyFiatFormat: 'USD' }}</dd>
                             <dt class="col-7 fw-normal">{{ fund.isDefault ? 'Efectivo libre' : 'Efectivo apartado' }}</dt>
-                            <dd class="col-5 text-end mb-0">{{ fund.cashUsd | currencyFiatFormat }}</dd>
+                            <dd class="col-5 text-end mb-0">{{ fund.cashUsd | currencyFiatFormat: 'USD' }}</dd>
                             <ng-container *ngIf="!fund.isDefault">
                                 <dt class="col-7 fw-normal">Recibido este año</dt>
-                                <dd class="col-5 text-end mb-0">{{ fund.receivedThisYearUsd | currencyFiatFormat }}</dd>
+                                <dd class="col-5 text-end mb-0">{{ fund.receivedThisYearUsd | currencyFiatFormat: 'USD' }}</dd>
                                 <dt class="col-7 fw-normal">Sacado este año</dt>
-                                <dd class="col-5 text-end mb-0">{{ fund.withdrawnThisYearUsd | currencyFiatFormat }}</dd>
+                                <dd class="col-5 text-end mb-0">{{ fund.withdrawnThisYearUsd | currencyFiatFormat: 'USD' }}</dd>
                                 <dt class="col-7 fw-normal">Ritmo por mes</dt>
-                                <dd class="col-5 text-end mb-0">{{ fund.monthlyPaceUsd | currencyFiatFormat }}</dd>
+                                <dd class="col-5 text-end mb-0">{{ fund.monthlyPaceUsd | currencyFiatFormat: 'USD' }}</dd>
                             </ng-container>
                         </dl>
 
@@ -50,8 +50,8 @@
                                     <ng-container *ngSwitchCase="'GOAL_REACHED'">Llegó a su objetivo: sigue recibiendo, con menos prioridad</ng-container>
                                     <ng-container *ngSwitchCase="'CEILING_FULL'">Completo: ya no recibe</ng-container>
                                     <ng-container *ngSwitchDefault>
-                                        {{ fund.capBehavior === 'STOP' ? 'Tope' : 'Objetivo' }} USD {{ fund.capUsd! | currencyFiatFormat }}:
-                                        faltan {{ fund.missingToCapUsd! | currencyFiatFormat }}<span *ngIf="fund.monthsToCap"> ({{ fund.monthsToCap }} meses a este ritmo)</span>
+                                        {{ fund.capBehavior === 'STOP' ? 'Tope' : 'Objetivo' }} {{ fund.capUsd! | currencyFiatFormat: 'USD' }}:
+                                        faltan {{ fund.missingToCapUsd! | currencyFiatFormat: 'USD' }}<span *ngIf="fund.monthsToCap"> ({{ fund.monthsToCap }} meses a este ritmo)</span>
                                     </ng-container>
                                 </ng-container>
                             </div>

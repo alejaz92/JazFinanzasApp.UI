@@ -15,12 +15,12 @@
         <div class="alert alert-info" *ngIf="notes.length">
             <div *ngFor="let note of notes">{{ note }}</div>
         </div>
-        <p>Dólares del día a día que todavía se pueden apartar: <strong>USD {{ freeDollarsUsd | currencyFiatFormat }}</strong></p>
+        <p>Dólares del día a día que todavía se pueden apartar: <strong>{{ freeDollarsUsd | currencyFiatFormat: 'USD' }}</strong></p>
 
         <app-fund-lines-editor [funds]="funds" [holdings]="holdings" [investments]="investments" [cash]="cash" (changed)="onLinesChanged()">
         </app-fund-lines-editor>
 
-        <h2 class="h5 mt-4">Cómo queda (USD)</h2>
+        <h2 class="h5 mt-4">Cómo queda</h2>
         <div class="alert alert-warning py-2" *ngIf="previewStale">Cambiaste líneas: volvé a mirar cómo queda antes de confirmar.</div>
 
         <div class="table-responsive" [class.opacity-50]="previewStale">
@@ -35,13 +35,13 @@
                 <tbody *ngFor="let fund of preview">
                     <tr class="table-active">
                         <th>{{ fund.name }}</th>
-                        <th class="text-end">{{ fund.before | currencyFiatFormat }}</th>
-                        <th class="text-end">{{ fund.after | currencyFiatFormat }}</th>
+                        <th class="text-end">{{ fund.before | currencyFiatFormat: 'USD' }}</th>
+                        <th class="text-end">{{ fund.after | currencyFiatFormat: 'USD' }}</th>
                     </tr>
                     <tr *ngFor="let group of fund.groups">
                         <td class="ps-3 small">{{ group.label }}</td>
-                        <td class="text-end small">{{ group.before | currencyFiatFormat }}</td>
-                        <td class="text-end small">{{ group.after | currencyFiatFormat }}</td>
+                        <td class="text-end small">{{ group.before | currencyFiatFormat: 'USD' }}</td>
+                        <td class="text-end small">{{ group.after | currencyFiatFormat: 'USD' }}</td>
                     </tr>
                 </tbody>
             </table>

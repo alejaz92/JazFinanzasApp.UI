@@ -10,7 +10,7 @@
     <div class="alert alert-warning" *ngIf="!failed && !fund">El fondo no ha sido encontrado.</div>
 
     <ng-container *ngIf="fund">
-        <p class="fs-4 fw-semibold mb-2">USD {{ fund.totalUsd | currencyFiatFormat }}</p>
+        <p class="fs-4 fw-semibold mb-2">{{ fund.totalUsd | currencyFiatFormat: 'USD' }}</p>
 
         <div class="alert alert-warning py-2" *ngFor="let deviation of fund.deviations">{{ deviation }}</div>
         <p class="small text-muted" *ngIf="fund.referenceNote">{{ fund.referenceNote }}</p>
@@ -22,7 +22,7 @@
                 <tr *ngFor="let part of fund.composition">
                     <td>{{ groupLabels[part.group] }}</td>
                     <td class="text-end">{{ part.pct | currencyInvestmentFormat }} %</td>
-                    <td class="text-end">USD {{ part.valueUsd | currencyFiatFormat }}</td>
+                    <td class="text-end">{{ part.valueUsd | currencyFiatFormat: 'USD' }}</td>
                 </tr>
             </tbody>
         </table>
@@ -30,14 +30,14 @@
         <div class="table-responsive" *ngIf="fund.holdings.length">
             <table class="table table-sm table-hover">
                 <thead>
-                    <tr><th>Activo</th><th>Cuenta</th><th class="text-end">Cantidad</th><th class="text-end">USD</th></tr>
+                    <tr><th>Activo</th><th>Cuenta</th><th class="text-end">Cantidad</th><th class="text-end">Monto</th></tr>
                 </thead>
                 <tbody>
                     <tr *ngFor="let holding of fund.holdings">
                         <td>{{ holding.symbol }}<div class="small text-muted">{{ holding.assetName }}</div></td>
                         <td>{{ holding.accountName }}</td>
                         <td class="text-end">{{ holding.quantity | currencyInvestmentFormat }}</td>
-                        <td class="text-end">{{ holding.valueUsd | currencyFiatFormat }}</td>
+                        <td class="text-end">{{ holding.valueUsd | currencyFiatFormat: 'USD' }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -57,7 +57,7 @@
             <div class="table-responsive" *ngIf="withdrawals.length">
                 <table class="table table-sm table-hover">
                     <thead>
-                        <tr><th>Fecha</th><th>Qué</th><th class="text-end">USD</th><th>Nota</th></tr>
+                        <tr><th>Fecha</th><th>Qué</th><th class="text-end">Monto</th><th>Nota</th></tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let w of withdrawals">
@@ -66,7 +66,7 @@
                                 <ng-container *ngIf="w.kind === 'CASH'">Efectivo</ng-container>
                                 <ng-container *ngIf="w.kind === 'INVESTMENT'">{{ w.symbol || w.assetName }}<span class="small text-muted" *ngIf="w.quantity"> · {{ w.quantity | currencyInvestmentFormat }}</span><span class="small text-warning" *ngIf="!w.valued"> · sin cotización</span></ng-container>
                             </td>
-                            <td class="text-end">{{ w.amountUsd | currencyFiatFormat }}</td>
+                            <td class="text-end">{{ w.amountUsd | currencyFiatFormat: 'USD' }}</td>
                             <td>{{ w.note }}</td>
                         </tr>
                     </tbody>

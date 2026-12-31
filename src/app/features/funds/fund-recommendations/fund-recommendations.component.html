@@ -2,7 +2,7 @@
     <div class="card-header d-flex flex-wrap justify-content-between gap-2">
         <span>Recomendaciones de inversión</span>
         <span class="small text-muted" *ngIf="data?.enabled">
-            Gasto de Claude del mes: US$ {{ data!.spentUsd | number: '1.2-2' }} de {{ data!.monthlyBudgetUsd | number: '1.2-2' }}
+            Gasto de Claude del mes: USD {{ data!.spentUsd | number: '1.2-2' }} de {{ data!.monthlyBudgetUsd | number: '1.2-2' }}
         </span>
     </div>
     <div class="card-body">
