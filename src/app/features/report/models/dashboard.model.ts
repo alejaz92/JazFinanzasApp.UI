@@ -40,10 +40,10 @@ export interface DashboardThermometer {
 // Fase 18: 'RecurringPriceRise' (un fijo o suscripción subió, desde la marca de suba) y 'RecurringChargePending' (un cobro marcado como "no vino y
 // no se sabe por qué" hace más de una semana). Los dos llevan a la ficha (LinkId).
 // plan-carteras-como-fondos.md: 'FundReservesUnbacked' — hay más plata apartada en fondos que efectivo en el del día a día (Amount = lo que falta, en USD).
-// 'FundAllocationPending' (el reparto del mes sin decidir) y 'ExtraordinaryIncomePending' (un ingreso sin contestar o sin repartir; LinkId = su id).
+// plan-carteras-como-fondos-v4: 'FundSplitUnpaid', 'FundSplitReady' y 'FundSplitReminder' (uno solo a la vez; Amount en USD). Se pueden descartar.
 export type DashboardPendingKind = 'CardDue' | 'OpenSharedEvent' | 'PersonDebt' | 'TripWithoutRecentExpense' | 'StaleQuote' | 'BondCollection'
     | 'CategorySpike' | 'LargeMovement' | 'MissingIncome' | 'AssistantFinding' | 'AssistantQualityReviewDue' | 'CardPurchaseMismatch'
-    | 'RecurringExpenseMissing' | 'RecurringPriceRise' | 'RecurringChargePending' | 'FundReservesUnbacked' | 'FundAllocationPending' | 'ExtraordinaryIncomePending';
+    | 'RecurringExpenseMissing' | 'RecurringPriceRise' | 'RecurringChargePending' | 'FundReservesUnbacked' | 'FundSplitUnpaid' | 'FundSplitReady' | 'FundSplitReminder';
 export type DashboardPendingSeverity = 'info' | 'warning' | 'danger';
 
 export interface DashboardPendingItem {
@@ -57,6 +57,8 @@ export interface DashboardPendingItem {
     // Solo para AssistantFinding.
     findingId: number | null;
     severity: DashboardPendingSeverity;
+    // Se puede descartar hasta fin de mes.
+    canDismiss?: boolean;
 }
 
 // plan-inicio-rapido.md (D2): el resumen de Inicio y del Panorama se pide en cuatro bloques por separado, para pintar cada uno apenas llega.

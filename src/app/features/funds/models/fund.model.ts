@@ -2,9 +2,9 @@ export type FundHorizon = 'ANYTIME' | 'SHORT' | 'MEDIUM' | 'LONG';
 export type FundCapKind = 'NONE' | 'AMOUNT' | 'MONTHS_OF_SPENDING';
 // Qué pasa al llegar al objetivo (plan-carteras-como-fondos-v3): una meta sigue recibiendo, con menos prioridad; un tope deja de recibir.
 export type FundCapBehavior = 'KEEP_RECEIVING' | 'STOP';
-// Cuánto le toca a un fondo por mes (plan-carteras-como-fondos-v2, D2): nada, un monto fijo en dólares, una fracción de lo que
-// se cobra o una parte del monto común.
-export type FundSplitRuleKind = 'NONE' | 'FIXED_USD' | 'INCOME_PCT' | 'COMMON_SHARE';
+// Cuánto le toca a un fondo en cada reparto (plan-carteras-como-fondos-v4, D12): nada, un monto fijo en dólares, una fracción de lo
+// que se reparte o una parte de lo que queda. INCOME_PCT es una regla vieja que el reparto toma como SPLIT_PCT.
+export type FundSplitRuleKind = 'NONE' | 'FIXED_USD' | 'SPLIT_PCT' | 'INCOME_PCT' | 'COMMON_SHARE';
 
 export interface Fund {
     id: number;
@@ -19,10 +19,9 @@ export interface Fund {
     // Sin objetivo siempre es KEEP_RECEIVING y no se usa.
     capBehavior: FundCapBehavior;
     isArchived: boolean;
-    // La regla del reparto. El valor son dólares (FIXED_USD) o una fracción (INCOME_PCT: 0,03 es 3 %); los extraordinarios, una fracción.
+    // La regla del reparto. El valor son dólares (FIXED_USD) o una fracción (SPLIT_PCT: 0,03 es 3 %).
     splitRuleKind?: FundSplitRuleKind;
     splitRuleValue?: number | null;
-    extraordinaryPct?: number | null;
     // El objetivo en dólares; solo viene al pedir un fondo.
     capUsd?: number | null;
 }

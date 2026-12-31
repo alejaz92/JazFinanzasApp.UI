@@ -9,6 +9,7 @@ import { DashboardService } from '../../report/services/dashboard.service';
 import { BlockState, DashboardCommitments, DashboardMonth, DashboardNetWorth, DashboardPendingItem } from '../../report/models/dashboard.model';
 import { NetWorthMonthlyPoint } from '../../report/models/net-worth.model';
 import { pendingIcon, pendingAction, pendingRoute, pendingQueryParams, pendingBadgeClass, pendingIconClass, pendingSummary, pendingSeverityBadgeClass } from '../../report/utils/dashboard-pending.util';
+import { ToastService } from '../../../core/services/toast.service';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
 import { ChartThemeService } from '../../../shared/services/chart-theme.service';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
@@ -48,6 +49,7 @@ export class HomeComponent implements OnInit {
     private readonly assetService = inject(AssetService);
     private readonly dashboardService = inject(DashboardService);
     private readonly chartTheme = inject(ChartThemeService);
+    private readonly toastService = inject(ToastService);
     private readonly currencyPipe = new CurrencyFiatFormatPipe();
 
     userName = '';
@@ -179,6 +181,18 @@ export class HomeComponent implements OnInit {
             },
             error: () => this.pendingState = 'error'
         });
+    }
+
+    // El aviso sale de la bandeja en el acto; si no se pudo guardar, vuelve.
+    dismiss(item: DashboardPendingItem): void {
+      const before = this.pending;
+      this.pending = before.filter(p => p !== item);
+      this.dashboardService.dismissPending(item).subscribe({
+        error: () => {
+          this.pending = before;
+          this.toastService.error('No se pudo descartar el aviso');
+        }
+      });
     }
 
     // ── Estado derivado ─────────────────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideToastr } from 'ngx-toastr';
 
 import { PanoramaComponent } from './panorama.component';
 import { DashboardNetWorth } from '../models/dashboard.model';
@@ -35,6 +36,7 @@ describe('PanoramaComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, RouterTestingModule, PanoramaComponent],
+      providers: [provideToastr()],
       schemas: [NO_ERRORS_SCHEMA]
     });
     http = TestBed.inject(HttpTestingController);
@@ -54,6 +56,18 @@ describe('PanoramaComponent', () => {
     expect(find('/net-worth').length).toBe(0);
     expect(find('/month').length).toBe(0);
     expect(component.currencyChosen).toBeFalse();
+  });
+
+  it('descartar un aviso lo saca de la bandeja y lo guarda', () => {
+    chooseCurrency(7); // sin moneda elegida no se dibuja nada de abajo
+    one('/api/dashboard/pending').flush([{ kind: 'FundSplitReminder', title: 'Fondos', detail: null, amount: 500, assetSymbol: 'USD',
+      date: null, linkId: null, findingId: null, severity: 'info', canDismiss: true }]);
+    fixture.detectChanges();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.list-group .btn-close')!.click();
+
+    expect(one('/api/dashboard/pending/dismiss').request.body).toEqual({ kind: 'FundSplitReminder', linkId: null });
+    expect(component.pending.length).toBe(0);
   });
 
   it('al elegir la moneda pide patrimonio y mes, y ya no pide Monthly ni General aparte', () => {

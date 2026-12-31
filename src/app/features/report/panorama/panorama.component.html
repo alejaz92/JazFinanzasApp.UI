@@ -265,9 +265,10 @@
                     <li>Una deuda suelta pendiente con una persona (gastos compartidos sin evento).</li>
                     <li>Un viaje en curso sin gastos cargados hace varios días.</li>
                     <li>Un activo (o una familia entera) sin cotización actualizada.</li>
+                    <li>Que ya podés repartir entre los fondos, o qué falta pagar antes.</li>
                     <li>Una categoría que este mes va muy por encima de su promedio, un egreso mucho mayor que cualquier otro de su categoría, o un ingreso habitual que todavía no llegó.</li>
                     <li>Un hallazgo del asistente, si lo tenés habilitado: se puede calificar y descartar desde acá.</li>
-                    <li>Cada fila lleva a donde se resuelve. Si no hay nada, dice «Todo al día».</li>
+                    <li>Cada fila lleva a donde se resuelve. Las de tarjetas y reparto se pueden descartar hasta fin de mes. Si no hay nada, dice «Todo al día».</li>
                 </ul>
             </app-info-button>
         </div>
@@ -280,14 +281,20 @@
             <p class="text-body-secondary p-3 mb-0" *ngIf="pendingState === 'ready' && pending.length === 0">Todo al día.</p>
             <div class="list-group list-group-flush" *ngIf="pendingState === 'ready' && pending.length > 0">
                 <ng-container *ngFor="let item of pending">
-                    <a *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex justify-content-between align-items-center" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
-                        <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
-                        <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
-                    </a>
+                    <div *ngIf="pendingRoute(item) as route; else pendingRow" class="list-group-item d-flex align-items-center">
+                        <a class="d-flex flex-grow-1 justify-content-between align-items-center text-reset text-decoration-none" [routerLink]="route" [queryParams]="pendingQueryParams(item)">
+                            <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
+                            <span class="badge" [ngClass]="pendingBadgeClass(item)">{{ pendingAction(item.kind) }}</span>
+                        </a>
+                        <button type="button" class="btn-close ms-2" *ngIf="item.canDismiss" [attr.aria-label]="'Descartar: ' + item.title" title="Descartar hasta fin de mes"
+                            (click)="dismiss(item)"></button>
+                    </div>
                     <ng-template #pendingRow>
                         <div class="list-group-item">
                             <div class="d-flex justify-content-between align-items-center">
                                 <ng-container *ngTemplateOutlet="pendingContent; context: { item: item }"></ng-container>
+                                <button type="button" class="btn-close ms-2" *ngIf="item.canDismiss" [attr.aria-label]="'Descartar: ' + item.title" title="Descartar hasta fin de mes"
+                                    (click)="dismiss(item)"></button>
                             </div>
                         </div>
                     </ng-template>

@@ -8,6 +8,7 @@ import { BlockState, DashboardCommitments, DashboardMonth, DashboardNetWorth, Da
 import { NetWorthTotal, NetWorthMonthlyPoint } from '../models/net-worth.model';
 import { pendingIcon, pendingAction, pendingRoute, pendingQueryParams, pendingBadgeClass, pendingIconClass } from '../utils/dashboard-pending.util';
 import { ReportContextService } from '../../../shared/services/report-context.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { ChartComponent } from '../../../shared/components/chart/chart.component';
 import { ChartThemeService } from '../../../shared/services/chart-theme.service';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
@@ -36,6 +37,7 @@ import { InfoButtonComponent } from '../../../shared/components/info-button/info
 export class PanoramaComponent {
     private readonly dashboardService = inject(DashboardService);
     private readonly chartTheme = inject(ChartThemeService);
+    private readonly toastService = inject(ToastService);
     protected readonly reportContext = inject(ReportContextService);
 
     // Un estado por bloque: cada uno se dibuja, falla y se reintenta por su cuenta.
@@ -128,6 +130,18 @@ export class PanoramaComponent {
             },
             error: () => this.pendingState = 'error'
         });
+    }
+
+    // El aviso sale de la bandeja en el acto; si no se pudo guardar, vuelve.
+    dismiss(item: DashboardPendingItem): void {
+      const before = this.pending;
+      this.pending = before.filter(p => p !== item);
+      this.dashboardService.dismissPending(item).subscribe({
+        error: () => {
+          this.pending = before;
+          this.toastService.error('No se pudo descartar el aviso');
+        }
+      });
     }
 
     // ── Estado derivado ─────────────────────────────────────────────────────────────────────

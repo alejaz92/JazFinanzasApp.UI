@@ -3,7 +3,7 @@ import { DatePipe, DecimalPipe, NgFor, NgIf, NgTemplateOutlet } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { FundRecommendationService } from '../services/fund-recommendation.service';
 import { FundRecommendation, FundRecommendationOption, FundRecommendations } from '../models/fund-recommendation.model';
-import { waitReasonText } from '../utils/fund-allocation.util';
+import { claudeUnavailableText } from '../utils/claude-unavailable.util';
 import { FundSummary } from '../models/fund-summary.model';
 
 export interface FundRecommendationBlock {
@@ -41,7 +41,7 @@ export class FundRecommendationsComponent implements OnInit, OnDestroy {
 
   // D13: sin saldo o con el tope del mes agotado no se puede pedir; el mismo texto que usa el reparto.
   get unavailableText(): string | null {
-    return waitReasonText(this.data?.unavailable ?? null);
+    return claudeUnavailableText(this.data?.unavailable);
   }
 
   ngOnInit(): void {

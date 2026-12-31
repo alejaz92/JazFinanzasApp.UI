@@ -27,4 +27,9 @@ export class DashboardService {
   getPending(): Observable<DashboardPendingItem[]> {
     return this.http.get<DashboardPendingItem[]>(`${environment.apiBaseURL}/api/dashboard/pending`);
   }
+
+  // Lo saca de la bandeja hasta fin de mes.
+  dismissPending(item: DashboardPendingItem): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseURL}/api/dashboard/pending/dismiss`, { kind: item.kind, linkId: item.linkId });
+  }
 }

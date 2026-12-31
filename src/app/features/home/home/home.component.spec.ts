@@ -122,6 +122,41 @@ describe('HomeComponent', () => {
     expect(component.isFirstUse).toBeFalse();
   });
 
+  // plan-carteras-como-fondos-v4, D16
+  describe('descartar un aviso', () => {
+    const notice = (): DashboardPendingItem => ({
+      ...pendingItem('info'), kind: 'FundSplitReady', title: 'Fondos', linkId: null, canDismiss: true
+    });
+
+    it('lo saca de la bandeja y lo guarda', () => {
+      one('/api/dashboard/pending').flush([notice(), pendingItem('warning')]);
+
+      component.dismiss(component.pending[0]);
+
+      const request = one('/api/dashboard/pending/dismiss');
+      expect(request.request.body).toEqual({ kind: 'FundSplitReady', linkId: null });
+      request.flush(null);
+      expect(component.pending.length).toBe(1);
+    });
+
+    it('lo devuelve si no se pudo guardar', () => {
+      one('/api/dashboard/pending').flush([notice()]);
+
+      component.dismiss(component.pending[0]);
+      one('/api/dashboard/pending/dismiss').flush('error', { status: 500, statusText: 'Server Error' });
+
+      expect(component.pending.length).toBe(1);
+    });
+
+    it('solo muestra el botón en los que se pueden descartar', () => {
+      one('/api/dashboard/pending').flush([notice(), pendingItem('warning')]);
+      component.togglePending();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('#home-pending-list .btn-close').length).toBe(1);
+    });
+  });
+
   // plan-inicio-rapido.md, D9: la bandeja va plegada y recuerda si el usuario la abrió.
   describe('bandeja de pendientes plegable', () => {
     it('arranca plegada, con la cantidad de avisos y el color de la gravedad más alta', () => {

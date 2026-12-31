@@ -7,10 +7,9 @@ export interface FundAddRequest {
     capKind?: FundCapKind;
     capValue?: number | null;
     capBehavior?: FundCapBehavior;
-    // El valor de la regla y los extraordinarios van como fracción (3 % es 0,03); la pantalla los muestra en porcentaje.
+    // El porcentaje de la regla va como fracción (3 % es 0,03); la pantalla lo muestra en porcentaje.
     splitRuleKind?: FundSplitRuleKind;
     splitRuleValue?: number | null;
-    extraordinaryPct?: number | null;
     priority?: number;
     isArchived?: boolean;
 }
