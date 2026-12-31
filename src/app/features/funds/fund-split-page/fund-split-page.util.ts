@@ -125,6 +125,20 @@ export function corrections(sections: EditSection[], keepNextMonth: boolean): Sp
     return result;
 }
 
+// En qué moneda se ven los totales; cada monto se sigue corrigiendo en la suya.
+export type ViewCurrency = 'ARS' | 'USD';
+
+export function rowValue(edit: EditRow, pesosPerUsd: number, currency: ViewCurrency): number {
+    if (currency === 'USD') return rowUsd(edit, pesosPerUsd);
+    if (edit.exclude) return 0;
+    return round2((Number(edit.pesos) || 0) + (Number(edit.dollars) || 0) * pesosPerUsd);
+}
+
+export function sectionValue(section: EditSection, pesosPerUsd: number, currency: ViewCurrency): number {
+    if (currency === 'USD') return section.totalUsd;
+    return round2(section.rows.reduce((sum, r) => sum + rowValue(r, pesosPerUsd, currency), 0));
+}
+
 export interface LineRow {
     fundId: number;
     name: string;

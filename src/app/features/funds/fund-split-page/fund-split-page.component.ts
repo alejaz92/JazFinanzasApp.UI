@@ -7,12 +7,14 @@ import { FundSplitService } from '../services/fund-split.service';
 import { FundSplit, FundSplitHistory, FundSplitMode, SplitAccount } from '../models/fund-split.model';
 import { claudeUnavailableText } from '../utils/claude-unavailable.util';
 import {
-  EditSection, LineRow, SOURCE_LABELS, SPLIT_POLL_MS, confirmProblem, corrections, editSections, linesTotal, reapply, recalculate, rowUsd
+  EditSection, LineRow, SOURCE_LABELS, SPLIT_POLL_MS, confirmProblem, corrections, editSections, linesTotal, reapply, recalculate, rowValue, sectionValue, EditRow, ViewCurrency
 } from './fund-split-page.util';
 import { LoadingComponent } from '../../../core/components/loading/loading.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { BackButtonComponent } from '../../../shared/components/back-button/back-button.component';
 import { CurrencyFiatFormatPipe } from '../../../shared/pipes/currencyFiatFormat/currency-fiat-format.pipe';
+
+const CURRENCY_STORAGE_KEY = 'jaz-split-currency';
 
 // Repartir entre fondos (plan-carteras-como-fondos-v4, Flujos 1, 2 y 4): la cuenta de lo que hay, la propuesta y lo ya repartido.
 @Component({
@@ -31,7 +33,11 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
 
   sections: EditSection[] = [];
   keepNextMonth = false;
+  // Dólares enteros: lo que se reparte.
   total = 0;
+  // En qué moneda se ven los totales; se recuerda en el dispositivo.
+  currency: ViewCurrency = storedCurrency();
+  readonly currencies: ViewCurrency[] = ['ARS', 'USD'];
 
   // El día de cobro, mientras se cambia; null para que lo calcule la app.
   editingPayDay = false;
@@ -76,8 +82,39 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
     return this.split?.source ? SOURCE_LABELS[this.split.source] : null;
   }
 
-  usdOf(edit: EditSection['rows'][number]): number {
-    return rowUsd(edit, this.account!.pesosPerUsd);
+  setCurrency(currency: ViewCurrency): void {
+    this.currency = currency;
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, currency);
+    } catch {
+      // Sin localStorage la elección no persiste.
+    }
+  }
+
+  valueOf(edit: EditRow): number {
+    return rowValue(edit, this.account!.pesosPerUsd, this.currency);
+  }
+
+  sectionTotal(section: EditSection): number {
+    return section.sign * sectionValue(section, this.account!.pesosPerUsd, this.currency);
+  }
+
+  // Lo que hay para repartir en la moneda elegida; en pesos, la suma de las secciones sin redondear a dólares enteros.
+  get totalValue(): number {
+    if (this.currency === 'USD') return this.total;
+    const sum = this.sections.reduce((acc, s) => acc + this.sectionTotal(s), 0);
+    return Math.round((sum - (this.keepNextMonth ? this.account!.nextMonth.shortfallPesos : 0)) * 100) / 100;
+  }
+
+  // Un total en dólares de la propuesta, en la moneda elegida y a la cotización con la que se armó.
+  inView(usd: number): number {
+    const rate = this.split?.account?.pesosPerUsd ?? this.account?.pesosPerUsd;
+    return this.currency === 'ARS' && rate ? usd * rate : usd;
+  }
+
+  // Si el monto del renglón ya se lee en la moneda elegida, no hace falta repetirlo.
+  showsValue(edit: EditRow): boolean {
+    return this.currency === 'ARS' ? edit.showDollars : edit.showPesos;
   }
 
   refresh(): void {
@@ -227,5 +264,13 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
         this.toastService.error(error?.error?.message || 'No se pudo guardar');
       }
     });
+  }
+}
+
+function storedCurrency(): ViewCurrency {
+  try {
+    return localStorage.getItem(CURRENCY_STORAGE_KEY) === 'USD' ? 'USD' : 'ARS';
+  } catch {
+    return 'ARS';
   }
 }

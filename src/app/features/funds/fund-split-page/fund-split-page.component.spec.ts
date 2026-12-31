@@ -37,6 +37,7 @@ describe('FundSplitPageComponent', () => {
     let openValue: FundSplit | null;
 
     beforeEach(() => {
+        localStorage.removeItem('jaz-split-currency');
         accountValue = account();
         openValue = null;
         service = jasmine.createSpyObj<FundSplitService>('FundSplitService',
@@ -76,9 +77,23 @@ describe('FundSplitPageComponent', () => {
         const { element, component } = create();
 
         expect(component.total).toBe(500);
-        expect(element.querySelector('#total')!.textContent).toContain('500,00');
+        expect(element.querySelector('#total')!.textContent).toContain('ARS 500.000,00');
+        expect(element.querySelector('#totalUsd')!.textContent).toContain('USD 500,00');
         expect(element.querySelector('#claudeNote')!.textContent).toContain('0,30');
         expect(service.start).not.toHaveBeenCalled();
+    });
+
+    it('shows the totals in pesos or dollars, and remembers which', () => {
+        const { fixture, element, button } = create();
+        const freeCash = () => element.querySelector('#section-freeCash .card-header strong')!.textContent;
+        expect(freeCash()).toContain('ARS 1.000.000,00');
+
+        button('currency-USD').click();
+        fixture.detectChanges();
+
+        expect(freeCash()).toContain('USD 1.000,00');
+        expect(element.querySelector('#total')!.textContent).toContain('USD 500,00');
+        expect(localStorage.getItem('jaz-split-currency')).toBe('USD');
     });
 
     it('leaves a row out and changes an amount, and sends only what changed', () => {
