@@ -28,8 +28,14 @@
 
             <div class="mb-3 small" id="payDay">
                 <ng-container *ngIf="!editingPayDay; else payDayForm">
-                    Calculado como que cobrás el día {{ account.payDay }}.
-                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="editPayDay" (click)="editPayDay()">Cambiar</button>
+                    <ng-container *ngIf="!recalculating; else updating">
+                        Calculado como que cobrás el día {{ account.payDay }}.
+                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="editPayDay" (click)="editPayDay()">Cambiar</button>
+                    </ng-container>
+                    <ng-template #updating>
+                        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                        {{ newPayDay ? 'Cobrás el día ' + newPayDay + '. Recalculando la cuenta…' : 'Calculando tu día de cobro…' }}
+                    </ng-template>
                 </ng-container>
                 <ng-template #payDayForm>
                     <form class="d-flex flex-wrap align-items-center gap-2" (ngSubmit)="savePayDay()">

@@ -42,6 +42,9 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
   // El día de cobro, mientras se cambia; null para que lo calcule la app.
   editingPayDay = false;
   payDay: number | null = null;
+  // La cuenta se está recalculando con el día nuevo, que ya se muestra; null en `newPayDay` si lo calcula la app.
+  recalculating = false;
+  newPayDay: number | null = null;
 
   lines: LineRow[] = [];
   linesTotal = 0;
@@ -144,6 +147,8 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
     }
     this.save(this.splitService.updateSettings({ salaryDay }), 'Día de cobro guardado', () => {
       this.editingPayDay = false;
+      this.newPayDay = salaryDay;
+      this.recalculating = true;
       this.reloadAccount();
     });
   }
@@ -209,8 +214,12 @@ export class FundSplitPageComponent implements OnInit, OnDestroy {
         this.keepNextMonth = keep;
         reapply(this.sections, previous);
         this.refresh();
+        this.recalculating = false;
       },
-      error: error => this.toastService.error(error?.error?.message || 'No se pudo actualizar la cuenta')
+      error: error => {
+        this.recalculating = false;
+        this.toastService.error(error?.error?.message || 'No se pudo actualizar la cuenta');
+      }
     });
   }
 
