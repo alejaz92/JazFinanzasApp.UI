@@ -1,6 +1,6 @@
 import { TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { FundSplitPageComponent } from './fund-split-page.component';
 import { FundSplitService } from '../services/fund-split.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -203,6 +203,23 @@ describe('FundSplitPageComponent', () => {
         expect(service.getAccount).toHaveBeenCalledTimes(2);
         expect(edit('card:3:2026-12').exclude).toBeTrue();
         expect(component.total).toBe(800);
+    });
+
+    it('shows the new pay day while the account is being worked out again', () => {
+        const { fixture, element, component, button } = create();
+        const fresh = new Subject<SplitAccount>();
+        service.getAccount.and.returnValue(fresh);
+
+        button('editPayDay').click();
+        component.payDay = 8;
+        component.savePayDay();
+        fixture.detectChanges();
+        expect(element.querySelector('#payDay')!.textContent).toContain('Cobrás el día 8. Recalculando');
+
+        fresh.next(account({ payDay: 8 }));
+        fixture.detectChanges();
+        expect(element.querySelector('#payDay')!.textContent).toContain('cobrás el día 8.');
+        expect(element.querySelector('#payDay')!.textContent).not.toContain('Recalculando');
     });
 
     it('does not save a pay day that is not one', () => {
