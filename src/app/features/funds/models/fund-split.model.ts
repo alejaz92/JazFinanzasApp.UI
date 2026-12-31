@@ -2,7 +2,7 @@
 import { ClaudeUnavailableReason } from '../utils/claude-unavailable.util';
 import { FundCapBehavior } from './fund.model';
 
-export type SplitRowKind = 'CASH' | 'RESERVED' | 'CARD' | 'RECURRING' | 'DAILY';
+export type SplitRowKind = 'CASH' | 'CARD' | 'RECURRING' | 'DAILY';
 
 export interface SplitAccountRow {
     key: string;

@@ -32,7 +32,7 @@ export interface EditSection {
 }
 
 const SECTIONS: { key: SectionKey; title: string; sign: 1 | -1; empty: string }[] = [
-    { key: 'freeCash', title: 'Plata libre hoy', sign: 1, empty: 'No hay efectivo en el día a día.' },
+    { key: 'freeCash', title: 'Plata libre hoy', sign: 1, empty: 'No hay plata libre: toda la que tenés ya es de tus fondos.' },
     { key: 'unpaid', title: 'Falta pagar este mes', sign: -1, empty: 'No falta pagar nada.' },
     { key: 'daily', title: 'Día a día hasta fin de mes', sign: -1, empty: '' },
     { key: 'beforeIncome', title: 'Vence antes de cobrar', sign: -1, empty: 'Nada vence antes de que cobres.' },
@@ -69,15 +69,7 @@ export function rowUsd(edit: EditRow, pesosPerUsd: number): number {
 export function recalculate(sections: EditSection[], account: SplitAccount, keepNextMonth: boolean): number {
     let total = 0;
     for (const section of sections) {
-        const rows = section.rows.filter(r => r.row.kind !== 'RESERVED');
-        let sum = rows.reduce((acc, r) => acc + rowUsd(r, account.pesosPerUsd), 0);
-        // Lo apartado nunca supera el efectivo que se cuenta.
-        const reserved = section.rows.find(r => r.row.kind === 'RESERVED');
-        if (reserved) {
-            const applied = Math.max(0, Math.min(-reserved.row.calculatedDollars, sum));
-            reserved.dollars = -applied;
-            sum -= applied;
-        }
+        const sum = section.rows.reduce((acc, r) => acc + rowUsd(r, account.pesosPerUsd), 0);
         section.totalUsd = round2(sum);
         total += section.sign * section.totalUsd;
     }
@@ -90,7 +82,7 @@ export function reapply(sections: EditSection[], previous: EditSection[]): void 
     const edited = new Map(previous.flatMap(s => s.rows).map(r => [r.row.key, r]));
     for (const edit of sections.flatMap(s => s.rows)) {
         const before = edited.get(edit.row.key);
-        if (!before || edit.row.kind === 'RESERVED') continue;
+        if (!before) continue;
         edit.exclude = before.exclude;
         if (before.pesos !== before.row.calculatedPesos) edit.pesos = before.pesos;
         if (before.dollars !== before.row.calculatedDollars) edit.dollars = before.dollars;
@@ -102,7 +94,6 @@ export function corrections(sections: EditSection[], keepNextMonth: boolean): Sp
     const result: SplitCorrections = { rows: [], dailyPesos: null, keepNextMonth };
     for (const edit of sections.flatMap(s => s.rows)) {
         const { row } = edit;
-        if (row.kind === 'RESERVED') continue;
         const pesos = Number(edit.pesos) || 0;
         const dollars = Number(edit.dollars) || 0;
         const pesosChanged = pesos !== row.calculatedPesos;
