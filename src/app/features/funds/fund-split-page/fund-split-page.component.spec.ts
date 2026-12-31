@@ -14,10 +14,10 @@ const row = (key: string, kind: SplitAccountRow['kind'], pesos: number, dollars 
 
 const section = (...rows: SplitAccountRow[]) => ({ rows, totalUsd: rows.reduce((sum, r) => sum + r.usd, 0) });
 
-// 1.000 USD libres (1.200.000 pesos menos 200 apartados), 300 sin pagar, 100 de día a día y 100 antes de cobrar.
+// 1.000 USD libres (sin lo que ya es de los fondos), 300 sin pagar, 100 de día a día y 100 antes de cobrar.
 const account = (overrides: Partial<SplitAccount> = {}): SplitAccount => ({
     date: '2027-01-12T00:00:00', pesosPerUsd: 1000, payDay: 6,
-    freeCash: section(row('cash:1:1', 'CASH', 1_200_000), row('reserved', 'RESERVED', 0, -200)),
+    freeCash: section(row('cash:1:1', 'CASH', 1_000_000)),
     unpaid: section(row('card:3:2026-12', 'CARD', 300_000)),
     daily: section(row('daily', 'DAILY', 100_000)),
     beforeIncome: section(row('card:4:2027-01', 'CARD', 100_000)),
@@ -110,16 +110,6 @@ describe('FundSplitPageComponent', () => {
             rows: [{ key: 'card:3:2026-12', exclude: true }, { key: 'card:4:2027-01', exclude: false, pesos: 80_000 }],
             dailyPesos: 150_000, keepNextMonth: false,
         });
-    });
-
-    it('never takes off more set aside than the cash that counts', () => {
-        const { component, edit, change } = create();
-
-        edit('cash:1:1').exclude = true;
-        change();
-
-        expect(component.sections[0].totalUsd).toBe(0);
-        expect(component.total).toBe(-500);
     });
 
     it('keeps what next month is short of when asked', () => {
